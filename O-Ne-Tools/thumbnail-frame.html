@@ -27,6 +27,11 @@
     .segmented.bubble-tails{grid-template-columns:repeat(5,1fr)}
     .segmented.hot-colors{grid-template-columns:repeat(5,1fr)}
     .segmented.frame-parts{grid-template-columns:repeat(3,1fr)}
+    .segmented.layout-presets{grid-template-columns:repeat(3,1fr)}
+    .mini-previews{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line)}
+    .mini-previews figure{margin:0;display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
+    .mini-previews canvas{display:block;border-radius:3px;box-shadow:0 0 0 1px var(--line);max-width:none}
+    #mini160{width:160px!important;height:90px!important}#mini120{width:120px!important;height:68px!important}#mini80{width:80px!important;height:45px!important}
     .segmented.frame-parts button[hidden]{display:none}
     .segmented.text-styles button,.segmented.text-layers button{padding:0 4px}
     .segmented.text-layers button.has-content::after{content:" ●";color:#F2B632}
@@ -492,6 +497,12 @@
         <div class="section" id="titleSection">
           <div class="section-title"><strong>04｜縮圖文字（固定樣式）</strong><span>趕時間換字用</span></div>
           <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字（底圖確認後就不再重畫，只換字層）。每個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
+          <label>一鍵版型（只放大標＋小標題的起始位置，套完還能拖）</label>
+          <div class="segmented layout-presets" role="group" aria-label="一鍵版型">
+            <button type="button" data-layout-preset="row">橫向大標</button>
+            <button type="button" data-layout-preset="two">雙行大標</button>
+            <button type="button" data-layout-preset="center">中央爆點</button>
+          </div>
           <label>要編輯的字層</label>
           <div class="segmented text-layers" role="group" aria-label="字層">
             <button class="is-active" type="button" data-text-layer="title">大標題</button>
@@ -557,7 +568,7 @@
               <button type="button" data-text-align="right">靠右</button>
             </div>
             <label for="layerSize">字級</label>
-            <div class="range-row"><input id="layerSize" type="range" min="30" max="240" step="2" value="170"><output id="layerSizeValue">170px</output></div>
+            <div class="range-row"><input id="layerSize" type="range" min="30" max="280" step="2" value="170"><output id="layerSizeValue">170px</output></div>
             <label for="layerX">左右座標（X）</label>
             <div class="range-row"><input id="layerX" type="range" min="0" max="1920" step="2" value="110"><output id="layerXValue">110</output></div>
             <label for="layerY">上下座標（Y，頂端）</label>
@@ -577,6 +588,11 @@
         <div id="stage" class="stage">
           <canvas id="canvas" width="1920" height="1080" aria-label="縮圖品牌框預覽"></canvas>
           <div id="emptyHint" class="empty-hint">目前為透明背景；可直接輸出品牌框，也可再加入底圖。</div>
+        </div>
+        <div class="mini-previews" aria-label="手機小圖預覽">
+          <figure><canvas id="mini160" width="160" height="90"></canvas><figcaption>160×90 小圖：主副標要讀得到</figcaption></figure>
+          <figure><canvas id="mini120" width="120" height="68"></canvas><figcaption>120×68</figcaption></figure>
+          <figure><canvas id="mini80" width="80" height="45"></canvas><figcaption>80×45：至少認得大標</figcaption></figure>
         </div>
         <div class="export-bar">
           <button id="download" class="export-button" type="button" disabled>輸出透明底框 PNG</button>
@@ -633,6 +649,12 @@
         B:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_RED,0.28],[C_BROWN,0.14]]},
         C:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_TEAL,0.28],[C_BROWN,0.14]]}
       };
+      var SIZE_RULES={title:180,subtitle:120,tag:96,bubble:110};
+      var LAYOUT_PRESETS={
+        row:{title:{x:136,y:104,align:"left",size:216},subtitle:{x:136,y:404,align:"left",size:130}},
+        two:{title:{x:136,y:200,align:"left",size:210},subtitle:{x:136,y:710,align:"left",size:130}},
+        center:{title:{x:960,y:400,align:"center",size:230},subtitle:{x:960,y:810,align:"center",size:130}}
+      };
       var HOT_COLORS={gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM};
       var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
       var LAYER_ORDER=["title","subtitle","tag1","tag2","tag3","bubble1","bubble2"];
@@ -642,13 +664,13 @@
         C:{fill:C_TEAL,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD,hotStroke:C_BROWN}
       };
       var textLayers={
-        title:{style:"none",text:"沖繩自駕必看",highlight:"必看",align:"left",size:170,x:110,y:100,tilt:0},
-        subtitle:{style:"none",text:"4天3夜路線全攻略",highlight:"",align:"left",size:62,x:130,y:330,tilt:0},
-        tag1:{style:"none",text:"三天兩夜",highlight:"",align:"left",size:54,x:1460,y:600,tilt:-3},
-        tag2:{style:"none",text:"交通攻略",highlight:"",align:"left",size:54,x:1460,y:700,tilt:3},
-        tag3:{style:"none",text:"景點美食",highlight:"",align:"left",size:54,x:1460,y:800,tilt:-2},
-        bubble1:{style:"none",text:"新成員三妹",highlight:"三妹",align:"left",size:58,x:700,y:600,tilt:0,shape:"talk",tail:"br"},
-        bubble2:{style:"none",text:"要被罰錢!?",highlight:"罰錢",align:"left",size:62,x:1000,y:330,tilt:-4,shape:"ribbon",tail:"none"}
+        title:{style:"none",text:"沖繩自駕必看",highlight:"必看",align:"left",size:216,x:136,y:104,tilt:0},
+        subtitle:{style:"none",text:"4天3夜路線全攻略",highlight:"",align:"left",size:130,x:136,y:404,tilt:0},
+        tag1:{style:"none",text:"三天兩夜",highlight:"",align:"left",size:100,x:1180,y:520,tilt:-3},
+        tag2:{style:"none",text:"交通攻略",highlight:"",align:"left",size:100,x:1180,y:700,tilt:3},
+        tag3:{style:"none",text:"景點美食",highlight:"",align:"left",size:100,x:700,y:860,tilt:-2},
+        bubble1:{style:"none",text:"新成員三妹",highlight:"三妹",align:"left",size:116,x:520,y:640,tilt:0,shape:"talk",tail:"br"},
+        bubble2:{style:"none",text:"要被罰錢!?",highlight:"罰錢",align:"left",size:116,x:1160,y:300,tilt:-4,shape:"ribbon",tail:"none"}
       };
       var currentLayer="title";
       var layerBoxes={};
@@ -710,6 +732,18 @@
         return layer.frame;
       }
       function toggleFramePart(part){var layer=textLayers[currentLayer],fr=layerFrame(currentLayer,layer);if(!(part in fr))return;fr[part]=!fr[part];loadLayerFields();draw()}
+      function applyLayoutPreset(name){
+        var preset=LAYOUT_PRESETS[name];if(!preset)return;
+        Object.keys(preset).forEach(function(key){var l=textLayers[key],p=preset[key];l.x=p.x;l.y=p.y;l.align=p.align;l.size=p.size;l.tilt=0});
+        currentLayer="title";loadLayerFields();draw();
+      }
+      function drawMiniPreviews(){
+        ["mini160","mini120","mini80"].forEach(function(id){
+          var mini=$(id);if(!mini)return;var m=mini.getContext("2d");
+          m.imageSmoothingEnabled=true;m.imageSmoothingQuality="high";
+          m.clearRect(0,0,mini.width,mini.height);m.drawImage($("canvas"),0,0,mini.width,mini.height);
+        });
+      }
       function setHotColor(value){var layer=textLayers[currentLayer];if(!(currentLayer==="title"||currentLayer.indexOf("bubble")===0))return;layer.hotColor=value;loadLayerFields();draw()}
       function setLayerStyle(style){textLayers[currentLayer].style=style;loadLayerFields();draw()}
       function setLayerAlign(align){textLayers[currentLayer].align=align;loadLayerFields();draw()}
@@ -1010,8 +1044,12 @@
           if(box.left<60||box.top<50||box.right>WIDTH-60||box.bottom>HEIGHT-50)own.push("太靠邊");
           if(box.right>WIDTH-CORNER_WIDTH&&box.top<CORNER_HEIGHT)own.push("壓到右上 Logo");
           if(box.right>WIDTH-360&&box.bottom>HEIGHT-160)own.push("壓到右下片長區");
+          var l=textLayers[key],kind=key.indexOf("tag")===0?"tag":(key.indexOf("bubble")===0?"bubble":key);
+          if(SIZE_RULES[kind]&&l.size<SIZE_RULES[kind])own.push("字太小（手機小圖會糊，建議至少 "+SIZE_RULES[kind]+"px）");
           if(own.length)issues.push(name+own.join("、"));
         });
+        var used=Object.keys(boxes),tags=used.filter(function(k){return k.indexOf("tag")===0}).length;
+        if(used.length>3||tags>2)issues.push("資訊有點多（目前 "+used.length+" 組字、"+tags+" 個標籤），一般縮圖建議 2～3 組字就好");
         $("titleWarn").textContent=issues.length?"⚠ "+issues.join("；"):"";
         $("titleWarn").hidden=!issues.length;
         document.querySelectorAll("[data-text-layer]").forEach(function(button){button.classList.toggle("has-content",textLayers[button.dataset.textLayer].style!=="none")});
@@ -1065,6 +1103,7 @@
           ctx.drawImage(frameCanvas,0,0,WIDTH,HEIGHT);
         }
         $("emptyHint").hidden=Boolean(sourceImage);
+        drawMiniPreviews();
       }
       function resetAdjustments(){
         $("zoom").value="100";
@@ -1213,7 +1252,7 @@
           if(l.frame&&(typeof l.frame!=="object"||Object.keys(l.frame).some(function(k){return !["inner","ring","outer","box"].includes(k)||typeof l.frame[k]!=="boolean"})))throw new Error(LAYER_NAMES[key]+"框設定不正確。");
           if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
           if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
-          if(!Number.isFinite(size)||size<30||size>240||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-6||tilt>6)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
+          if(!Number.isFinite(size)||size<30||size>280||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-6||tilt>6)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
         });
         return layers;
       }
@@ -1331,6 +1370,7 @@
       document.querySelectorAll("[data-text-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.textStyle)})});
       document.querySelectorAll("[data-text-align]").forEach(function(button){button.addEventListener("click",function(){setLayerAlign(button.dataset.textAlign)})});
       document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.addEventListener("click",function(){setBubble("shape",button.dataset.bubbleShape)})});
+      document.querySelectorAll("[data-layout-preset]").forEach(function(button){button.addEventListener("click",function(){applyLayoutPreset(button.dataset.layoutPreset)})});
       document.querySelectorAll("[data-frame-part]").forEach(function(button){button.addEventListener("click",function(){toggleFramePart(button.dataset.framePart)})});
       document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
       document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.addEventListener("click",function(){setBubble("tail",button.dataset.bubbleTail)})});
