@@ -618,7 +618,7 @@
       var BUBBLE_COLORS={
         A:{fill:C_BROWN,stroke:C_GOLD,text:C_CREAM,hot:C_GOLD},
         B:{fill:C_CREAM,stroke:C_BROWN,text:C_BROWN,hot:C_RED},
-        C:{fill:C_TEAL,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD}
+        C:{fill:C_TEAL,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD,hotStroke:C_BROWN}
       };
       var textLayers={
         title:{style:"none",text:"沖繩自駕必看",highlight:"必看",align:"left",size:170,x:110,y:100,tilt:0},
@@ -823,14 +823,17 @@
           for(var m=steps*2-1;m>=0;m--){c.lineTo(m%2?z:0,h*m/(steps*2))}
           c.closePath();return;
         }
-        var r=spec.shape==="think"?h/2:h*0.42;
-        roundRectPath(c,0,0,w,h,r);
-        if(spec.shape==="think"||t==="none")return;
-        c.moveTo(0,0);
-        if(t==="bl"){c.moveTo(w*0.18,h-1);c.lineTo(w*0.10,h+tl);c.lineTo(w*0.34,h-1)}
-        else if(t==="br"){c.moveTo(w*0.66,h-1);c.lineTo(w*0.90,h+tl);c.lineTo(w*0.82,h-1)}
-        else if(t==="l"){c.moveTo(1,h*0.35);c.lineTo(-tl,h*0.62);c.lineTo(1,h*0.68)}
-        else if(t==="r"){c.moveTo(w-1,h*0.35);c.lineTo(w+tl,h*0.62);c.lineTo(w-1,h*0.68)}
+        var r=Math.min(spec.shape==="think"?h/2:h*0.42,h/2,w/2);
+        var tail=(spec.shape==="think")?"none":t;
+        c.beginPath();
+        c.moveTo(r,0);c.lineTo(w-r,0);c.quadraticCurveTo(w,0,w,r);
+        if(tail==="r"){c.lineTo(w,h*0.35);c.lineTo(w+tl,h*0.62);c.lineTo(w,h*0.68)}
+        c.lineTo(w,h-r);c.quadraticCurveTo(w,h,w-r,h);
+        if(tail==="br"){c.lineTo(w*0.82,h);c.lineTo(w*0.90,h+tl);c.lineTo(w*0.66,h)}
+        if(tail==="bl"){c.lineTo(w*0.34,h);c.lineTo(w*0.10,h+tl);c.lineTo(w*0.18,h)}
+        c.lineTo(r,h);c.quadraticCurveTo(0,h,0,h-r);
+        if(tail==="l"){c.lineTo(0,h*0.68);c.lineTo(-tl,h*0.62);c.lineTo(0,h*0.35)}
+        c.lineTo(0,r);c.quadraticCurveTo(0,0,r,0);
         c.closePath();
       }
       function thinkDots(c,spec,w,h,size){
@@ -853,7 +856,7 @@
           var bc=BUBBLE_COLORS[layer.style],sh=layer.shape||"talk";
           var px=sh==="shout"?s*0.95:(sh==="ribbon"?s*0.85:(sh==="think"?s*0.80:s*0.62));
           var py=sh==="shout"?s*0.75:(sh==="think"?s*0.45:s*0.32);
-          return {kind:"bubble",shape:sh,tail:layer.tail||"none",fill:bc.fill,stroke:bc.stroke,strokeW:s*0.09,text:bc.text,hot:bc.hot,lineHeight:s*1.18,padX:px,padY:py,lead:0,shadow:true};
+          return {kind:"bubble",shape:sh,tail:layer.tail||"none",fill:bc.fill,stroke:bc.stroke,strokeW:s*0.09,text:bc.text,hot:bc.hot,hotStroke:bc.hotStroke||null,lineHeight:s*1.18,padX:px,padY:py,lead:0,shadow:true};
         }
         if(layer.style==="A")return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.10,text:C_BROWN,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
         if(layer.style==="B")return {kind:"box",shape:"tag",fill:C_RED,stroke:C_BROWN,strokeW:s*0.10,text:C_CREAM,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
@@ -908,7 +911,7 @@
           lines.forEach(function(line,i){
             var lx=spec.padX+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
             var by=spec.padY+spec.lineHeight*i+size*0.98;
-            textSegments(line,bhl).forEach(function(seg){target.fillStyle=seg.hot?spec.hot:spec.text;target.fillText(seg.text,lx,by);lx+=target.measureText(seg.text).width});
+            textSegments(line,bhl).forEach(function(seg){if(seg.hot&&spec.hotStroke){target.lineWidth=size*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;target.fillText(seg.text,lx,by);lx+=target.measureText(seg.text).width});
           });
         }else{
           hitPad=spec.strokeW;
