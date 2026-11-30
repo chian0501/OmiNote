@@ -28,7 +28,7 @@
     .segmented.hot-colors{grid-template-columns:repeat(5,1fr)}
     .segmented.frame-parts{grid-template-columns:repeat(3,1fr)}
     .segmented.layout-presets{grid-template-columns:repeat(3,1fr)}
-    .mini-previews{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line)}
+    .mini-previews{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
     .mini-previews figure{margin:0;display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
     .mini-previews canvas{display:block;border-radius:3px;box-shadow:0 0 0 1px var(--line);max-width:none}
     #mini160{width:160px!important;height:90px!important}#mini120{width:120px!important;height:68px!important}#mini80{width:80px!important;height:45px!important}
@@ -579,6 +579,11 @@
             <div class="range-row"><input id="layerSkew" type="range" min="-20" max="20" step="1" value="0"><output id="layerSkewValue">0°</output></div>
           </div>
           <div id="titleWarn" class="title-warn" hidden></div>
+          <div class="mini-previews" aria-label="手機小圖預覽">
+            <figure><canvas id="mini160" width="160" height="90"></canvas><figcaption>160×90 小圖：主副標要讀得到</figcaption></figure>
+            <figure><canvas id="mini120" width="120" height="68"></canvas><figcaption>120×68</figcaption></figure>
+            <figure><canvas id="mini80" width="80" height="45"></canvas><figcaption>80×45：至少認得大標</figcaption></figure>
+          </div>
         </div>
       </aside>
 
@@ -590,11 +595,6 @@
         <div id="stage" class="stage">
           <canvas id="canvas" width="1920" height="1080" aria-label="縮圖品牌框預覽"></canvas>
           <div id="emptyHint" class="empty-hint">目前為透明背景；可直接輸出品牌框，也可再加入底圖。</div>
-        </div>
-        <div class="mini-previews" aria-label="手機小圖預覽">
-          <figure><canvas id="mini160" width="160" height="90"></canvas><figcaption>160×90 小圖：主副標要讀得到</figcaption></figure>
-          <figure><canvas id="mini120" width="120" height="68"></canvas><figcaption>120×68</figcaption></figure>
-          <figure><canvas id="mini80" width="80" height="45"></canvas><figcaption>80×45：至少認得大標</figcaption></figure>
         </div>
         <div class="export-bar">
           <button id="download" class="export-button" type="button" disabled>輸出透明底框 PNG</button>
@@ -655,7 +655,7 @@
       var LAYOUT_PRESETS={
         row:{title:{x:136,y:104,align:"left",size:216},subtitle:{x:136,y:404,align:"left",size:130}},
         two:{title:{x:136,y:200,align:"left",size:210},subtitle:{x:136,y:710,align:"left",size:130}},
-        center:{title:{x:960,y:470,align:"center",size:230},subtitle:{x:960,y:810,align:"center",size:130}}
+        center:{title:{x:960,y:520,align:"center",size:230},subtitle:{x:960,y:810,align:"center",size:130}}
       };
       var HOT_COLORS={gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM};
       var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
@@ -1044,7 +1044,7 @@
         var issues=[];
         Object.keys(boxes).forEach(function(key){
           var box=boxes[key],name=LAYER_NAMES[key],own=[];
-          if(box.left<60||box.top<50||box.right>WIDTH-60||box.bottom>HEIGHT-50)own.push("太靠邊");
+          var edge=box.tight||box;if(edge.left<60||edge.top<50||edge.right>WIDTH-60||edge.bottom>HEIGHT-50)own.push("太靠邊");
           if(box.right>WIDTH-CORNER_WIDTH&&box.top<CORNER_HEIGHT)own.push("壓到右上 Logo");
           if(box.right>WIDTH-360&&box.bottom>HEIGHT-160)own.push("壓到右下片長區");
           var l=textLayers[key],kind=key.indexOf("tag")===0?"tag":(key.indexOf("bubble")===0?"bubble":key);
