@@ -26,6 +26,8 @@
     .segmented.bubble-shapes{grid-template-columns:repeat(4,1fr)}
     .segmented.bubble-tails{grid-template-columns:repeat(5,1fr)}
     .segmented.hot-colors{grid-template-columns:repeat(5,1fr)}
+    .segmented.frame-parts{grid-template-columns:repeat(3,1fr)}
+    .segmented.frame-parts button[hidden]{display:none}
     .segmented.text-styles button,.segmented.text-layers button{padding:0 4px}
     .segmented.text-layers button.has-content::after{content:" ●";color:#F2B632}
     .title-swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #2A1F17}
@@ -522,6 +524,15 @@
                 <button type="button" data-hot-color="cream"><i class="title-swatch" style="background:#FFF6E3"></i>奶油白</button>
               </div>
             </div>
+            <div id="frameControls">
+              <label>框要不要（按一下開／關）</label>
+              <div class="segmented frame-parts" role="group" aria-label="框要不要">
+                <button type="button" data-frame-part="inner">字邊咖啡</button>
+                <button type="button" data-frame-part="ring">彩色圈</button>
+                <button type="button" data-frame-part="outer">外圈咖啡</button>
+                <button type="button" data-frame-part="box">底框</button>
+              </div>
+            </div>
             <div id="bubbleControls" hidden>
               <label>對話框外形</label>
               <div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
@@ -678,6 +689,12 @@
           document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleTail===layer.tail)});
         }
         document.querySelectorAll("[data-hot-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.hotColor===(layer.hotColor||"auto"))});
+        var fr=layerFrame(currentLayer,layer);
+        document.querySelectorAll("[data-frame-part]").forEach(function(button){
+          var part=button.dataset.framePart,forTitle=part!=="box";
+          button.hidden=(currentLayer==="title")!==forTitle;
+          button.classList.toggle("is-active",fr[part]!==false);
+        });
         $("textLayerControls").hidden=layer.style==="none";
         updateLabels();
       }
@@ -688,6 +705,11 @@
       }
       function selectLayer(key){currentLayer=key;loadLayerFields()}
       function setBubble(field,value){var layer=textLayers[currentLayer];if(currentLayer.indexOf("bubble")!==0)return;layer[field]=value;loadLayerFields();draw()}
+      function layerFrame(key,layer){
+        if(!layer.frame||typeof layer.frame!=="object")layer.frame=key==="title"?{inner:true,ring:true,outer:true}:{box:true};
+        return layer.frame;
+      }
+      function toggleFramePart(part){var layer=textLayers[currentLayer],fr=layerFrame(currentLayer,layer);if(!(part in fr))return;fr[part]=!fr[part];loadLayerFields();draw()}
       function setHotColor(value){var layer=textLayers[currentLayer];if(!(currentLayer==="title"||currentLayer.indexOf("bubble")===0))return;layer.hotColor=value;loadLayerFields();draw()}
       function setLayerStyle(style){textLayers[currentLayer].style=style;loadLayerFields();draw()}
       function setLayerAlign(align){textLayers[currentLayer].align=align;loadLayerFields();draw()}
@@ -857,6 +879,14 @@
         c.beginPath();c.arc(cx,cy,r,Math.PI*0.82,Math.PI*0.18,false);c.lineTo(cx,cy+r*2.1);c.closePath();
       }
       function layerSpec(key,layer){
+        var spec=baseLayerSpec(key,layer);
+        if(key!=="title"&&layerFrame(key,layer).box===false){
+          var txt=spec.text===C_BROWN?spec.fill:spec.text;
+          return {kind:"plain",text:txt,hot:spec.hot||null,lineHeight:spec.lineHeight,padX:0,padY:0,lead:0};
+        }
+        return spec;
+      }
+      function baseLayerSpec(key,layer){
         var s=layer.size;
         if(key==="title")return {kind:"title",lineHeight:s*1.14,padX:0,padY:0,lead:0};
         if(key==="subtitle"){
@@ -893,8 +923,10 @@
         target.translate(-boxW/2,-boxH/2);
         var hitPad=0;
         if(spec.kind==="title"){
-          var style=TITLE_STYLES[layer.style];
-          hitPad=size*style.passes[0][1]/2;
+          var style=TITLE_STYLES[layer.style],fr=layerFrame(key,layer),ringW=style.passes[1][1]-style.passes[2][1],cum=0,built=[];
+          [[C_BROWN,style.passes[2][1],fr.inner],[style.passes[1][0],ringW,fr.ring],[C_BROWN,style.passes[0][1]-style.passes[1][1],fr.outer]].forEach(function(part){if(part[2]!==false){cum+=part[1];built.unshift([part[0],cum])}});
+          style={fill:style.fill,passes:built};
+          hitPad=built.length?size*built[0][1]/2:size*0.05;
           var hl=String(layer.highlight||"").trim();
           style.passes.concat([[null,0]]).forEach(function(pass){
             lines.forEach(function(line,i){
@@ -903,6 +935,21 @@
               textSegments(line,hl).forEach(function(seg){
                 if(pass[0]===null){target.fillStyle=seg.hot?(HOT_COLORS[layer.hotColor]||C_GOLD):style.fill;target.fillText(seg.text,lx,baseline)}
                 else{target.strokeStyle=pass[0];target.lineWidth=size*pass[1];target.strokeText(seg.text,lx,baseline)}
+                lx+=target.measureText(seg.text).width;
+              });
+            });
+          });
+        }else if(spec.kind==="plain"){
+          hitPad=size*0.12;
+          var phl=key.indexOf("bubble")===0?String(layer.highlight||"").trim():"";
+          var pickHot=HOT_COLORS[layer.hotColor]||spec.hot||C_GOLD;
+          [0,1].forEach(function(pass){
+            lines.forEach(function(line,i){
+              var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
+              var by=spec.lineHeight*i+size*0.98;
+              textSegments(line,phl).forEach(function(seg){
+                if(pass===0){target.lineWidth=size*0.22;target.strokeStyle=C_BROWN;target.strokeText(seg.text,lx,by)}
+                else{target.fillStyle=seg.hot?pickHot:spec.text;target.fillText(seg.text,lx,by)}
                 lx+=target.measureText(seg.text).width;
               });
             });
@@ -1162,6 +1209,7 @@
           if(!l)return;
           if(!["none","A","B","C"].includes(l.style)||!["left","center","right"].includes(l.align)||typeof l.text!=="string")throw new Error(LAYER_NAMES[key]+"設定不正確。");
           var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt);
+          if(l.frame&&(typeof l.frame!=="object"||Object.keys(l.frame).some(function(k){return !["inner","ring","outer","box"].includes(k)||typeof l.frame[k]!=="boolean"})))throw new Error(LAYER_NAMES[key]+"框設定不正確。");
           if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
           if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
           if(!Number.isFinite(size)||size<30||size>240||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-6||tilt>6)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
@@ -1188,6 +1236,7 @@
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
             textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto"};
+            if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
           loadLayerFields();
@@ -1281,6 +1330,7 @@
       document.querySelectorAll("[data-text-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.textStyle)})});
       document.querySelectorAll("[data-text-align]").forEach(function(button){button.addEventListener("click",function(){setLayerAlign(button.dataset.textAlign)})});
       document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.addEventListener("click",function(){setBubble("shape",button.dataset.bubbleShape)})});
+      document.querySelectorAll("[data-frame-part]").forEach(function(button){button.addEventListener("click",function(){toggleFramePart(button.dataset.framePart)})});
       document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
       document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.addEventListener("click",function(){setBubble("tail",button.dataset.bubbleTail)})});
       ["layerText","layerHighlight","layerSize","layerX","layerY","layerTilt"].forEach(function(id){
