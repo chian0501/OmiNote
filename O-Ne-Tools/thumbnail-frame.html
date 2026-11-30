@@ -629,9 +629,9 @@
       var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
       var TITLE_STYLES={
-        A:{fill:C_CREAM,passes:[[C_BROWN,0.36],[C_GOLD,0.28],[C_BROWN,0.08]]},
-        B:{fill:C_CREAM,passes:[[C_BROWN,0.36],[C_RED,0.28],[C_BROWN,0.08]]},
-        C:{fill:C_CREAM,passes:[[C_BROWN,0.36],[C_TEAL,0.28],[C_BROWN,0.08]]}
+        A:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_GOLD,0.28],[C_BROWN,0.14]]},
+        B:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_RED,0.28],[C_BROWN,0.14]]},
+        C:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_TEAL,0.28],[C_BROWN,0.14]]}
       };
       var HOT_COLORS={gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM};
       var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
@@ -925,8 +925,9 @@
         if(spec.kind==="title"){
           var style=TITLE_STYLES[layer.style],fr=layerFrame(key,layer),ringW=style.passes[1][1]-style.passes[2][1],cum=0,built=[];
           [[C_BROWN,style.passes[2][1],fr.inner],[style.passes[1][0],ringW,fr.ring],[C_BROWN,style.passes[0][1]-style.passes[1][1],fr.outer]].forEach(function(part){if(part[2]!==false){cum+=part[1];built.unshift([part[0],cum])}});
+          if(fr.outer!==false&&built.length)built.unshift([C_BROWN,built[0][1],"shadow"]);
           style={fill:style.fill,passes:built};
-          hitPad=built.length?size*built[0][1]/2:size*0.05;
+          hitPad=built.length?size*built[0][1]/2+size*0.06:size*0.05;
           var hl=String(layer.highlight||"").trim();
           style.passes.concat([[null,0]]).forEach(function(pass){
             lines.forEach(function(line,i){
@@ -934,7 +935,7 @@
               var baseline=spec.lineHeight*i+size*0.92;
               textSegments(line,hl).forEach(function(seg){
                 if(pass[0]===null){target.fillStyle=seg.hot?(HOT_COLORS[layer.hotColor]||C_GOLD):style.fill;target.fillText(seg.text,lx,baseline)}
-                else{target.strokeStyle=pass[0];target.lineWidth=size*pass[1];target.strokeText(seg.text,lx,baseline)}
+                else{var off=pass[2]==="shadow"?1:0;target.strokeStyle=pass[0];target.lineWidth=size*pass[1];target.strokeText(seg.text,lx+size*0.05*off,baseline+size*0.06*off)}
                 lx+=target.measureText(seg.text).width;
               });
             });
