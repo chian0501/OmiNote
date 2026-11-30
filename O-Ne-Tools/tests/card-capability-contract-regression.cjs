@@ -23,7 +23,7 @@ const nativeHtmlSha = {
   'rating-card.html': '17395bbbb1972a69bce48618fa42a8e26c739a42',
   'focus-card.html': '67991457ceb1bed32a14dfe6a8339b1f78599c2e',
   // Re-locked after PR #111 (縮圖文字層：大標題／小標題／小標籤×3／對話框×2，A/B/C 樣式).
-  'thumbnail-frame.html': 'f4318c09f5696b5f70277841355828282d3b7978',
+  'thumbnail-frame.html': 'c2edb414f7fa9bc53b68c9f01e37a57afe4eb788',
   // Re-locked after PR #105-#108 (endscreen merged in, endscreen-only since #107).
   'settlement-card.html': '356c301698d769e7b95e989ce154fad7cb05eee3'
 };

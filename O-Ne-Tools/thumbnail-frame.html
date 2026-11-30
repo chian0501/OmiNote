@@ -44,6 +44,7 @@
       .workspace>.preview-panel{display:contents!important}
       .workspace>.preview-panel>.stage{order:-1!important;position:sticky!important;top:0;z-index:30;min-height:0!important;max-height:none!important;overflow:visible!important;padding:6px!important;background:#0d1117;box-shadow:0 6px 16px rgba(0,0,0,.45)}
       .workspace>aside.controls{max-height:none!important;overflow:visible!important}
+      .workspace>.preview-panel>.stage canvas{max-height:42vh;width:auto!important;max-width:100%;margin:0 auto}
       .segmented.text-layers{grid-template-columns:repeat(4,1fr)}
       .segmented.text-layers button,.segmented button{min-height:44px}
     }
@@ -1080,7 +1081,7 @@
         if(used.length>3||tags>2)issues.push("資訊有點多（目前 "+used.length+" 組字、"+tags+" 個標籤），一般縮圖建議 2～3 組字就好");
         $("titleWarn").textContent=issues.length?"⚠ "+issues.join("；"):"";
         $("titleWarn").hidden=!issues.length;
-        document.querySelectorAll("[data-text-layer]").forEach(function(button){var k=button.dataset.textLayer,l=textLayers[k],t=String(l.text||"").split("\n")[0];button.classList.toggle("has-content",l.style!=="none");button.textContent=l.style!=="none"&&t?(t.length>5?t.slice(0,5)+"…":t):LAYER_NAMES[k];button.title=LAYER_NAMES[k]});
+        document.querySelectorAll("[data-text-layer]").forEach(function(button){var k=button.dataset.textLayer,l=textLayers[k],t=String(l.text||"").split("\n")[0];button.classList.toggle("has-content",l.style!=="none"&&Boolean(t));button.textContent=l.style!=="none"&&t?(t.length>5?t.slice(0,5)+"…":t):LAYER_NAMES[k];button.title=LAYER_NAMES[k]});
         $("canvas").classList.toggle("text-drag-ready",Object.keys(boxes).length>0);
       }
       function drawFrameLayer(){
