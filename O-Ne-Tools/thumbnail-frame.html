@@ -540,7 +540,7 @@
             <button class="is-active" type="button" data-text-font="black">黑體</button>
             <button type="button" data-text-font="round">圓體</button>
           </div>
-          <div id="textLayerControls" hidden>
+          <div id="textLayerControls">
             <label for="layerText">文字（換行＝下一行，最多兩行）</label>
             <textarea id="layerText" class="field" maxlength="24" placeholder="在這裡打這一層的字"></textarea>
             <div id="layerHighlightRow">
@@ -746,12 +746,16 @@
           button.hidden=(currentLayer==="title")!==forTitle;
           button.classList.toggle("is-active",fr[part]!==false);
         });
-        $("textLayerControls").hidden=layer.style==="none";
         updateLabels();
       }
-      function readLayerFields(){
+      function readLayerFields(fromText){
         var layer=textLayers[currentLayer];
         layer.text=$("layerText").value;layer.highlight=$("layerHighlight").value;
+        if(fromText&&layer.style==="none"&&layer.text.trim()){
+          var used=LAYER_ORDER.map(function(k){return textLayers[k].style}).filter(function(v){return v!=="none"});
+          layer.style=used[0]||"A";
+          document.querySelectorAll("[data-text-style]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textStyle===layer.style)});
+        }
         layer.size=Number($("layerSize").value);layer.x=Number($("layerX").value);layer.y=Number($("layerY").value);layer.tilt=Number($("layerTilt").value);layer.skew=Number($("layerSkew").value);
       }
       function selectLayer(key){currentLayer=key;loadLayerFields()}
@@ -1411,7 +1415,7 @@
       document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
       document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.addEventListener("click",function(){setBubble("tail",button.dataset.bubbleTail)})});
       ["layerText","layerHighlight","layerSize","layerX","layerY","layerTilt","layerSkew"].forEach(function(id){
-        $(id).addEventListener("input",function(){readLayerFields();updateLabels();draw()});
+        $(id).addEventListener("input",function(){readLayerFields(id==="layerText");updateLabels();draw()});
       });
       $("canvas").addEventListener("pointerdown",function(event){
         var key=hitLayer(canvasPoint(event));
