@@ -19,6 +19,14 @@
       --yellow:#ffbe37;
       --danger:#ff7770;
     }
+    @font-face{font-family:"O-Ne Title";src:url("./assets/NotoSansTC-O-Ne.woff?v=130") format("woff");font-style:normal;font-weight:100 900;font-display:block}
+    .segmented.text-styles,.segmented.text-layers{grid-template-columns:repeat(4,1fr)}
+    .segmented.text-styles button,.segmented.text-layers button{padding:0 4px}
+    .segmented.text-layers button.has-content::after{content:" ●";color:#F2B632}
+    .title-swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #2A1F17}
+    textarea.field{min-height:64px;resize:vertical;line-height:1.5;padding-top:8px}
+    .title-warn{color:var(--danger);font-size:12px;line-height:1.6;margin-top:6px}
+    #canvas.text-drag-ready{cursor:move}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
     html,body{min-height:100%}
@@ -368,7 +376,7 @@
       <a class="tool-home-link" href="./">回工具入口</a>
       <span class="header-divider" aria-hidden="true"></span>
       <div class="title-block">
-        <h1>O-Ne 縮圖品牌框工具 <span>V1.2.6</span></h1>
+        <h1>O-Ne 縮圖品牌框工具 <span>V1.3.0</span></h1>
         <div class="sub">底圖可選填；可輸出「底圖＋品牌框」，也可直接輸出透明背景的品牌框 PNG。</div>
       </div>
       <div class="candidate-status">READY</div>
@@ -473,6 +481,48 @@
             <div class="note">建議使用透明 PNG／WEBP；圖片會依角標空間等比例縮放。</div>
           </div>
         </details>
+
+        <div class="section" id="titleSection">
+          <div class="section-title"><strong>04｜縮圖文字（固定樣式）</strong><span>趕時間換字用</span></div>
+          <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字。四個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
+          <label>要編輯的字層</label>
+          <div class="segmented text-layers" role="group" aria-label="字層">
+            <button class="is-active" type="button" data-text-layer="title">大標題</button>
+            <button type="button" data-text-layer="subtitle">小標題</button>
+            <button type="button" data-text-layer="tag1">小標籤 1</button>
+            <button type="button" data-text-layer="tag2">小標籤 2</button>
+          </div>
+          <label>樣式</label>
+          <div class="segmented text-styles" role="group" aria-label="字層樣式">
+            <button class="is-active" type="button" data-text-style="none">不顯示</button>
+            <button type="button" data-text-style="A"><i class="title-swatch" style="background:#F2B632"></i>A 金標</button>
+            <button type="button" data-text-style="B"><i class="title-swatch" style="background:#E0453A"></i>B 紅橘</button>
+            <button type="button" data-text-style="C"><i class="title-swatch" style="background:#1FA59A"></i>C 青綠</button>
+          </div>
+          <div id="textLayerControls" hidden>
+            <label for="layerText">文字（換行＝下一行，最多兩行）</label>
+            <textarea id="layerText" class="field" maxlength="24"></textarea>
+            <div id="layerHighlightRow">
+              <label for="layerHighlight">重點字（變金黃，可空白）</label>
+              <input id="layerHighlight" class="field" type="text" maxlength="12">
+            </div>
+            <label>對齊（左右位置以哪一邊為準）</label>
+            <div class="segmented" role="group" aria-label="字層對齊" style="grid-template-columns:repeat(3,1fr)">
+              <button type="button" data-text-align="left">靠左</button>
+              <button type="button" data-text-align="center">置中</button>
+              <button type="button" data-text-align="right">靠右</button>
+            </div>
+            <label for="layerSize">字級</label>
+            <div class="range-row"><input id="layerSize" type="range" min="30" max="240" step="2" value="170"><output id="layerSizeValue">170px</output></div>
+            <label for="layerX">左右座標（X）</label>
+            <div class="range-row"><input id="layerX" type="range" min="0" max="1920" step="2" value="110"><output id="layerXValue">110</output></div>
+            <label for="layerY">上下座標（Y，頂端）</label>
+            <div class="range-row"><input id="layerY" type="range" min="0" max="1080" step="2" value="100"><output id="layerYValue">100</output></div>
+            <label for="layerTilt">微斜</label>
+            <div class="range-row"><input id="layerTilt" type="range" min="-6" max="6" step="0.5" value="0"><output id="layerTiltValue">0°</output></div>
+          </div>
+          <div id="titleWarn" class="title-warn" hidden></div>
+        </div>
       </aside>
 
       <section class="panel preview-panel">
@@ -532,6 +582,24 @@
       var cornerPosition="top-right";
       var assetState={formal:false,regular:false,panel:false,logo:false,member:false,error:false,memberError:false};
 
+      var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
+      var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
+      var TITLE_STYLES={
+        A:{fill:C_CREAM,passes:[[C_BROWN,0.40],[C_GOLD,0.32],[C_BROWN,0.20]]},
+        B:{fill:C_CREAM,passes:[[C_BROWN,0.34],[C_RED,0.22]]},
+        C:{fill:C_CREAM,passes:[[C_BROWN,0.34],[C_TEAL,0.22]]}
+      };
+      var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2"};
+      var LAYER_ORDER=["title","subtitle","tag1","tag2"];
+      var textLayers={
+        title:{style:"none",text:"沖繩自駕必看",highlight:"必看",align:"left",size:170,x:110,y:100,tilt:0},
+        subtitle:{style:"none",text:"4天3夜路線全攻略",highlight:"",align:"left",size:62,x:130,y:330,tilt:0},
+        tag1:{style:"none",text:"三天兩夜",highlight:"",align:"left",size:54,x:1460,y:700,tilt:-3},
+        tag2:{style:"none",text:"交通攻略",highlight:"",align:"left",size:54,x:1460,y:800,tilt:3}
+      };
+      var currentLayer="title";
+      var layerBoxes={};
+      var dragState=null;
       function $(id){return document.getElementById(id)}
       function setStatus(message,isError){
         $("status").textContent=message;
@@ -548,6 +616,40 @@
         $("positionYValue").textContent=formatPosition($("positionY").value);
         $("backgroundColorValue").textContent=$("backgroundColor").value.toUpperCase();
         $("cornerTextColorValue").textContent=$("cornerTextColor").value.toUpperCase();
+        $("layerSizeValue").textContent=$("layerSize").value+"px";
+        $("layerXValue").textContent=$("layerX").value;
+        $("layerYValue").textContent=$("layerY").value;
+        $("layerTiltValue").textContent=$("layerTilt").value+"°";
+      }
+      function loadLayerFields(){
+        var layer=textLayers[currentLayer];
+        document.querySelectorAll("[data-text-layer]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textLayer===currentLayer)});
+        document.querySelectorAll("[data-text-style]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textStyle===layer.style)});
+        document.querySelectorAll("[data-text-align]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textAlign===layer.align)});
+        $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
+        $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);
+        $("layerHighlightRow").hidden=currentLayer!=="title";
+        $("textLayerControls").hidden=layer.style==="none";
+        updateLabels();
+      }
+      function readLayerFields(){
+        var layer=textLayers[currentLayer];
+        layer.text=$("layerText").value;layer.highlight=$("layerHighlight").value;
+        layer.size=Number($("layerSize").value);layer.x=Number($("layerX").value);layer.y=Number($("layerY").value);layer.tilt=Number($("layerTilt").value);
+      }
+      function selectLayer(key){currentLayer=key;loadLayerFields()}
+      function setLayerStyle(style){textLayers[currentLayer].style=style;loadLayerFields();draw()}
+      function setLayerAlign(align){textLayers[currentLayer].align=align;loadLayerFields();draw()}
+      function canvasPoint(event){
+        var rect=$("canvas").getBoundingClientRect();
+        return {x:(event.clientX-rect.left)*WIDTH/rect.width,y:(event.clientY-rect.top)*HEIGHT/rect.height};
+      }
+      function hitLayer(point){
+        for(var i=LAYER_ORDER.length-1;i>=0;i--){
+          var box=layerBoxes[LAYER_ORDER[i]];
+          if(box&&point.x>=box.left&&point.x<=box.right&&point.y>=box.top&&point.y<=box.bottom)return LAYER_ORDER[i];
+        }
+        return null;
       }
       function frameAssetsReady(){
         return assetState.formal&&assetState.regular&&assetState.panel&&assetState.logo&&!assetState.error&&(cornerContent!=="member"||assetState.member);
@@ -646,6 +748,118 @@
         frameCtx.clearRect(0,0,MEMBER_PATCH_WIDTH,MEMBER_PATCH_HEIGHT);
         frameCtx.drawImage(memberPatchImage,0,0,MEMBER_PATCH_WIDTH,MEMBER_PATCH_HEIGHT);
       }
+      function textSegments(line,highlight){
+        if(!highlight)return [{text:line,hot:false}];
+        var out=[],rest=line,idx;
+        while((idx=rest.indexOf(highlight))>=0){
+          if(idx>0)out.push({text:rest.slice(0,idx),hot:false});
+          out.push({text:highlight,hot:true});
+          rest=rest.slice(idx+highlight.length);
+        }
+        if(rest)out.push({text:rest,hot:false});
+        return out;
+      }
+      function layerLines(layer){
+        return String(layer.text||"").split(/\r?\n/).map(function(t){return t.trim()}).filter(Boolean).slice(0,2);
+      }
+      function roundRectPath(c,x,y,w,h,r){
+        r=Math.min(r,h/2,w/2);
+        c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();
+      }
+      function flagPath(c,x,y,w,h){
+        var n=h*0.28;
+        c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w-n,y+h/2);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.lineTo(x+n,y+h/2);c.closePath();
+      }
+      function pinPath(c,cx,cy,r){
+        c.beginPath();c.arc(cx,cy,r,Math.PI*0.82,Math.PI*0.18,false);c.lineTo(cx,cy+r*2.1);c.closePath();
+      }
+      function layerSpec(key,layer){
+        var s=layer.size;
+        if(key==="title")return {kind:"title",lineHeight:s*1.14,padX:0,padY:0,lead:0};
+        if(key==="subtitle"){
+          if(layer.style==="A")return {kind:"box",shape:"pill",fill:C_BROWN,stroke:C_GOLD,strokeW:s*0.08,text:C_GOLD,lineHeight:s*1.2,padX:s*0.62,padY:s*0.30,lead:0};
+          if(layer.style==="B")return {kind:"box",shape:"flag",fill:C_CREAM,stroke:C_BROWN,strokeW:s*0.09,text:C_RED,lineHeight:s*1.2,padX:s*0.78,padY:s*0.30,lead:0,shadow:true};
+          return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.09,text:C_BROWN,lineHeight:s*1.2,padX:s*0.50,padY:s*0.30,lead:s*0.95,pin:true};
+        }
+        if(layer.style==="A")return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.10,text:C_BROWN,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
+        if(layer.style==="B")return {kind:"box",shape:"tag",fill:C_RED,stroke:C_BROWN,strokeW:s*0.10,text:C_CREAM,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
+        return {kind:"box",shape:"tag",fill:C_TEAL,stroke:C_BROWN,strokeW:s*0.10,text:C_CREAM,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
+      }
+      function drawTextLayer(target,key){
+        var layer=textLayers[key];
+        if(!layer||layer.style==="none")return null;
+        var lines=layerLines(layer);
+        if(!lines.length)return null;
+        var size=layer.size,spec=layerSpec(key,layer);
+        target.save();
+        target.font="900 "+size+"px "+TITLE_FONT;
+        target.textBaseline="alphabetic";target.textAlign="left";target.lineJoin="round";target.miterLimit=2;
+        var widths=lines.map(function(line){return target.measureText(line).width});
+        var textW=Math.max.apply(null,widths),textH=spec.lineHeight*lines.length;
+        var boxW=textW+spec.padX*2+spec.lead,boxH=textH+spec.padY*2;
+        var anchorX=layer.align==="left"?layer.x:(layer.align==="center"?layer.x-boxW/2:layer.x-boxW);
+        target.translate(anchorX+boxW/2,layer.y+boxH/2);
+        target.rotate(layer.tilt*Math.PI/180);
+        target.translate(-boxW/2,-boxH/2);
+        var hitPad=0;
+        if(spec.kind==="title"){
+          var style=TITLE_STYLES[layer.style];
+          hitPad=size*style.passes[0][1]/2;
+          var hl=String(layer.highlight||"").trim();
+          style.passes.concat([[null,0]]).forEach(function(pass){
+            lines.forEach(function(line,i){
+              var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
+              var baseline=spec.lineHeight*i+size*0.92;
+              textSegments(line,hl).forEach(function(seg){
+                if(pass[0]===null){target.fillStyle=seg.hot?C_GOLD:style.fill;target.fillText(seg.text,lx,baseline)}
+                else{target.strokeStyle=pass[0];target.lineWidth=size*pass[1];target.strokeText(seg.text,lx,baseline)}
+                lx+=target.measureText(seg.text).width;
+              });
+            });
+          });
+        }else{
+          hitPad=spec.strokeW;
+          var shape=function(){
+            if(spec.shape==="pill")roundRectPath(target,0,0,boxW,boxH,boxH/2);
+            else if(spec.shape==="flag")flagPath(target,0,0,boxW,boxH);
+            else roundRectPath(target,0,0,boxW,boxH,boxH*0.28);
+          };
+          if(spec.shadow){target.save();target.translate(size*0.06,size*0.08);shape();target.fillStyle=C_BROWN;target.fill();target.restore()}
+          shape();target.fillStyle=spec.fill;target.fill();
+          target.lineWidth=spec.strokeW;target.strokeStyle=spec.stroke;target.stroke();
+          if(spec.pin){
+            var r=size*0.30,cx=spec.padX*0.55+r,cy=boxH/2-r*0.55;
+            pinPath(target,cx,cy,r);target.fillStyle=C_RED;target.fill();target.lineWidth=size*0.06;target.strokeStyle=C_BROWN;target.stroke();
+            target.beginPath();target.arc(cx,cy,r*0.38,0,Math.PI*2);target.fillStyle=C_CREAM;target.fill();
+          }
+          target.fillStyle=spec.text;
+          lines.forEach(function(line,i){
+            var lx=spec.padX+spec.lead+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
+            target.fillText(line,lx,spec.padY+spec.lineHeight*i+size*0.98);
+          });
+        }
+        target.restore();
+        return {left:anchorX-hitPad,top:layer.y-hitPad,right:anchorX+boxW+hitPad,bottom:layer.y+boxH+hitPad};
+      }
+      function drawTextLayers(target){
+        var boxes={};
+        LAYER_ORDER.forEach(function(key){var box=drawTextLayer(target,key);if(box)boxes[key]=box});
+        return boxes;
+      }
+      function checkTextBoxes(boxes){
+        var issues=[];
+        Object.keys(boxes).forEach(function(key){
+          var box=boxes[key],name=LAYER_NAMES[key],own=[];
+          if(box.left<60||box.top<50||box.right>WIDTH-60||box.bottom>HEIGHT-50)own.push("太靠邊");
+          if(box.right>WIDTH-CORNER_WIDTH&&box.top<CORNER_HEIGHT)own.push("壓到右上 Logo");
+          if(box.right>WIDTH-360&&box.bottom>HEIGHT-160)own.push("壓到右下片長區");
+          if(own.length)issues.push(name+own.join("、"));
+        });
+        $("titleWarn").textContent=issues.length?"⚠ "+issues.join("；"):"";
+        $("titleWarn").hidden=!issues.length;
+        document.querySelectorAll("[data-text-layer]").forEach(function(button){button.classList.toggle("has-content",textLayers[button.dataset.textLayer].style!=="none")});
+        $("canvas").classList.toggle("text-drag-ready",Object.keys(boxes).length>0);
+      }
       function drawFrameLayer(){
         frameCtx.clearRect(0,0,WIDTH,HEIGHT);
         if(!assetState.formal)return;
@@ -687,6 +901,8 @@
           var y=(HEIGHT-drawHeight)/2-(Number($("positionY").value)/100)*(deltaY/2);
           ctx.drawImage(sourceImage,x,y,drawWidth,drawHeight);
         }
+        layerBoxes=drawTextLayers(ctx);
+        checkTextBoxes(layerBoxes);
         if(assetState.formal){
           drawFrameLayer();
           ctx.drawImage(frameCanvas,0,0,WIDTH,HEIGHT);
@@ -826,14 +1042,27 @@
             backgroundColor:$("backgroundColor").value,
             cornerText:$("cornerText").value,
             cornerTextColor:$("cornerTextColor").value
-          }
+          },
+          textLayers:JSON.parse(JSON.stringify(textLayers))
         };
+      }
+      function validateTextLayers(layers){
+        if(!layers)return null;
+        LAYER_ORDER.forEach(function(key){
+          var l=layers[key];
+          if(!l)return;
+          if(!["none","A","B","C"].includes(l.style)||!["left","center","right"].includes(l.align)||typeof l.text!=="string")throw new Error(LAYER_NAMES[key]+"設定不正確。");
+          var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt);
+          if(!Number.isFinite(size)||size<30||size>240||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-6||tilt>6)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
+        });
+        return layers;
       }
       function validateThumbnailSnapshot(snapshot){
         if(!snapshot||!["cover","contain"].includes(snapshot.mode)||!["logo","text","image","member","none"].includes(snapshot.cornerContent)||!["top-left","top-right","bottom-left","bottom-right"].includes(snapshot.cornerPosition)||!snapshot.fields)throw new Error("縮圖品牌框 JSON 結構不完整。");
         if(!/^#[0-9A-Fa-f]{6}$/.test(String(snapshot.fields.backgroundColor))||!/^#[0-9A-Fa-f]{6}$/.test(String(snapshot.fields.cornerTextColor)))throw new Error("顏色必須是 6 碼色票。");
         var zoom=Number(snapshot.fields.zoom),x=Number(snapshot.fields.positionX),y=Number(snapshot.fields.positionY);
         if(!Number.isFinite(zoom)||zoom<20||zoom>220||!Number.isFinite(x)||x<-100||x>100||!Number.isFinite(y)||y<-100||y>100)throw new Error("縮放或位置超出允許範圍。");
+        validateTextLayers(snapshot.textLayers);
         return snapshot;
       }
       function applyThumbnailSnapshot(snapshot){
@@ -844,6 +1073,13 @@
         document.querySelectorAll("[data-corner-content]").forEach(function(button){button.classList.toggle("is-active",button.dataset.cornerContent===cornerContent)});
         document.querySelectorAll("[data-corner-position]").forEach(function(button){button.classList.toggle("is-active",button.dataset.cornerPosition===cornerPosition)});
         $("cornerTextPreset").value=[].slice.call($("cornerTextPreset").options).some(function(option){return option.value===$("cornerText").value})?$("cornerText").value:"";
+        if(snapshot.textLayers){
+          LAYER_ORDER.forEach(function(key){
+            var l=snapshot.textLayers[key];if(!l)return;
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt)};
+          });
+          loadLayerFields();
+        }
         updateLabels();updateCornerControls();syncDownloadState();draw();
       }
       function importThumbnail(payload){
@@ -859,22 +1095,24 @@
             backgroundColor:payload.source_image&&payload.source_image.background_color,
             cornerText:payload.corner&&payload.corner.text,
             cornerTextColor:payload.corner&&payload.corner.text_color
-          }
+          },
+          textLayers:payload.text_layers||null
         });
       }
       function downloadJson(){
         var snapshot=thumbnailSnapshot();
         var payload={
-          schema:"o-ne.thumbnail-frame.ready.v1.2.6",
+          schema:"o-ne.thumbnail-frame.ready.v1.3.0",
           status:"READY",
           component_id:"THUMBNAIL-FRAME",
-          generator_version:"V1.2.6_20260826",
+          generator_version:"V1.3.0_20261130",
           canvas:[WIDTH,HEIGHT],
           source_image:{embedded:false,present:Boolean(sourceImage),mode:snapshot.mode,zoom_percent:Number(snapshot.fields.zoom),position_x:Number(snapshot.fields.positionX),position_y:Number(snapshot.fields.positionY),background_color:snapshot.fields.backgroundColor},
-          corner:{content:snapshot.cornerContent,position:snapshot.cornerPosition,text:snapshot.fields.cornerText,text_color:snapshot.fields.cornerTextColor,custom_image_embedded:false,custom_image_present:Boolean(cornerCustomImage)}
+          corner:{content:snapshot.cornerContent,position:snapshot.cornerPosition,text:snapshot.fields.cornerText,text_color:snapshot.fields.cornerTextColor,custom_image_embedded:false,custom_image_present:Boolean(cornerCustomImage)},
+          text_layers:snapshot.textLayers
         };
         var url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
-        var link=document.createElement("a");link.href=url;link.download="O-Ne_縮圖品牌框設定_READY_V1.2.6.json";link.click();
+        var link=document.createElement("a");link.href=url;link.download="O-Ne_縮圖品牌框設定_READY_V1.3.0.json";link.click();
         setTimeout(function(){URL.revokeObjectURL(url)},1200);
         setStatus("已輸出設定 JSON；圖片檔本體不會嵌入。",false);
       }
@@ -927,6 +1165,33 @@
         $("cornerTextPreset").value="";
         draw();
       });
+      document.querySelectorAll("[data-text-layer]").forEach(function(button){button.addEventListener("click",function(){selectLayer(button.dataset.textLayer)})});
+      document.querySelectorAll("[data-text-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.textStyle)})});
+      document.querySelectorAll("[data-text-align]").forEach(function(button){button.addEventListener("click",function(){setLayerAlign(button.dataset.textAlign)})});
+      ["layerText","layerHighlight","layerSize","layerX","layerY","layerTilt"].forEach(function(id){
+        $(id).addEventListener("input",function(){readLayerFields();updateLabels();draw()});
+      });
+      $("canvas").addEventListener("pointerdown",function(event){
+        var key=hitLayer(canvasPoint(event));
+        if(!key)return;
+        event.preventDefault();event.stopPropagation();
+        selectLayer(key);
+        var p=canvasPoint(event);
+        dragState={key:key,startX:p.x,startY:p.y,origX:textLayers[key].x,origY:textLayers[key].y,id:event.pointerId};
+        try{$("canvas").setPointerCapture(event.pointerId)}catch(e){}
+      });
+      $("canvas").addEventListener("pointermove",function(event){
+        if(!dragState)return;
+        var p=canvasPoint(event),layer=textLayers[dragState.key];
+        layer.x=Math.max(0,Math.min(WIDTH,Math.round(dragState.origX+p.x-dragState.startX)));
+        layer.y=Math.max(0,Math.min(HEIGHT,Math.round(dragState.origY+p.y-dragState.startY)));
+        $("layerX").value=String(layer.x);$("layerY").value=String(layer.y);updateLabels();draw();
+      });
+      ["pointerup","pointercancel"].forEach(function(type){$("canvas").addEventListener(type,function(){dragState=null})});
+      if(document.fonts&&document.fonts.load){
+        document.fonts.load('900 100px "O-Ne Title"',"沖繩自駕必看").then(function(){draw()}).catch(function(){draw()});
+      }
+      loadLayerFields();
       $("resetPosition").addEventListener("click",resetAdjustments);
       $("removeImage").addEventListener("click",removeImage);
       $("download").addEventListener("click",download);
@@ -951,7 +1216,7 @@
       updateLabels();
       updateCornerControls();
       draw();
-      ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.2.6_20260826",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail});
+      ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.3.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail});
     })();
   </script>
 </body>
