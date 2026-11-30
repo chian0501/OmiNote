@@ -20,7 +20,6 @@
       --danger:#ff7770;
     }
     @font-face{font-family:"O-Ne Title";src:url("./assets/NotoSansTC-O-Ne.woff?v=130") format("woff");font-style:normal;font-weight:100 900;font-display:block}
-    @font-face{font-family:"O-Ne Round";src:url("https://fonts.gstatic.com/s/huninn/v9/OpNNnoINg9bQ4xkpjg.ttf") format("truetype");font-style:normal;font-weight:400;font-display:block}
     .segmented.text-fonts{grid-template-columns:repeat(2,1fr)}
     .segmented.text-styles{grid-template-columns:repeat(4,1fr)}
     .segmented.text-layers{grid-template-columns:repeat(4,1fr);height:auto}
@@ -393,6 +392,7 @@
     }
   </style>
 
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@900&display=swap">
 <link rel="stylesheet" href="./card-workspace-v1.css?v=1700">
 <script src="./card-direct-edit-v1.js?v=1400"></script>
 <script src="./card-workspace-v1.js?v=1700" defer></script>
@@ -666,11 +666,10 @@
 
       var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
-      var ROUND_FONT='"O-Ne Round","O-Ne Title","Noto Sans TC",sans-serif';
-      function ensureRoundFont(){if(document.fonts&&document.fonts.load)document.fonts.load('400 100px "O-Ne Round"',"圓體三妹").then(function(){draw()}).catch(function(){})}
+      var ROUND_FONT='"Zen Maru Gothic","O-Ne Title","Noto Sans TC",sans-serif';
+      function ensureRoundFont(){if(document.fonts&&document.fonts.load)document.fonts.load('900 100px "Zen Maru Gothic"',"圓體三妹颱風").then(function(){draw()}).catch(function(){})}
       function boldFill(target,text,x,y,layer,size){
         target.fillText(text,x,y);
-        if(layer&&layer.font==="round"){target.save();target.lineJoin="round";target.lineWidth=size*0.035;target.strokeStyle=target.fillStyle;target.strokeText(text,x,y);target.restore()}
       }
       function setLayerFont(value){if(!["black","round"].includes(value))return;textLayers[currentLayer].font=value;if(value==="round")ensureRoundFont();loadLayerFields();draw()}
       var TITLE_STYLES={
