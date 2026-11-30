@@ -36,6 +36,7 @@
     .segmented.frame-parts button[hidden]{display:none}
     .segmented.text-styles button,.segmented.text-layers button{padding:0 4px}
     .segmented.text-layers button.has-content::after{content:" ●";color:#F2B632}
+    .export-toggle{display:none}
     .segmented.text-layers.flash{animation:layerFlash 1.2s ease}
     @keyframes layerFlash{0%,60%{box-shadow:0 0 0 3px #F2B632}100%{box-shadow:none}}
     @media(max-width:1120px){
@@ -45,7 +46,12 @@
       .workspace>.preview-panel>.stage canvas{max-height:38vh}
       .workspace>.preview-panel .export-bar{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
       .workspace>.preview-panel .export-bar>*{min-height:40px}
-      .workspace>.preview-panel .export-bar>.status,.workspace>.preview-panel .export-bar>:first-child{grid-column:1/-1}
+      .workspace>.preview-panel .export-bar>.status,.workspace>.preview-panel .export-bar>#download,.workspace>.preview-panel .export-bar>.export-toggle{grid-column:1/-1}
+      .workspace>.preview-panel .export-toggle{display:block;min-height:36px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;color:#8fd4c8;font-weight:700}
+      .workspace>.preview-panel .is-collapsed>:not(.export-toggle){display:none!important}
+      .workspace>.preview-panel .one-workspace-export .export-toggle{width:100%;margin-bottom:6px}
+      .workspace>.preview-panel .is-collapsed .export-toggle{margin-bottom:0}
+      .workspace>.preview-panel>.stage{height:auto!important}
       .segmented.text-layers{grid-template-columns:repeat(4,1fr)}
       .segmented.text-layers button,.segmented button{min-height:44px}
     }
@@ -617,6 +623,7 @@
           <div id="emptyHint" class="empty-hint">目前為透明背景；可直接輸出品牌框，也可再加入底圖。</div>
         </div>
         <div class="export-bar">
+          <button id="exportToggle" class="export-toggle" type="button" aria-expanded="true">⬇ 輸出／存檔 ▴</button>
           <button id="download" class="export-button" type="button" disabled>輸出透明底框 PNG</button>
           <button id="jsonBtn" class="export-button secondary" type="button">輸出設定 JSON</button>
           <div id="status" class="status" aria-live="polite">品牌框載入中…</div>
@@ -1444,6 +1451,13 @@
         dragState=null;
       });
       $("canvas").addEventListener("pointercancel",function(){dragState=null});
+      (function(){
+        var bar=document.querySelector(".export-bar"),btn=$("exportToggle");if(!bar||!btn)return;
+        function host(){var h=document.querySelector(".preview-panel .one-workspace-export")||bar;if(btn.parentElement!==h)h.insertBefore(btn,h.firstChild);if(h!==bar){bar.classList.remove("is-collapsed");if(!bar.children.length)bar.style.setProperty("display","none","important")}return h}
+        function setFold(fold){host().classList.toggle("is-collapsed",fold);btn.setAttribute("aria-expanded",String(!fold));btn.textContent=fold?"⬇ 輸出／存檔 ▾":"⬇ 輸出／存檔 ▴"}
+        btn.addEventListener("click",function(){setFold(!host().classList.contains("is-collapsed"))});
+        host();window.addEventListener("load",function(){host();if(window.matchMedia("(max-width:1120px)").matches)setFold(true)});if(window.matchMedia("(max-width:1120px)").matches)setFold(true);
+      })();
       if(document.fonts&&document.fonts.load){
         document.fonts.load('900 100px "O-Ne Title"',"沖繩自駕必看").then(function(){draw()}).catch(function(){draw()});
       }
