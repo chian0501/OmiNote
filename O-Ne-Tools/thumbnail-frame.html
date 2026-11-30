@@ -402,6 +402,55 @@
 <link rel="stylesheet" href="./card-workspace-v1.css?v=1700">
 <script src="./card-direct-edit-v1.js?v=1400"></script>
 <script src="./card-workspace-v1.js?v=1700" defer></script>
+
+  <style>
+    .stage{position:relative}
+    .layer-handles{position:absolute;z-index:5;pointer-events:none}
+    .layer-handles .lh-frame{position:absolute;inset:0;border:2px dashed rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55);border-radius:4px;box-sizing:border-box}
+    .layer-handles[hidden]{display:none}
+    .layer-handles .lh{position:absolute;width:28px;height:28px;min-height:0!important;min-width:0!important;border-radius:50%;background:#fff;border:2px solid #1FA59A;pointer-events:auto;touch-action:none;display:grid;place-items:center;font-size:15px;line-height:1;color:#14202b;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,.55);cursor:grab;padding:0}
+    .layer-handles .lh-rot{left:50%;top:-44px;margin-left:-14px}
+    .layer-handles .lh-rot::after{content:"";position:absolute;left:50%;top:26px;width:2px;height:16px;margin-left:-1px;background:#fff}
+    .layer-handles .lh-size{right:-15px;bottom:-15px;cursor:nwse-resize}
+    .layer-handles .lh-skew{right:-15px;top:-15px;cursor:ew-resize}
+    .layer-handles.flip .lh-rot{top:auto;bottom:-44px}
+    .layer-handles.flip .lh-rot::after{top:auto;bottom:26px}
+    .layer-handles.flip .lh-size{bottom:auto;top:-15px;left:-15px;right:auto}
+    canvas.is-editing{touch-action:none}
+    .box-colors button[hidden]{display:none}
+    .mobile-dock,.layer-sheet{display:none}
+    @media(max-width:1120px){
+      .one-workspace-editor{padding-bottom:96px!important}
+      body.sheet-open .one-workspace-editor{padding-bottom:60vh!important}
+      .mobile-dock:not([hidden]){display:grid;position:fixed;left:0;right:0;bottom:0;z-index:60;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0d151d;border-top:1px solid #2c4250;box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+      .mobile-dock button{min-height:48px;border-radius:10px;border:1px solid #2f5866;background:#13232d;color:#e9f4f2;font-weight:800;font-size:14px;line-height:1.15;padding:2px}
+      .mobile-dock button.dock-export{background:#17777b;border-color:#5fd0c4}
+      .layer-sheet:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:56vh;overflow:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#0d151d;border-top:2px solid #1FA59A;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.55)}
+      .layer-sheet .sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+      .layer-sheet .sheet-head strong{flex:1;font-size:16px;color:#F2B632}
+      .layer-sheet .sheet-head button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #2f5866;background:#13232d;color:#e9f4f2;font-weight:800}
+      .layer-sheet .sheet-head #sheetClose{background:#17777b;border-color:#5fd0c4}
+      .layer-sheet textarea{width:100%;box-sizing:border-box;min-height:58px;font-size:17px;border-radius:10px;padding:8px 10px;background:#081017;color:#fff;border:1px solid #2f5866}
+      .layer-sheet .sheet-row{display:flex;gap:6px;margin-top:8px;align-items:center}
+      .layer-sheet .sheet-row>span{flex:0 0 40px;font-size:13px;color:#9bb3b8}
+      .layer-sheet .sheet-row button{flex:1;min-height:42px;border-radius:10px;border:1px solid #2f5866;background:#13232d;color:#e9f4f2;font-weight:800;font-size:14px;padding:0 2px}
+      .layer-sheet .sheet-row button.is-active{background:#1d6f72;border-color:#7fe0d4;box-shadow:inset 0 0 0 1px #7fe0d4}
+      .layer-sheet .sheet-row button[hidden],.layer-sheet .sheet-row[hidden]{display:none}
+      .layer-sheet .sheet-row .sw{width:24px;height:24px;flex:0 0 auto;border-radius:50%;border:2px solid #2A1F17;padding:0}
+      .layer-sheet .sheet-row button.chip{display:grid;place-items:center}
+      .layer-sheet input[type=range]{flex:1}
+      .layer-sheet .sheet-tip{font-size:12px;color:#9bb3b8;margin:8px 0 0;line-height:1.5}
+      .layer-sheet #sheetMore{width:100%;margin-top:8px;min-height:40px;border-radius:10px;border:1px dashed #2f5866;background:transparent;color:#8fd4c8;font-weight:700}
+      .layer-handles .lh{width:30px;height:30px;min-height:0!important;min-width:0!important;font-size:15px}
+      .layer-handles .lh-rot{top:-46px;margin-left:-15px}
+      .layer-handles .lh-rot::after{top:28px;height:16px}
+      .layer-handles .lh-size{right:-16px;bottom:-16px}
+      .layer-handles .lh-skew{right:-16px;top:-16px}
+      .layer-handles.flip .lh-rot{top:auto;bottom:-46px}
+      .layer-handles.flip .lh-rot::after{top:auto;bottom:28px}
+      .layer-handles.flip .lh-size{bottom:auto;top:-16px;left:-16px;right:auto}
+    }
+  </style>
 </head>
 <body data-one-card-workspace="thumbnail-frame">
   <main class="app">
@@ -570,6 +619,17 @@
                 <button type="button" data-frame-part="box">底框</button>
               </div>
             </div>
+            <div id="boxColorRow">
+              <label>框底色（標籤／對話框可換）</label>
+              <div class="segmented box-colors" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
+                <button type="button" data-box-color="auto">跟樣式</button>
+                <button type="button" data-box-color="red"><i class="title-swatch" style="background:#E0453A"></i>紅</button>
+                <button type="button" data-box-color="gold"><i class="title-swatch" style="background:#F2B632"></i>金</button>
+                <button type="button" data-box-color="teal"><i class="title-swatch" style="background:#1FA59A"></i>青</button>
+                <button type="button" data-box-color="brown"><i class="title-swatch" style="background:#2A1F17;border-color:#F2B632"></i>咖啡</button>
+                <button type="button" data-box-color="cream"><i class="title-swatch" style="background:#FFF6E3"></i>米白</button>
+              </div>
+            </div>
             <div id="bubbleControls" hidden>
               <label>對話框外形</label>
               <div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
@@ -620,6 +680,7 @@
         </div>
         <div id="stage" class="stage">
           <canvas id="canvas" width="1920" height="1080" aria-label="縮圖品牌框預覽"></canvas>
+          <div id="layerHandles" class="layer-handles" hidden><i class="lh-frame"></i><button type="button" class="lh lh-rot" data-handle="rot" aria-label="拖著旋轉">↻</button><button type="button" class="lh lh-skew" data-handle="skew" aria-label="左右拖著傾斜">⇆</button><button type="button" class="lh lh-size" data-handle="size" aria-label="拖著放大縮小">⤡</button></div>
           <div id="emptyHint" class="empty-hint">目前為透明背景；可直接輸出品牌框，也可再加入底圖。</div>
         </div>
         <div class="export-bar">
@@ -631,6 +692,23 @@
       </section>
     </section>
   </main>
+  <div id="mobileDock" class="mobile-dock" aria-label="新增字">
+    <button type="button" data-add="title">＋大標</button>
+    <button type="button" data-add="subtitle">＋小標</button>
+    <button type="button" data-add="tag">＋標籤</button>
+    <button type="button" data-add="bubble">＋對話框</button>
+    <button type="button" class="dock-export" id="dockExport">⬇ 輸出</button>
+  </div>
+  <div id="layerSheet" class="layer-sheet" hidden role="dialog" aria-label="編輯這層字">
+    <div class="sheet-head"><strong id="sheetName">大標題</strong><button type="button" id="sheetDelete">刪除</button><button type="button" id="sheetClose">完成</button></div>
+    <textarea id="sheetText" maxlength="24" rows="2" placeholder="在這裡打字（換行＝第二行）"></textarea>
+    <div class="sheet-row"><span>樣式</span><button type="button" data-sheet-style="A">A 金</button><button type="button" data-sheet-style="B">B 紅</button><button type="button" data-sheet-style="C">C 青</button></div>
+    <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button></div>
+    <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="round">圓體</button></div>
+    <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
+    <p class="sheet-tip">在圖上直接拖字移動。↻ 拉著轉彎、⇆ 左右拉變斜、⤡ 拉角落放大縮小；兩根手指也可以縮放和轉。</p>
+    <button type="button" id="sheetMore">更多設定（重點字、對話框外形、對齊…）</button>
+  </div>
 
   <script src="./edit-backup-v1.js?v=1312"></script>
   <script>
@@ -692,6 +770,13 @@
       };
       var HOT_COLORS=Object.assign(Object.create(null),{gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM});
       var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
+      var BOX_COLORS=Object.assign(Object.create(null),{
+        red:{fill:C_RED,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD},
+        gold:{fill:C_GOLD,stroke:C_BROWN,text:C_BROWN,hot:C_RED},
+        teal:{fill:C_TEAL,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD},
+        brown:{fill:C_BROWN,stroke:C_GOLD,text:C_CREAM,hot:C_GOLD},
+        cream:{fill:C_CREAM,stroke:C_BROWN,text:C_BROWN,hot:C_RED}
+      });
       var LAYER_ORDER=["title","subtitle","tag1","tag2","tag3","bubble1","bubble2"];
       var BUBBLE_COLORS={
         A:{fill:C_BROWN,stroke:C_GOLD,text:C_CREAM,hot:C_GOLD},
@@ -742,6 +827,8 @@
         var isBubble=currentLayer.indexOf("bubble")===0;
         $("layerHighlightRow").hidden=!(currentLayer==="title"||isBubble);
         $("bubbleControls").hidden=!isBubble;
+        $("boxColorRow").hidden=currentLayer==="title";
+        document.querySelectorAll("[data-box-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.boxColor===(BOX_COLORS[layer.boxColor]?layer.boxColor:"auto"))});
         if(isBubble){
           document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleShape===layer.shape)});
           document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleTail===layer.tail)});
@@ -754,6 +841,7 @@
           button.classList.toggle("is-active",fr[part]!==false);
         });
         updateLabels();
+        syncSheet();
       }
       function readLayerFields(fromText){
         var layer=textLayers[currentLayer];
@@ -953,7 +1041,11 @@
         c.beginPath();c.arc(cx,cy,r,Math.PI*0.82,Math.PI*0.18,false);c.lineTo(cx,cy+r*2.1);c.closePath();
       }
       function layerSpec(key,layer){
-        var spec=baseLayerSpec(key,layer);
+        var spec=baseLayerSpec(key,layer),bx=key!=="title"&&BOX_COLORS[layer.boxColor];
+        if(bx&&spec.kind!=="title"){
+          spec.fill=bx.fill;spec.stroke=bx.stroke;spec.text=bx.text;
+          if(spec.kind==="bubble"&&!HOT_COLORS[layer.hotColor]){spec.hot=bx.hot;spec.hotStroke=bx.fill===C_BROWN?null:C_BROWN}
+        }
         if(key!=="title"&&layerFrame(key,layer).box===false){
           var txt=spec.text===C_BROWN?spec.fill:spec.text;
           return {kind:"plain",text:txt,hot:spec.hot||null,lineHeight:spec.lineHeight,padX:0,padY:0,lead:0};
@@ -1071,7 +1163,7 @@
           });
         }
         target.restore();
-        return {left:anchorX-hitPad,top:layer.y-hitPad,right:anchorX+boxW+hitPad,bottom:layer.y+boxH+hitPad,tight:{left:anchorX,top:layer.y,right:anchorX+boxW,bottom:layer.y+boxH}};
+        return {cx:anchorX+boxW/2,cy:layer.y+boxH/2,w:boxW,h:boxH,left:anchorX-hitPad,top:layer.y-hitPad,right:anchorX+boxW+hitPad,bottom:layer.y+boxH+hitPad,tight:{left:anchorX,top:layer.y,right:anchorX+boxW,bottom:layer.y+boxH}};
       }
       function drawTextLayers(target){
         var boxes={};
@@ -1149,6 +1241,7 @@
         }
         $("emptyHint").hidden=Boolean(sourceImage);
         drawMiniPreviews();
+        updateHandles();
       }
       function resetAdjustments(){
         $("zoom").value="100";
@@ -1296,6 +1389,7 @@
           var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt),skew=Number(l.skew||0);
           if(l.frame&&(typeof l.frame!=="object"||Object.keys(l.frame).some(function(k){return !["inner","ring","outer","box"].includes(k)||typeof l.frame[k]!=="boolean"})))throw new Error(LAYER_NAMES[key]+"框設定不正確。");
           if(l.font!==undefined&&!["black","round"].includes(l.font))throw new Error(LAYER_NAMES[key]+"字體只能選黑體或圓體。");
+          if(l.boxColor&&l.boxColor!=="auto"&&!BOX_COLORS[l.boxColor])throw new Error(LAYER_NAMES[key]+"框底色只能選頻道色。");
           if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
           if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
           if(!Number.isFinite(size)||size<30||size>280||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-45||tilt>45||!Number.isFinite(skew)||skew<-20||skew>20)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
@@ -1321,7 +1415,7 @@
         if(snapshot.textLayers){
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
-            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:l.font==="round"?"round":"black"};if(l.font==="round")ensureRoundFont();
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:l.font==="round"?"round":"black",boxColor:BOX_COLORS[l.boxColor]?l.boxColor:""};if(l.font==="round")ensureRoundFont();
             if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
@@ -1424,16 +1518,96 @@
       ["layerText","layerHighlight","layerSize","layerX","layerY","layerTilt","layerSkew"].forEach(function(id){
         $(id).addEventListener("input",function(){readLayerFields(id==="layerText");updateLabels();draw()});
       });
+      function isMobileView(){return window.matchMedia("(max-width:1120px)").matches}
+      function clampNum(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
+      function pushLayerToFields(){
+        var l=textLayers[currentLayer];
+        $("layerSize").value=String(l.size);$("layerX").value=String(l.x);$("layerY").value=String(l.y);$("layerTilt").value=String(l.tilt||0);$("layerSkew").value=String(l.skew||0);
+        updateLabels();syncSheet();
+      }
+      function updateHandles(){
+        var ov=$("layerHandles");if(!ov)return;
+        var box=handlesOn?layerBoxes[currentLayer]:null,c=$("canvas");
+        c.classList.toggle("is-editing",Boolean(box));
+        if(!box){ov.hidden=true;return}
+        var st=ov.parentElement,cr=c.getBoundingClientRect(),sr=st.getBoundingClientRect();
+        if(!cr.width){ov.hidden=true;return}
+        var k=cr.width/WIDTH,l=textLayers[currentLayer];
+        ov.hidden=false;
+        ov.style.left=(cr.left-sr.left+st.scrollLeft+box.cx*k)+"px";
+        ov.style.top=(cr.top-sr.top+st.scrollTop+box.cy*k)+"px";
+        ov.style.width=Math.max(24,box.w*k)+"px";ov.style.height=Math.max(18,box.h*k)+"px";
+        ov.style.transform="translate(-50%,-50%) rotate("+(l.tilt||0)+"deg)";
+        ov.classList.toggle("flip",(box.cy-box.h/2)*k<48);
+        ov.firstElementChild.style.transform="skewX("+(-(l.skew||0))+"deg)";
+      }
+      var handlesOn=false,handleDrag=null,touchPts={},pinch=null,emptyTap=null;
+      document.querySelectorAll("#layerHandles [data-handle]").forEach(function(el){
+        el.addEventListener("pointerdown",function(event){
+          var box=layerBoxes[currentLayer];if(!box)return;
+          event.preventDefault();event.stopPropagation();
+          var l=textLayers[currentLayer],p=canvasPoint(event);
+          handleDrag={flip:$("layerHandles").classList.contains("flip"),kind:el.dataset.handle,id:event.pointerId,cx:box.cx,cy:box.cy,h:box.h,p0:p,size0:l.size,skew0:l.skew||0,d0:Math.hypot(p.x-box.cx,p.y-box.cy)||1};
+          try{el.setPointerCapture(event.pointerId)}catch(e){}
+        });
+        el.addEventListener("pointermove",function(event){
+          if(!handleDrag||event.pointerId!==handleDrag.id)return;
+          event.preventDefault();
+          var p=canvasPoint(event),l=textLayers[currentLayer],d=handleDrag;
+          if(d.kind==="rot"){
+            var ang=Math.atan2(p.y-d.cy,p.x-d.cx)*180/Math.PI+(d.flip?-90:90);
+            if(ang>180)ang-=360;if(ang<-180)ang+=360;
+            ang=Math.round(clampNum(ang,-45,45)*2)/2;if(Math.abs(ang)<2)ang=0;
+            l.tilt=ang;
+          }else if(d.kind==="size"){
+            l.size=clampNum(Math.round(d.size0*Math.hypot(p.x-d.cx,p.y-d.cy)/d.d0/2)*2,30,280);
+          }else{
+            var t=(l.tilt||0)*Math.PI/180,dx=(p.x-d.p0.x)*Math.cos(t)+(p.y-d.p0.y)*Math.sin(t);
+            var sk=Math.round(clampNum(d.skew0+Math.atan2(dx,d.h*1.5)*180/Math.PI,-20,20));if(Math.abs(sk)<2)sk=0;
+            l.skew=sk;
+          }
+          pushLayerToFields();draw();
+        });
+        ["pointerup","pointercancel"].forEach(function(type){el.addEventListener(type,function(){handleDrag=null})});
+      });
+      window.addEventListener("resize",function(){updateHandles()});
+      if(window.ResizeObserver)new ResizeObserver(function(){updateHandles()}).observe($("canvas"));
+      ["pointerup","pointercancel"].forEach(function(type){window.addEventListener(type,function(event){delete touchPts[event.pointerId];if(Object.keys(touchPts).length<2)pinch=null},true)});
       $("canvas").addEventListener("pointerdown",function(event){
+        if(event.isPrimary){touchPts={};pinch=null}
+        touchPts[event.pointerId]={x:event.clientX,y:event.clientY};
+        var ids=Object.keys(touchPts);
+        if(ids.length===2&&handlesOn&&layerBoxes[currentLayer]){
+          event.preventDefault();dragState=null;emptyTap=null;
+          var a=touchPts[ids[0]],b=touchPts[ids[1]],pl=textLayers[currentLayer];
+          pinch={d0:Math.hypot(b.x-a.x,b.y-a.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x),size0:pl.size,tilt0:pl.tilt||0};
+          try{$("canvas").setPointerCapture(event.pointerId)}catch(e){}
+          return;
+        }
         var key=hitLayer(canvasPoint(event));
-        if(!key)return;
+        if(!key){emptyTap={x:event.clientX,y:event.clientY};return}
+        emptyTap=null;
         event.preventDefault();event.stopPropagation();
+        handlesOn=true;
         selectLayer(key);
         var p=canvasPoint(event);
         dragState={key:key,startX:p.x,startY:p.y,origX:textLayers[key].x,origY:textLayers[key].y,id:event.pointerId};
         try{$("canvas").setPointerCapture(event.pointerId)}catch(e){}
       });
       $("canvas").addEventListener("pointermove",function(event){
+        if(touchPts[event.pointerId])touchPts[event.pointerId]={x:event.clientX,y:event.clientY};
+        if(pinch){
+          var ids=Object.keys(touchPts);if(ids.length<2)return;
+          event.preventDefault();
+          var a=touchPts[ids[0]],b=touchPts[ids[1]],pl=textLayers[currentLayer];
+          pl.size=clampNum(Math.round(pinch.size0*(Math.hypot(b.x-a.x,b.y-a.y)/pinch.d0)/2)*2,30,280);
+          var da=Math.atan2(b.y-a.y,b.x-a.x)-pinch.a0;
+          while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+          var tl=pinch.tilt0+da*180/Math.PI;
+          pl.tilt=Math.round(clampNum(tl,-45,45)*2)/2;
+          pushLayerToFields();draw();
+          return;
+        }
         if(!dragState)return;
         var p=canvasPoint(event),layer=textLayers[dragState.key];
         layer.x=Math.max(0,Math.min(WIDTH,Math.round(dragState.origX+p.x-dragState.startX)));
@@ -1447,10 +1621,81 @@
         var box=sec.querySelector(".segmented.text-layers");if(box){box.classList.remove("flash");void box.offsetWidth;box.classList.add("flash")}
       }
       $("canvas").addEventListener("pointerup",function(event){
-        if(dragState){var l=textLayers[dragState.key];if(Math.abs(l.x-dragState.origX)<4&&Math.abs(l.y-dragState.origY)<4&&window.matchMedia("(max-width:1120px)").matches)jumpToLayerFields()}
+        delete touchPts[event.pointerId];
+        if(pinch){if(Object.keys(touchPts).length<2)pinch=null;dragState=null;return}
+        if(emptyTap){
+          if(Math.abs(event.clientX-emptyTap.x)<8&&Math.abs(event.clientY-emptyTap.y)<8&&handlesOn){handlesOn=false;closeSheet();updateHandles()}
+          emptyTap=null;
+        }
+        if(dragState){var l=textLayers[dragState.key];if(Math.abs(l.x-dragState.origX)<4&&Math.abs(l.y-dragState.origY)<4&&isMobileView())openSheet();else updateHandles()}
         dragState=null;
       });
-      $("canvas").addEventListener("pointercancel",function(){dragState=null});
+      $("canvas").addEventListener("pointercancel",function(event){delete touchPts[event.pointerId];pinch=null;dragState=null;emptyTap=null});
+      function syncSheet(){
+        if(!$("layerSheet"))return;
+        var l=textLayers[currentLayer];
+        $("sheetName").textContent=LAYER_NAMES[currentLayer];
+        if(document.activeElement!==$("sheetText")||syncSheet.layer!==currentLayer)$("sheetText").value=l.text;
+        syncSheet.layer=currentLayer;
+        document.querySelectorAll("[data-sheet-style]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetStyle===l.style)});
+        document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===(l.font==="round"?"round":"black"))});
+        document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(BOX_COLORS[l.boxColor]?l.boxColor:"auto"))});
+        $("sheetBoxRow").hidden=currentLayer==="title";
+        $("sheetSize").value=String(l.size);$("sheetSizeValue").textContent=String(l.size);
+      }
+      function openSheet(){
+        if(!isMobileView())return;
+        handlesOn=true;
+        $("layerSheet").hidden=false;$("mobileDock").hidden=true;document.body.classList.add("sheet-open");
+        syncSheet();updateHandles();
+        var c=$("canvas");if(c&&c.scrollIntoView)c.scrollIntoView({block:"start",behavior:"smooth"});
+        setTimeout(updateHandles,400);
+      }
+      function closeSheet(){
+        if(!$("layerSheet"))return;
+        $("layerSheet").hidden=true;$("mobileDock").hidden=false;document.body.classList.remove("sheet-open");
+      }
+      function setBoxColor(value){
+        if(currentLayer==="title")return;
+        textLayers[currentLayer].boxColor=BOX_COLORS[value]?value:"";
+        loadLayerFields();draw();
+      }
+      document.querySelectorAll("[data-box-color]").forEach(function(button){button.addEventListener("click",function(){setBoxColor(button.dataset.boxColor)})});
+      document.querySelectorAll("[data-sheet-box]").forEach(function(button){button.addEventListener("click",function(){setBoxColor(button.dataset.sheetBox)})});
+      document.querySelectorAll("[data-sheet-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.sheetStyle)})});
+      document.querySelectorAll("[data-sheet-font]").forEach(function(button){button.addEventListener("click",function(){setLayerFont(button.dataset.sheetFont)})});
+      $("sheetText").addEventListener("input",function(){
+        $("layerText").value=this.value;
+        $("layerText").dispatchEvent(new Event("input"));
+        syncSheet();
+      });
+      $("sheetSize").addEventListener("input",function(){
+        $("layerSize").value=this.value;
+        $("layerSize").dispatchEvent(new Event("input"));
+        $("sheetSizeValue").textContent=this.value;
+      });
+      $("sheetClose").addEventListener("click",function(){closeSheet();handlesOn=false;updateHandles()});
+      $("sheetDelete").addEventListener("click",function(){
+        var l=textLayers[currentLayer];l.style="none";l.text="";
+        handlesOn=false;closeSheet();loadLayerFields();draw();
+      });
+      $("sheetMore").addEventListener("click",function(){closeSheet();jumpToLayerFields()});
+      var ADD_KEYS={title:["title"],subtitle:["subtitle"],tag:["tag1","tag2","tag3"],bubble:["bubble1","bubble2"]};
+      function addLayer(type){
+        var keys=ADD_KEYS[type];if(!keys)return;
+        var key=keys.filter(function(k){return textLayers[k].style==="none"||!String(textLayers[k].text).trim()})[0]||keys[0];
+        var l=textLayers[key];
+        if(l.style==="none"){var used=LAYER_ORDER.map(function(k){return textLayers[k].style}).filter(function(v){return v!=="none"});l.style=used[0]||"A"}
+        if(!String(l.text).trim())l.text="輸入文字";
+        currentLayer=key;handlesOn=true;loadLayerFields();draw();openSheet();
+        var t=$("sheetText");t.value=l.text;try{t.focus({preventScroll:true});t.select()}catch(e){}
+      }
+      document.querySelectorAll("[data-add]").forEach(function(button){button.addEventListener("click",function(){addLayer(button.dataset.add)})});
+      $("dockExport").addEventListener("click",function(){
+        var t=$("exportToggle");if(t&&t.getAttribute("aria-expanded")==="false")t.click();
+        var f=document.querySelector(".preview-panel .one-workspace-export")||document.querySelector(".export-bar");
+        if(f)f.scrollIntoView({block:"center",behavior:"smooth"});
+      });
       (function(){
         var bar=document.querySelector(".export-bar"),btn=$("exportToggle");if(!bar||!btn)return;
         function host(){var h=document.querySelector(".preview-panel .one-workspace-export")||bar;if(btn.parentElement!==h)h.insertBefore(btn,h.firstChild);if(h!==bar){bar.classList.remove("is-collapsed");if(!bar.children.length)bar.style.setProperty("display","none","important")}return h}
