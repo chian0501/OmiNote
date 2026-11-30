@@ -748,10 +748,10 @@
         });
         updateLabels();
       }
-      function readLayerFields(){
+      function readLayerFields(fromText){
         var layer=textLayers[currentLayer];
         layer.text=$("layerText").value;layer.highlight=$("layerHighlight").value;
-        if(layer.style==="none"&&layer.text.trim()){
+        if(fromText&&layer.style==="none"&&layer.text.trim()){
           var used=LAYER_ORDER.map(function(k){return textLayers[k].style}).filter(function(v){return v!=="none"});
           layer.style=used[0]||"A";
           document.querySelectorAll("[data-text-style]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textStyle===layer.style)});
@@ -1415,7 +1415,7 @@
       document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
       document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.addEventListener("click",function(){setBubble("tail",button.dataset.bubbleTail)})});
       ["layerText","layerHighlight","layerSize","layerX","layerY","layerTilt","layerSkew"].forEach(function(id){
-        $(id).addEventListener("input",function(){readLayerFields();updateLabels();draw()});
+        $(id).addEventListener("input",function(){readLayerFields(id==="layerText");updateLabels();draw()});
       });
       $("canvas").addEventListener("pointerdown",function(event){
         var key=hitLayer(canvasPoint(event));
