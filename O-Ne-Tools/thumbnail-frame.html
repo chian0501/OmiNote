@@ -668,6 +668,10 @@
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
       var ROUND_FONT='"O-Ne Round","O-Ne Title","Noto Sans TC",sans-serif';
       function ensureRoundFont(){if(document.fonts&&document.fonts.load)document.fonts.load('400 100px "O-Ne Round"',"圓體三妹").then(function(){draw()}).catch(function(){})}
+      function boldFill(target,text,x,y,layer,size){
+        target.fillText(text,x,y);
+        if(layer&&layer.font==="round"){target.save();target.lineJoin="round";target.lineWidth=size*0.035;target.strokeStyle=target.fillStyle;target.strokeText(text,x,y);target.restore()}
+      }
       function setLayerFont(value){if(!["black","round"].includes(value))return;textLayers[currentLayer].font=value;if(value==="round")ensureRoundFont();loadLayerFields();draw()}
       var TITLE_STYLES={
         A:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_GOLD,0.28],[C_BROWN,0.14]]},
@@ -995,7 +999,7 @@
               var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
               var baseline=spec.lineHeight*i+size*0.92;
               textSegments(line,hl).forEach(function(seg){
-                if(pass[0]===null){target.fillStyle=seg.hot?(HOT_COLORS[layer.hotColor]||C_GOLD):style.fill;target.fillText(seg.text,lx,baseline)}
+                if(pass[0]===null){target.fillStyle=seg.hot?(HOT_COLORS[layer.hotColor]||C_GOLD):style.fill;boldFill(target,seg.text,lx,baseline,layer,size)}
                 else{var off=pass[2]==="shadow"?1:0;target.strokeStyle=pass[0];target.lineWidth=size*pass[1];target.strokeText(seg.text,lx+size*0.05*off,baseline+size*0.06*off)}
                 lx+=target.measureText(seg.text).width;
               });
@@ -1011,7 +1015,7 @@
               var by=spec.lineHeight*i+size*0.98;
               textSegments(line,phl).forEach(function(seg){
                 if(pass===0){target.lineWidth=size*0.22;target.strokeStyle=C_BROWN;target.strokeText(seg.text,lx,by)}
-                else{target.fillStyle=seg.hot?pickHot:spec.text;target.fillText(seg.text,lx,by)}
+                else{target.fillStyle=seg.hot?pickHot:spec.text;boldFill(target,seg.text,lx,by,layer,size)}
                 lx+=target.measureText(seg.text).width;
               });
             });
@@ -1033,7 +1037,7 @@
           lines.forEach(function(line,i){
             var lx=spec.padX+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
             var by=spec.padY+spec.lineHeight*i+size*0.98;
-            textSegments(line,bhl).forEach(function(seg){if(seg.hot&&spec.hotStroke){target.lineWidth=size*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;target.fillText(seg.text,lx,by);lx+=target.measureText(seg.text).width});
+            textSegments(line,bhl).forEach(function(seg){if(seg.hot&&spec.hotStroke){target.lineWidth=size*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;boldFill(target,seg.text,lx,by,layer,size);lx+=target.measureText(seg.text).width});
           });
         }else{
           hitPad=spec.strokeW;
@@ -1053,7 +1057,7 @@
           target.fillStyle=spec.text;
           lines.forEach(function(line,i){
             var lx=spec.padX+spec.lead+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
-            target.fillText(line,lx,spec.padY+spec.lineHeight*i+size*0.98);
+            boldFill(target,line,lx,spec.padY+spec.lineHeight*i+size*0.98,layer,size);
           });
         }
         target.restore();
