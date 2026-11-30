@@ -1571,6 +1571,7 @@
         ["pointerup","pointercancel"].forEach(function(type){el.addEventListener(type,function(){handleDrag=null})});
       });
       window.addEventListener("resize",function(){updateHandles()});
+      if(window.ResizeObserver)new ResizeObserver(function(){updateHandles()}).observe($("canvas"));
       ["pointerup","pointercancel"].forEach(function(type){window.addEventListener(type,function(event){delete touchPts[event.pointerId];if(Object.keys(touchPts).length<2)pinch=null},true)});
       $("canvas").addEventListener("pointerdown",function(event){
         if(event.isPrimary){touchPts={};pinch=null}
@@ -1600,7 +1601,9 @@
           event.preventDefault();
           var a=touchPts[ids[0]],b=touchPts[ids[1]],pl=textLayers[currentLayer];
           pl.size=clampNum(Math.round(pinch.size0*(Math.hypot(b.x-a.x,b.y-a.y)/pinch.d0)/2)*2,30,280);
-          var tl=pinch.tilt0+(Math.atan2(b.y-a.y,b.x-a.x)-pinch.a0)*180/Math.PI;
+          var da=Math.atan2(b.y-a.y,b.x-a.x)-pinch.a0;
+          while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+          var tl=pinch.tilt0+da*180/Math.PI;
           pl.tilt=Math.round(clampNum(tl,-45,45)*2)/2;
           pushLayerToFields();draw();
           return;
@@ -1632,7 +1635,8 @@
         if(!$("layerSheet"))return;
         var l=textLayers[currentLayer];
         $("sheetName").textContent=LAYER_NAMES[currentLayer];
-        if(document.activeElement!==$("sheetText"))$("sheetText").value=l.text;
+        if(document.activeElement!==$("sheetText")||syncSheet.layer!==currentLayer)$("sheetText").value=l.text;
+        syncSheet.layer=currentLayer;
         document.querySelectorAll("[data-sheet-style]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetStyle===l.style)});
         document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===(l.font==="round"?"round":"black"))});
         document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(BOX_COLORS[l.boxColor]?l.boxColor:"auto"))});
