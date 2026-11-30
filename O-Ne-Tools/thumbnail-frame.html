@@ -413,6 +413,9 @@
     .layer-handles .lh-rot::after{content:"";position:absolute;left:50%;top:26px;width:2px;height:16px;margin-left:-1px;background:#fff}
     .layer-handles .lh-size{right:-15px;bottom:-15px;cursor:nwse-resize}
     .layer-handles .lh-skew{right:-15px;top:-15px;cursor:ew-resize}
+    .layer-handles.flip .lh-rot{top:auto;bottom:-44px}
+    .layer-handles.flip .lh-rot::after{top:auto;bottom:26px}
+    .layer-handles.flip .lh-size{bottom:auto;top:-15px;left:-15px;right:auto}
     canvas.is-editing{touch-action:none}
     .box-colors button[hidden]{display:none}
     .mobile-dock,.layer-sheet{display:none}
@@ -443,6 +446,9 @@
       .layer-handles .lh-rot::after{top:28px;height:16px}
       .layer-handles .lh-size{right:-16px;bottom:-16px}
       .layer-handles .lh-skew{right:-16px;top:-16px}
+      .layer-handles.flip .lh-rot{top:auto;bottom:-46px}
+      .layer-handles.flip .lh-rot::after{top:auto;bottom:28px}
+      .layer-handles.flip .lh-size{bottom:auto;top:-16px;left:-16px;right:auto}
     }
   </style>
 </head>
@@ -1532,6 +1538,7 @@
         ov.style.top=(cr.top-sr.top+st.scrollTop+box.cy*k)+"px";
         ov.style.width=Math.max(24,box.w*k)+"px";ov.style.height=Math.max(18,box.h*k)+"px";
         ov.style.transform="translate(-50%,-50%) rotate("+(l.tilt||0)+"deg)";
+        ov.classList.toggle("flip",(box.cy-box.h/2)*k<48);
         ov.firstElementChild.style.transform="skewX("+(-(l.skew||0))+"deg)";
       }
       var handlesOn=false,handleDrag=null,touchPts={},pinch=null,emptyTap=null;
@@ -1540,7 +1547,7 @@
           var box=layerBoxes[currentLayer];if(!box)return;
           event.preventDefault();event.stopPropagation();
           var l=textLayers[currentLayer],p=canvasPoint(event);
-          handleDrag={kind:el.dataset.handle,id:event.pointerId,cx:box.cx,cy:box.cy,h:box.h,p0:p,size0:l.size,skew0:l.skew||0,d0:Math.hypot(p.x-box.cx,p.y-box.cy)||1};
+          handleDrag={flip:$("layerHandles").classList.contains("flip"),kind:el.dataset.handle,id:event.pointerId,cx:box.cx,cy:box.cy,h:box.h,p0:p,size0:l.size,skew0:l.skew||0,d0:Math.hypot(p.x-box.cx,p.y-box.cy)||1};
           try{el.setPointerCapture(event.pointerId)}catch(e){}
         });
         el.addEventListener("pointermove",function(event){
@@ -1548,8 +1555,8 @@
           event.preventDefault();
           var p=canvasPoint(event),l=textLayers[currentLayer],d=handleDrag;
           if(d.kind==="rot"){
-            var ang=Math.atan2(p.y-d.cy,p.x-d.cx)*180/Math.PI+90;
-            if(ang>180)ang-=360;
+            var ang=Math.atan2(p.y-d.cy,p.x-d.cx)*180/Math.PI+(d.flip?-90:90);
+            if(ang>180)ang-=360;if(ang<-180)ang+=360;
             ang=Math.round(clampNum(ang,-45,45)*2)/2;if(Math.abs(ang)<2)ang=0;
             l.tilt=ang;
           }else if(d.kind==="size"){
