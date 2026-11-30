@@ -573,8 +573,10 @@
             <div class="range-row"><input id="layerX" type="range" min="0" max="1920" step="2" value="110"><output id="layerXValue">110</output></div>
             <label for="layerY">上下座標（Y，頂端）</label>
             <div class="range-row"><input id="layerY" type="range" min="0" max="1080" step="2" value="100"><output id="layerYValue">100</output></div>
-            <label for="layerTilt">微斜</label>
-            <div class="range-row"><input id="layerTilt" type="range" min="-6" max="6" step="0.5" value="0"><output id="layerTiltValue">0°</output></div>
+            <label for="layerTilt">旋轉角度</label>
+            <div class="range-row"><input id="layerTilt" type="range" min="-45" max="45" step="0.5" value="0"><output id="layerTiltValue">0°</output></div>
+            <label for="layerSkew">斜體（字往右倒）</label>
+            <div class="range-row"><input id="layerSkew" type="range" min="-20" max="20" step="1" value="0"><output id="layerSkewValue">0°</output></div>
           </div>
           <div id="titleWarn" class="title-warn" hidden></div>
         </div>
@@ -653,7 +655,7 @@
       var LAYOUT_PRESETS={
         row:{title:{x:136,y:104,align:"left",size:216},subtitle:{x:136,y:404,align:"left",size:130}},
         two:{title:{x:136,y:200,align:"left",size:210},subtitle:{x:136,y:710,align:"left",size:130}},
-        center:{title:{x:960,y:400,align:"center",size:230},subtitle:{x:960,y:810,align:"center",size:130}}
+        center:{title:{x:960,y:470,align:"center",size:230},subtitle:{x:960,y:810,align:"center",size:130}}
       };
       var HOT_COLORS={gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM};
       var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
@@ -666,10 +668,10 @@
       var textLayers={
         title:{style:"none",text:"沖繩自駕必看",highlight:"必看",align:"left",size:216,x:136,y:104,tilt:0},
         subtitle:{style:"none",text:"4天3夜路線全攻略",highlight:"",align:"left",size:130,x:136,y:404,tilt:0},
-        tag1:{style:"none",text:"三天兩夜",highlight:"",align:"left",size:100,x:1180,y:520,tilt:-3},
-        tag2:{style:"none",text:"交通攻略",highlight:"",align:"left",size:100,x:1180,y:700,tilt:3},
+        tag1:{style:"none",text:"三天兩夜",highlight:"",align:"left",size:100,x:1400,y:580,tilt:-3},
+        tag2:{style:"none",text:"交通攻略",highlight:"",align:"left",size:100,x:1400,y:740,tilt:3},
         tag3:{style:"none",text:"景點美食",highlight:"",align:"left",size:100,x:700,y:860,tilt:-2},
-        bubble1:{style:"none",text:"新成員三妹",highlight:"三妹",align:"left",size:116,x:520,y:640,tilt:0,shape:"talk",tail:"br"},
+        bubble1:{style:"none",text:"新成員三妹",highlight:"三妹",align:"left",size:116,x:300,y:660,tilt:0,shape:"talk",tail:"br"},
         bubble2:{style:"none",text:"要被罰錢!?",highlight:"罰錢",align:"left",size:116,x:1160,y:300,tilt:-4,shape:"ribbon",tail:"none"}
       };
       var currentLayer="title";
@@ -694,7 +696,7 @@
         $("layerSizeValue").textContent=$("layerSize").value+"px";
         $("layerXValue").textContent=$("layerX").value;
         $("layerYValue").textContent=$("layerY").value;
-        $("layerTiltValue").textContent=$("layerTilt").value+"°";
+        $("layerTiltValue").textContent=$("layerTilt").value+"°";$("layerSkewValue").textContent=$("layerSkew").value+"°";
       }
       function loadLayerFields(){
         var layer=textLayers[currentLayer];
@@ -702,7 +704,7 @@
         document.querySelectorAll("[data-text-style]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textStyle===layer.style)});
         document.querySelectorAll("[data-text-align]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textAlign===layer.align)});
         $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
-        $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);
+        $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
         var isBubble=currentLayer.indexOf("bubble")===0;
         $("layerHighlightRow").hidden=!(currentLayer==="title"||isBubble);
         $("bubbleControls").hidden=!isBubble;
@@ -723,7 +725,7 @@
       function readLayerFields(){
         var layer=textLayers[currentLayer];
         layer.text=$("layerText").value;layer.highlight=$("layerHighlight").value;
-        layer.size=Number($("layerSize").value);layer.x=Number($("layerX").value);layer.y=Number($("layerY").value);layer.tilt=Number($("layerTilt").value);
+        layer.size=Number($("layerSize").value);layer.x=Number($("layerX").value);layer.y=Number($("layerY").value);layer.tilt=Number($("layerTilt").value);layer.skew=Number($("layerSkew").value);
       }
       function selectLayer(key){currentLayer=key;loadLayerFields()}
       function setBubble(field,value){var layer=textLayers[currentLayer];if(currentLayer.indexOf("bubble")!==0)return;layer[field]=value;loadLayerFields();draw()}
@@ -734,7 +736,7 @@
       function toggleFramePart(part){var layer=textLayers[currentLayer],fr=layerFrame(currentLayer,layer);if(!(part in fr))return;fr[part]=!fr[part];loadLayerFields();draw()}
       function applyLayoutPreset(name){
         var preset=LAYOUT_PRESETS[name];if(!preset)return;
-        Object.keys(preset).forEach(function(key){var l=textLayers[key],p=preset[key];l.x=p.x;l.y=p.y;l.align=p.align;l.size=p.size;l.tilt=0});
+        Object.keys(preset).forEach(function(key){var l=textLayers[key],p=preset[key];l.x=p.x;l.y=p.y;l.align=p.align;l.size=p.size;l.tilt=0;l.skew=0});
         currentLayer="title";loadLayerFields();draw();
       }
       function drawMiniPreviews(){
@@ -954,6 +956,7 @@
         var anchorX=layer.align==="left"?layer.x:(layer.align==="center"?layer.x-boxW/2:layer.x-boxW);
         target.translate(anchorX+boxW/2,layer.y+boxH/2);
         target.rotate(layer.tilt*Math.PI/180);
+        if(layer.skew)target.transform(1,0,-Math.tan(layer.skew*Math.PI/180),1,0,0);
         target.translate(-boxW/2,-boxH/2);
         var hitPad=0;
         if(spec.kind==="title"){
@@ -1030,7 +1033,7 @@
           });
         }
         target.restore();
-        return {left:anchorX-hitPad,top:layer.y-hitPad,right:anchorX+boxW+hitPad,bottom:layer.y+boxH+hitPad};
+        return {left:anchorX-hitPad,top:layer.y-hitPad,right:anchorX+boxW+hitPad,bottom:layer.y+boxH+hitPad,tight:{left:anchorX,top:layer.y,right:anchorX+boxW,bottom:layer.y+boxH}};
       }
       function drawTextLayers(target){
         var boxes={};
@@ -1048,6 +1051,11 @@
           if(SIZE_RULES[kind]&&l.size<SIZE_RULES[kind])own.push("字太小（手機小圖會糊，建議至少 "+SIZE_RULES[kind]+"px）");
           if(own.length)issues.push(name+own.join("、"));
         });
+        var keys=Object.keys(boxes);
+        keys.forEach(function(a,i){keys.slice(i+1).forEach(function(b){
+          var A=boxes[a].tight,B=boxes[b].tight;
+          if(A&&B&&A.left<B.right&&B.left<A.right&&A.top<B.bottom&&B.top<A.bottom)issues.push(LAYER_NAMES[a]+"跟"+LAYER_NAMES[b]+"疊在一起，拖開一點");
+        })});
         var used=Object.keys(boxes),tags=used.filter(function(k){return k.indexOf("tag")===0}).length;
         if(used.length>3||tags>2)issues.push("資訊有點多（目前 "+used.length+" 組字、"+tags+" 個標籤），一般縮圖建議 2～3 組字就好");
         $("titleWarn").textContent=issues.length?"⚠ "+issues.join("；"):"";
@@ -1248,11 +1256,11 @@
           var l=layers[key];
           if(!l)return;
           if(!["none","A","B","C"].includes(l.style)||!["left","center","right"].includes(l.align)||typeof l.text!=="string")throw new Error(LAYER_NAMES[key]+"設定不正確。");
-          var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt);
+          var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt),skew=Number(l.skew||0);
           if(l.frame&&(typeof l.frame!=="object"||Object.keys(l.frame).some(function(k){return !["inner","ring","outer","box"].includes(k)||typeof l.frame[k]!=="boolean"})))throw new Error(LAYER_NAMES[key]+"框設定不正確。");
           if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
           if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
-          if(!Number.isFinite(size)||size<30||size>280||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-6||tilt>6)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
+          if(!Number.isFinite(size)||size<30||size>280||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-45||tilt>45||!Number.isFinite(skew)||skew<-20||skew>20)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
         });
         return layers;
       }
@@ -1275,7 +1283,7 @@
         if(snapshot.textLayers){
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
-            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto"};
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto"};
             if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
@@ -1374,7 +1382,7 @@
       document.querySelectorAll("[data-frame-part]").forEach(function(button){button.addEventListener("click",function(){toggleFramePart(button.dataset.framePart)})});
       document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
       document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.addEventListener("click",function(){setBubble("tail",button.dataset.bubbleTail)})});
-      ["layerText","layerHighlight","layerSize","layerX","layerY","layerTilt"].forEach(function(id){
+      ["layerText","layerHighlight","layerSize","layerX","layerY","layerTilt","layerSkew"].forEach(function(id){
         $(id).addEventListener("input",function(){readLayerFields();updateLabels();draw()});
       });
       $("canvas").addEventListener("pointerdown",function(event){
