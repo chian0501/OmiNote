@@ -20,7 +20,11 @@
       --danger:#ff7770;
     }
     @font-face{font-family:"O-Ne Title";src:url("./assets/NotoSansTC-O-Ne.woff?v=130") format("woff");font-style:normal;font-weight:100 900;font-display:block}
-    .segmented.text-styles,.segmented.text-layers{grid-template-columns:repeat(4,1fr)}
+    .segmented.text-styles{grid-template-columns:repeat(4,1fr)}
+    .segmented.text-layers{grid-template-columns:repeat(4,1fr);height:auto}
+    .segmented.text-layers button{min-height:36px;border-top:1px solid var(--line-strong)}
+    .segmented.bubble-shapes{grid-template-columns:repeat(4,1fr)}
+    .segmented.bubble-tails{grid-template-columns:repeat(5,1fr)}
     .segmented.text-styles button,.segmented.text-layers button{padding:0 4px}
     .segmented.text-layers button.has-content::after{content:" ●";color:#F2B632}
     .title-swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #2A1F17}
@@ -484,13 +488,16 @@
 
         <div class="section" id="titleSection">
           <div class="section-title"><strong>04｜縮圖文字（固定樣式）</strong><span>趕時間換字用</span></div>
-          <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字。四個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
+          <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字（底圖確認後就不再重畫，只換字層）。每個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
           <label>要編輯的字層</label>
           <div class="segmented text-layers" role="group" aria-label="字層">
             <button class="is-active" type="button" data-text-layer="title">大標題</button>
             <button type="button" data-text-layer="subtitle">小標題</button>
             <button type="button" data-text-layer="tag1">小標籤 1</button>
             <button type="button" data-text-layer="tag2">小標籤 2</button>
+            <button type="button" data-text-layer="tag3">小標籤 3</button>
+            <button type="button" data-text-layer="bubble1">對話框 1</button>
+            <button type="button" data-text-layer="bubble2">對話框 2</button>
           </div>
           <label>樣式</label>
           <div class="segmented text-styles" role="group" aria-label="字層樣式">
@@ -505,6 +512,23 @@
             <div id="layerHighlightRow">
               <label for="layerHighlight">重點字（變金黃，可空白）</label>
               <input id="layerHighlight" class="field" type="text" maxlength="12">
+            </div>
+            <div id="bubbleControls" hidden>
+              <label>對話框外形</label>
+              <div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
+                <button type="button" data-bubble-shape="talk">說話</button>
+                <button type="button" data-bubble-shape="think">內心話</button>
+                <button type="button" data-bubble-shape="shout">大喊</button>
+                <button type="button" data-bubble-shape="ribbon">警告條</button>
+              </div>
+              <label>尾巴方向</label>
+              <div class="segmented bubble-tails" role="group" aria-label="尾巴方向">
+                <button type="button" data-bubble-tail="bl">左下</button>
+                <button type="button" data-bubble-tail="br">右下</button>
+                <button type="button" data-bubble-tail="l">左</button>
+                <button type="button" data-bubble-tail="r">右</button>
+                <button type="button" data-bubble-tail="none">無</button>
+              </div>
             </div>
             <label>對齊（左右位置以哪一邊為準）</label>
             <div class="segmented" role="group" aria-label="字層對齊" style="grid-template-columns:repeat(3,1fr)">
@@ -589,13 +613,21 @@
         B:{fill:C_CREAM,passes:[[C_BROWN,0.34],[C_RED,0.22]]},
         C:{fill:C_CREAM,passes:[[C_BROWN,0.34],[C_TEAL,0.22]]}
       };
-      var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2"};
-      var LAYER_ORDER=["title","subtitle","tag1","tag2"];
+      var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
+      var LAYER_ORDER=["title","subtitle","tag1","tag2","tag3","bubble1","bubble2"];
+      var BUBBLE_COLORS={
+        A:{fill:C_BROWN,stroke:C_GOLD,text:C_CREAM,hot:C_GOLD},
+        B:{fill:C_CREAM,stroke:C_BROWN,text:C_BROWN,hot:C_RED},
+        C:{fill:C_TEAL,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD}
+      };
       var textLayers={
         title:{style:"none",text:"沖繩自駕必看",highlight:"必看",align:"left",size:170,x:110,y:100,tilt:0},
         subtitle:{style:"none",text:"4天3夜路線全攻略",highlight:"",align:"left",size:62,x:130,y:330,tilt:0},
-        tag1:{style:"none",text:"三天兩夜",highlight:"",align:"left",size:54,x:1460,y:700,tilt:-3},
-        tag2:{style:"none",text:"交通攻略",highlight:"",align:"left",size:54,x:1460,y:800,tilt:3}
+        tag1:{style:"none",text:"三天兩夜",highlight:"",align:"left",size:54,x:1460,y:600,tilt:-3},
+        tag2:{style:"none",text:"交通攻略",highlight:"",align:"left",size:54,x:1460,y:700,tilt:3},
+        tag3:{style:"none",text:"景點美食",highlight:"",align:"left",size:54,x:1460,y:800,tilt:-2},
+        bubble1:{style:"none",text:"新成員三妹",highlight:"三妹",align:"left",size:58,x:700,y:600,tilt:0,shape:"talk",tail:"br"},
+        bubble2:{style:"none",text:"要被罰錢!?",highlight:"罰錢",align:"left",size:62,x:1000,y:330,tilt:-4,shape:"ribbon",tail:"none"}
       };
       var currentLayer="title";
       var layerBoxes={};
@@ -628,7 +660,13 @@
         document.querySelectorAll("[data-text-align]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textAlign===layer.align)});
         $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
         $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);
-        $("layerHighlightRow").hidden=currentLayer!=="title";
+        var isBubble=currentLayer.indexOf("bubble")===0;
+        $("layerHighlightRow").hidden=!(currentLayer==="title"||isBubble);
+        $("bubbleControls").hidden=!isBubble;
+        if(isBubble){
+          document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleShape===layer.shape)});
+          document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleTail===layer.tail)});
+        }
         $("textLayerControls").hidden=layer.style==="none";
         updateLabels();
       }
@@ -638,6 +676,7 @@
         layer.size=Number($("layerSize").value);layer.x=Number($("layerX").value);layer.y=Number($("layerY").value);layer.tilt=Number($("layerTilt").value);
       }
       function selectLayer(key){currentLayer=key;loadLayerFields()}
+      function setBubble(field,value){var layer=textLayers[currentLayer];if(currentLayer.indexOf("bubble")!==0)return;layer[field]=value;loadLayerFields();draw()}
       function setLayerStyle(style){textLayers[currentLayer].style=style;loadLayerFields();draw()}
       function setLayerAlign(align){textLayers[currentLayer].align=align;loadLayerFields();draw()}
       function canvasPoint(event){
@@ -770,6 +809,35 @@
         var n=h*0.28;
         c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w-n,y+h/2);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.lineTo(x+n,y+h/2);c.closePath();
       }
+      function bubblePath(c,spec,w,h,size){
+        var t=spec.tail,tl=size*0.75;
+        if(spec.shape==="shout"){
+          var cx=w/2,cy=h/2,n=16;c.beginPath();
+          for(var i=0;i<n*2;i++){var a=Math.PI*i/n-Math.PI/2,k=i%2?0.80:1.08;var px=cx+Math.cos(a)*w/2*k,py=cy+Math.sin(a)*h/2*k;if(i)c.lineTo(px,py);else c.moveTo(px,py)}
+          c.closePath();return;
+        }
+        if(spec.shape==="ribbon"){
+          var z=h*0.22,steps=3;c.beginPath();c.moveTo(0,0);c.lineTo(w,0);
+          for(var j=1;j<=steps*2;j++){c.lineTo(w-(j%2?z:0),h*j/(steps*2))}
+          c.lineTo(0,h);
+          for(var m=steps*2-1;m>=0;m--){c.lineTo(m%2?z:0,h*m/(steps*2))}
+          c.closePath();return;
+        }
+        var r=spec.shape==="think"?h/2:h*0.42;
+        roundRectPath(c,0,0,w,h,r);
+        if(spec.shape==="think"||t==="none")return;
+        c.moveTo(0,0);
+        if(t==="bl"){c.moveTo(w*0.18,h-1);c.lineTo(w*0.10,h+tl);c.lineTo(w*0.34,h-1)}
+        else if(t==="br"){c.moveTo(w*0.66,h-1);c.lineTo(w*0.90,h+tl);c.lineTo(w*0.82,h-1)}
+        else if(t==="l"){c.moveTo(1,h*0.35);c.lineTo(-tl,h*0.62);c.lineTo(1,h*0.68)}
+        else if(t==="r"){c.moveTo(w-1,h*0.35);c.lineTo(w+tl,h*0.62);c.lineTo(w-1,h*0.68)}
+        c.closePath();
+      }
+      function thinkDots(c,spec,w,h,size){
+        var t=spec.tail;if(spec.shape!=="think"||t==="none")return [];
+        var pts=t==="bl"?[[w*0.16,h+size*0.30,size*0.20],[w*0.06,h+size*0.68,size*0.12]]:t==="br"?[[w*0.84,h+size*0.30,size*0.20],[w*0.94,h+size*0.68,size*0.12]]:t==="l"?[[-size*0.30,h*0.62,size*0.20],[-size*0.70,h*0.80,size*0.12]]:[[w+size*0.30,h*0.62,size*0.20],[w+size*0.70,h*0.80,size*0.12]];
+        return pts;
+      }
       function pinPath(c,cx,cy,r){
         c.beginPath();c.arc(cx,cy,r,Math.PI*0.82,Math.PI*0.18,false);c.lineTo(cx,cy+r*2.1);c.closePath();
       }
@@ -780,6 +848,12 @@
           if(layer.style==="A")return {kind:"box",shape:"pill",fill:C_BROWN,stroke:C_GOLD,strokeW:s*0.08,text:C_GOLD,lineHeight:s*1.2,padX:s*0.62,padY:s*0.30,lead:0};
           if(layer.style==="B")return {kind:"box",shape:"flag",fill:C_CREAM,stroke:C_BROWN,strokeW:s*0.09,text:C_RED,lineHeight:s*1.2,padX:s*0.78,padY:s*0.30,lead:0,shadow:true};
           return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.09,text:C_BROWN,lineHeight:s*1.2,padX:s*0.50,padY:s*0.30,lead:s*0.95,pin:true};
+        }
+        if(key.indexOf("bubble")===0){
+          var bc=BUBBLE_COLORS[layer.style],sh=layer.shape||"talk";
+          var px=sh==="shout"?s*0.95:(sh==="ribbon"?s*0.85:(sh==="think"?s*0.80:s*0.62));
+          var py=sh==="shout"?s*0.75:(sh==="think"?s*0.45:s*0.32);
+          return {kind:"bubble",shape:sh,tail:layer.tail||"none",fill:bc.fill,stroke:bc.stroke,strokeW:s*0.09,text:bc.text,hot:bc.hot,lineHeight:s*1.18,padX:px,padY:py,lead:0,shadow:true};
         }
         if(layer.style==="A")return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.10,text:C_BROWN,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
         if(layer.style==="B")return {kind:"box",shape:"tag",fill:C_RED,stroke:C_BROWN,strokeW:s*0.10,text:C_CREAM,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
@@ -816,6 +890,25 @@
                 lx+=target.measureText(seg.text).width;
               });
             });
+          });
+        }else if(spec.kind==="bubble"){
+          hitPad=spec.strokeW+size*0.8;
+          var bhl=String(layer.highlight||"").trim();
+          var drawShape=function(){bubblePath(target,spec,boxW,boxH,size)};
+          var dots=thinkDots(target,spec,boxW,boxH,size);
+          var paint=function(dx,dy,fillColor,withStroke){
+            target.save();target.translate(dx,dy);
+            drawShape();target.fillStyle=fillColor;target.fill();
+            if(withStroke){target.lineWidth=spec.strokeW;target.strokeStyle=spec.stroke;target.stroke()}
+            dots.forEach(function(d){target.beginPath();target.arc(d[0],d[1],d[2],0,Math.PI*2);target.fillStyle=fillColor;target.fill();if(withStroke){target.lineWidth=spec.strokeW*0.8;target.strokeStyle=spec.stroke;target.stroke()}});
+            target.restore();
+          };
+          paint(size*0.07,size*0.09,C_BROWN,false);
+          paint(0,0,spec.fill,true);
+          lines.forEach(function(line,i){
+            var lx=spec.padX+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
+            var by=spec.padY+spec.lineHeight*i+size*0.98;
+            textSegments(line,bhl).forEach(function(seg){target.fillStyle=seg.hot?spec.hot:spec.text;target.fillText(seg.text,lx,by);lx+=target.measureText(seg.text).width});
           });
         }else{
           hitPad=spec.strokeW;
@@ -1053,6 +1146,7 @@
           if(!l)return;
           if(!["none","A","B","C"].includes(l.style)||!["left","center","right"].includes(l.align)||typeof l.text!=="string")throw new Error(LAYER_NAMES[key]+"設定不正確。");
           var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt);
+          if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
           if(!Number.isFinite(size)||size<30||size>240||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-6||tilt>6)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
         });
         return layers;
@@ -1077,6 +1171,7 @@
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
             textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt)};
+            if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
           loadLayerFields();
         }
@@ -1168,6 +1263,8 @@
       document.querySelectorAll("[data-text-layer]").forEach(function(button){button.addEventListener("click",function(){selectLayer(button.dataset.textLayer)})});
       document.querySelectorAll("[data-text-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.textStyle)})});
       document.querySelectorAll("[data-text-align]").forEach(function(button){button.addEventListener("click",function(){setLayerAlign(button.dataset.textAlign)})});
+      document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.addEventListener("click",function(){setBubble("shape",button.dataset.bubbleShape)})});
+      document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.addEventListener("click",function(){setBubble("tail",button.dataset.bubbleTail)})});
       ["layerText","layerHighlight","layerSize","layerX","layerY","layerTilt"].forEach(function(id){
         $(id).addEventListener("input",function(){readLayerFields();updateLabels();draw()});
       });
