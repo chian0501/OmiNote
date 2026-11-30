@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>O-Ne 縮圖品牌框工具 V1.3.0</title>
+  <title>O-Ne 縮圖品牌框工具 V1.4.0</title>
   <style>
     :root{
       --bg:#0e1117;
@@ -20,6 +20,8 @@
       --danger:#ff7770;
     }
     @font-face{font-family:"O-Ne Title";src:url("./assets/NotoSansTC-O-Ne.woff?v=130") format("woff");font-style:normal;font-weight:100 900;font-display:block}
+    @font-face{font-family:"O-Ne Round";src:url("https://fonts.gstatic.com/s/huninn/v9/OpNNnoINg9bQ4xkpjg.ttf") format("truetype");font-style:normal;font-weight:400;font-display:block}
+    .segmented.text-fonts{grid-template-columns:repeat(2,1fr)}
     .segmented.text-styles{grid-template-columns:repeat(4,1fr)}
     .segmented.text-layers{grid-template-columns:repeat(4,1fr);height:auto}
     .segmented.text-layers button{min-height:36px;border-top:1px solid var(--line-strong)}
@@ -35,6 +37,16 @@
     .segmented.frame-parts button[hidden]{display:none}
     .segmented.text-styles button,.segmented.text-layers button{padding:0 4px}
     .segmented.text-layers button.has-content::after{content:" ●";color:#F2B632}
+    .segmented.text-layers.flash{animation:layerFlash 1.2s ease}
+    @keyframes layerFlash{0%,60%{box-shadow:0 0 0 3px #F2B632}100%{box-shadow:none}}
+    #layerText{scroll-margin-top:40vw}
+    @media(max-width:1120px){
+      .workspace>.preview-panel{display:contents!important}
+      .workspace>.preview-panel>.stage{order:-1!important;position:sticky!important;top:0;z-index:30;min-height:0!important;max-height:none!important;overflow:visible!important;padding:6px!important;background:#0d1117;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+      .workspace>aside.controls{max-height:none!important;overflow:visible!important}
+      .segmented.text-layers{grid-template-columns:repeat(4,1fr)}
+      .segmented.text-layers button,.segmented button{min-height:44px}
+    }
     .title-swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #2A1F17}
     textarea.field{min-height:64px;resize:vertical;line-height:1.5;padding-top:8px}
     .title-warn{color:var(--danger);font-size:12px;line-height:1.6;margin-top:6px}
@@ -388,7 +400,7 @@
       <a class="tool-home-link" href="./">回工具入口</a>
       <span class="header-divider" aria-hidden="true"></span>
       <div class="title-block">
-        <h1>O-Ne 縮圖品牌框工具 <span>V1.3.0</span></h1>
+        <h1>O-Ne 縮圖品牌框工具 <span>V1.4.0</span></h1>
         <div class="sub">底圖可選填；可輸出「底圖＋品牌框」，也可直接輸出透明背景的品牌框 PNG。</div>
       </div>
       <div class="candidate-status">READY</div>
@@ -520,9 +532,14 @@
             <button type="button" data-text-style="B"><i class="title-swatch" style="background:#E0453A"></i>B 紅橘</button>
             <button type="button" data-text-style="C"><i class="title-swatch" style="background:#1FA59A"></i>C 青綠</button>
           </div>
+          <label>字體</label>
+          <div class="segmented text-fonts" role="group" aria-label="字體">
+            <button class="is-active" type="button" data-text-font="black">黑體</button>
+            <button type="button" data-text-font="round">圓體</button>
+          </div>
           <div id="textLayerControls" hidden>
             <label for="layerText">文字（換行＝下一行，最多兩行）</label>
-            <textarea id="layerText" class="field" maxlength="24"></textarea>
+            <textarea id="layerText" class="field" maxlength="24" placeholder="在這裡打這一層的字"></textarea>
             <div id="layerHighlightRow">
               <label for="layerHighlight">重點字（可空白）</label>
               <input id="layerHighlight" class="field" type="text" maxlength="12">
@@ -646,6 +663,9 @@
 
       var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
+      var ROUND_FONT='"O-Ne Round","O-Ne Title","Noto Sans TC",sans-serif';
+      function ensureRoundFont(){if(document.fonts&&document.fonts.load)document.fonts.load('400 100px "O-Ne Round"',"圓體三妹").then(function(){draw()}).catch(function(){})}
+      function setLayerFont(value){if(!["black","round"].includes(value))return;textLayers[currentLayer].font=value;if(value==="round")ensureRoundFont();loadLayerFields();draw()}
       var TITLE_STYLES={
         A:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_GOLD,0.28],[C_BROWN,0.14]]},
         B:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_RED,0.28],[C_BROWN,0.14]]},
@@ -653,9 +673,9 @@
       };
       var SIZE_RULES={title:180,subtitle:120,tag:96,bubble:110};
       var LAYOUT_PRESETS={
-        row:{title:{x:136,y:104,align:"left",size:216},subtitle:{x:136,y:404,align:"left",size:130}},
-        two:{title:{x:960,y:200,align:"center",size:210},subtitle:{x:960,y:710,align:"center",size:130}},
-        center:{title:{x:960,y:520,align:"center",size:230},subtitle:{x:960,y:810,align:"center",size:130}}
+        row:{title:{x:136,y:104,align:"left",size:150},subtitle:{x:136,y:320,align:"left",size:84}},
+        two:{title:{x:960,y:200,align:"center",size:150},subtitle:{x:960,y:560,align:"center",size:84}},
+        center:{title:{x:960,y:520,align:"center",size:170},subtitle:{x:960,y:780,align:"center",size:84}}
       };
       var HOT_COLORS=Object.assign(Object.create(null),{gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM});
       var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
@@ -666,13 +686,13 @@
         C:{fill:C_TEAL,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD,hotStroke:C_BROWN}
       };
       var textLayers={
-        title:{style:"none",text:"沖繩自駕必看",highlight:"必看",align:"left",size:216,x:136,y:104,tilt:0},
-        subtitle:{style:"none",text:"4天3夜路線全攻略",highlight:"",align:"left",size:130,x:136,y:404,tilt:0},
-        tag1:{style:"none",text:"三天兩夜",highlight:"",align:"left",size:100,x:1340,y:660,tilt:-3},
-        tag2:{style:"none",text:"交通攻略",highlight:"",align:"left",size:100,x:1340,y:240,tilt:3},
-        tag3:{style:"none",text:"景點美食",highlight:"",align:"left",size:100,x:700,y:860,tilt:-2},
-        bubble1:{style:"none",text:"新成員三妹",highlight:"三妹",align:"left",size:116,x:300,y:660,tilt:0,shape:"talk",tail:"br"},
-        bubble2:{style:"none",text:"要被罰錢!?",highlight:"罰錢",align:"left",size:116,x:1160,y:300,tilt:-4,shape:"ribbon",tail:"none"}
+        title:{style:"none",text:"",highlight:"",align:"left",size:150,x:136,y:104,tilt:0},
+        subtitle:{style:"none",text:"",highlight:"",align:"left",size:84,x:136,y:340,tilt:0},
+        tag1:{style:"none",text:"",highlight:"",align:"left",size:66,x:1340,y:660,tilt:-3},
+        tag2:{style:"none",text:"",highlight:"",align:"left",size:66,x:1340,y:240,tilt:3},
+        tag3:{style:"none",text:"",highlight:"",align:"left",size:66,x:700,y:860,tilt:-2},
+        bubble1:{style:"none",text:"",highlight:"",align:"left",size:76,x:300,y:660,tilt:0,shape:"talk",tail:"br"},
+        bubble2:{style:"none",text:"",highlight:"",align:"left",size:76,x:1160,y:300,tilt:-4,shape:"ribbon",tail:"none"}
       };
       var currentLayer="title";
       var layerBoxes={};
@@ -702,6 +722,7 @@
         var layer=textLayers[currentLayer];
         document.querySelectorAll("[data-text-layer]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textLayer===currentLayer)});
         document.querySelectorAll("[data-text-style]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textStyle===layer.style)});
+        document.querySelectorAll("[data-text-font]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textFont===(layer.font==="round"?"round":"black"))});
         document.querySelectorAll("[data-text-align]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textAlign===layer.align)});
         $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
         $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
@@ -948,7 +969,7 @@
         if(!lines.length)return null;
         var size=layer.size,spec=layerSpec(key,layer);
         target.save();
-        target.font="900 "+size+"px "+TITLE_FONT;
+        target.font="900 "+size+"px "+(layer.font==="round"?ROUND_FONT:TITLE_FONT);
         target.textBaseline="alphabetic";target.textAlign="left";target.lineJoin="round";target.miterLimit=2;
         var widths=lines.map(function(line){return target.measureText(line).width});
         var textW=Math.max.apply(null,widths),textH=spec.lineHeight*lines.length;
@@ -1048,7 +1069,6 @@
           if(box.right>WIDTH-CORNER_WIDTH&&box.top<CORNER_HEIGHT)own.push("壓到右上 Logo");
           if(box.right>WIDTH-360&&box.bottom>HEIGHT-160)own.push("壓到右下片長區");
           var l=textLayers[key],kind=key.indexOf("tag")===0?"tag":(key.indexOf("bubble")===0?"bubble":key);
-          if(SIZE_RULES[kind]&&l.size<SIZE_RULES[kind])own.push("字太小（手機小圖會糊，建議至少 "+SIZE_RULES[kind]+"px）");
           if(own.length)issues.push(name+own.join("、"));
         });
         var keys=Object.keys(boxes);
@@ -1060,7 +1080,7 @@
         if(used.length>3||tags>2)issues.push("資訊有點多（目前 "+used.length+" 組字、"+tags+" 個標籤），一般縮圖建議 2～3 組字就好");
         $("titleWarn").textContent=issues.length?"⚠ "+issues.join("；"):"";
         $("titleWarn").hidden=!issues.length;
-        document.querySelectorAll("[data-text-layer]").forEach(function(button){button.classList.toggle("has-content",textLayers[button.dataset.textLayer].style!=="none")});
+        document.querySelectorAll("[data-text-layer]").forEach(function(button){var k=button.dataset.textLayer,l=textLayers[k],t=String(l.text||"").split("\n")[0];button.classList.toggle("has-content",l.style!=="none");button.textContent=l.style!=="none"&&t?(t.length>5?t.slice(0,5)+"…":t):LAYER_NAMES[k];button.title=LAYER_NAMES[k]});
         $("canvas").classList.toggle("text-drag-ready",Object.keys(boxes).length>0);
       }
       function drawFrameLayer(){
@@ -1258,6 +1278,7 @@
           if(!["none","A","B","C"].includes(l.style)||!["left","center","right"].includes(l.align)||typeof l.text!=="string")throw new Error(LAYER_NAMES[key]+"設定不正確。");
           var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt),skew=Number(l.skew||0);
           if(l.frame&&(typeof l.frame!=="object"||Object.keys(l.frame).some(function(k){return !["inner","ring","outer","box"].includes(k)||typeof l.frame[k]!=="boolean"})))throw new Error(LAYER_NAMES[key]+"框設定不正確。");
+          if(l.font!==undefined&&!["black","round"].includes(l.font))throw new Error(LAYER_NAMES[key]+"字體只能選黑體或圓體。");
           if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
           if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
           if(!Number.isFinite(size)||size<30||size>280||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-45||tilt>45||!Number.isFinite(skew)||skew<-20||skew>20)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
@@ -1283,7 +1304,7 @@
         if(snapshot.textLayers){
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
-            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto"};
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:l.font==="round"?"round":"black"};if(l.font==="round")ensureRoundFont();
             if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
@@ -1311,17 +1332,17 @@
       function downloadJson(){
         var snapshot=thumbnailSnapshot();
         var payload={
-          schema:"o-ne.thumbnail-frame.ready.v1.3.0",
+          schema:"o-ne.thumbnail-frame.ready.v1.4.0",
           status:"READY",
           component_id:"THUMBNAIL-FRAME",
-          generator_version:"V1.3.0_20261130",
+          generator_version:"V1.4.0_20261130",
           canvas:[WIDTH,HEIGHT],
           source_image:{embedded:false,present:Boolean(sourceImage),mode:snapshot.mode,zoom_percent:Number(snapshot.fields.zoom),position_x:Number(snapshot.fields.positionX),position_y:Number(snapshot.fields.positionY),background_color:snapshot.fields.backgroundColor},
           corner:{content:snapshot.cornerContent,position:snapshot.cornerPosition,text:snapshot.fields.cornerText,text_color:snapshot.fields.cornerTextColor,custom_image_embedded:false,custom_image_present:Boolean(cornerCustomImage)},
           text_layers:snapshot.textLayers
         };
         var url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
-        var link=document.createElement("a");link.href=url;link.download="O-Ne_縮圖品牌框設定_READY_V1.3.0.json";link.click();
+        var link=document.createElement("a");link.href=url;link.download="O-Ne_縮圖品牌框設定_READY_V1.4.0.json";link.click();
         setTimeout(function(){URL.revokeObjectURL(url)},1200);
         setStatus("已輸出設定 JSON；圖片檔本體不會嵌入。",false);
       }
@@ -1378,6 +1399,7 @@
       document.querySelectorAll("[data-text-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.textStyle)})});
       document.querySelectorAll("[data-text-align]").forEach(function(button){button.addEventListener("click",function(){setLayerAlign(button.dataset.textAlign)})});
       document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.addEventListener("click",function(){setBubble("shape",button.dataset.bubbleShape)})});
+      document.querySelectorAll("[data-text-font]").forEach(function(button){button.addEventListener("click",function(){setLayerFont(button.dataset.textFont)})});
       document.querySelectorAll("[data-layout-preset]").forEach(function(button){button.addEventListener("click",function(){applyLayoutPreset(button.dataset.layoutPreset)})});
       document.querySelectorAll("[data-frame-part]").forEach(function(button){button.addEventListener("click",function(){toggleFramePart(button.dataset.framePart)})});
       document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
@@ -1401,7 +1423,17 @@
         layer.y=Math.max(0,Math.min(HEIGHT,Math.round(dragState.origY+p.y-dragState.startY)));
         $("layerX").value=String(layer.x);$("layerY").value=String(layer.y);updateLabels();draw();
       });
-      ["pointerup","pointercancel"].forEach(function(type){$("canvas").addEventListener(type,function(){dragState=null})});
+      function jumpToLayerFields(){
+        var sec=$("titleSection"),det=sec&&sec.closest("details");if(det)det.open=true;
+        var target=$("layerText");if(!target)return;
+        target.scrollIntoView({behavior:"smooth",block:"center"});
+        var box=sec.querySelector(".segmented.text-layers");if(box){box.classList.remove("flash");void box.offsetWidth;box.classList.add("flash")}
+      }
+      $("canvas").addEventListener("pointerup",function(event){
+        if(dragState){var l=textLayers[dragState.key];if(Math.abs(l.x-dragState.origX)<4&&Math.abs(l.y-dragState.origY)<4&&window.matchMedia("(max-width:1120px)").matches)jumpToLayerFields()}
+        dragState=null;
+      });
+      $("canvas").addEventListener("pointercancel",function(){dragState=null});
       if(document.fonts&&document.fonts.load){
         document.fonts.load('900 100px "O-Ne Title"',"沖繩自駕必看").then(function(){draw()}).catch(function(){draw()});
       }
@@ -1430,7 +1462,7 @@
       updateLabels();
       updateCornerControls();
       draw();
-      ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.3.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail});
+      ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.4.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail});
     })();
   </script>
 </body>
