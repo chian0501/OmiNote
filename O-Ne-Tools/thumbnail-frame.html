@@ -39,12 +39,14 @@
     .segmented.text-layers button.has-content::after{content:" ●";color:#F2B632}
     .segmented.text-layers.flash{animation:layerFlash 1.2s ease}
     @keyframes layerFlash{0%,60%{box-shadow:0 0 0 3px #F2B632}100%{box-shadow:none}}
-    #layerText{scroll-margin-top:40vw}
     @media(max-width:1120px){
-      .workspace>.preview-panel{display:contents!important}
-      .workspace>.preview-panel>.stage{order:-1!important;position:sticky!important;top:0;z-index:30;min-height:0!important;max-height:none!important;overflow:visible!important;padding:6px!important;background:#0d1117;box-shadow:0 6px 16px rgba(0,0,0,.45)}
-      .workspace>aside.controls{max-height:none!important;overflow:visible!important}
-      .workspace>.preview-panel>.stage canvas{max-height:42vh;width:auto!important;max-width:100%;margin:0 auto}
+      .workspace>.preview-panel{order:-1!important}
+      .workspace>.preview-panel .preview-toolbar{display:none!important}
+      .workspace>.preview-panel>.stage{min-height:0!important;padding:6px!important}
+      .workspace>.preview-panel>.stage canvas{max-height:38vh}
+      .workspace>.preview-panel .export-bar{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+      .workspace>.preview-panel .export-bar>*{min-height:40px}
+      .workspace>.preview-panel .export-bar>.status,.workspace>.preview-panel .export-bar>:first-child{grid-column:1/-1}
       .segmented.text-layers{grid-template-columns:repeat(4,1fr)}
       .segmented.text-layers button,.segmented button{min-height:44px}
     }
@@ -1427,7 +1429,7 @@
       function jumpToLayerFields(){
         var sec=$("titleSection"),det=sec&&sec.closest("details");if(det)det.open=true;
         var target=$("layerText");if(!target)return;
-        target.scrollIntoView({behavior:"smooth",block:"center"});
+        target.scrollIntoView({block:"nearest"});
         var box=sec.querySelector(".segmented.text-layers");if(box){box.classList.remove("flash");void box.offsetWidth;box.classList.add("flash")}
       }
       $("canvas").addEventListener("pointerup",function(event){
