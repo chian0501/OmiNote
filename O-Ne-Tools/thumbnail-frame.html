@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>O-Ne 縮圖品牌框工具 V1.2.6</title>
+  <title>O-Ne 縮圖品牌框工具 V1.3.0</title>
   <style>
     :root{
       --bg:#0e1117;
@@ -38,7 +38,7 @@
     .title-swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #2A1F17}
     textarea.field{min-height:64px;resize:vertical;line-height:1.5;padding-top:8px}
     .title-warn{color:var(--danger);font-size:12px;line-height:1.6;margin-top:6px}
-    #canvas.text-drag-ready{cursor:move}
+    #canvas.text-drag-ready{cursor:move;touch-action:none}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
     html,body{min-height:100%}
@@ -657,7 +657,7 @@
         two:{title:{x:136,y:200,align:"left",size:210},subtitle:{x:136,y:710,align:"left",size:130}},
         center:{title:{x:960,y:520,align:"center",size:230},subtitle:{x:960,y:810,align:"center",size:130}}
       };
-      var HOT_COLORS={gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM};
+      var HOT_COLORS=Object.assign(Object.create(null),{gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM});
       var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
       var LAYER_ORDER=["title","subtitle","tag1","tag2","tag3","bubble1","bubble2"];
       var BUBBLE_COLORS={
