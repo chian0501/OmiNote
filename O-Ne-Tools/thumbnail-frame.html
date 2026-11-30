@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>O-Ne 縮圖品牌框工具 V1.2.6</title>
+  <title>O-Ne 縮圖品牌框工具 V1.3.0</title>
   <style>
     :root{
       --bg:#0e1117;
@@ -19,6 +19,26 @@
       --yellow:#ffbe37;
       --danger:#ff7770;
     }
+    @font-face{font-family:"O-Ne Title";src:url("./assets/NotoSansTC-O-Ne.woff?v=130") format("woff");font-style:normal;font-weight:100 900;font-display:block}
+    .segmented.text-styles{grid-template-columns:repeat(4,1fr)}
+    .segmented.text-layers{grid-template-columns:repeat(4,1fr);height:auto}
+    .segmented.text-layers button{min-height:36px;border-top:1px solid var(--line-strong)}
+    .segmented.bubble-shapes{grid-template-columns:repeat(4,1fr)}
+    .segmented.bubble-tails{grid-template-columns:repeat(5,1fr)}
+    .segmented.hot-colors{grid-template-columns:repeat(5,1fr)}
+    .segmented.frame-parts{grid-template-columns:repeat(3,1fr)}
+    .segmented.layout-presets{grid-template-columns:repeat(3,1fr)}
+    .mini-previews{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+    .mini-previews figure{margin:0;display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
+    .mini-previews canvas{display:block;border-radius:3px;box-shadow:0 0 0 1px var(--line);max-width:none}
+    #mini160{width:160px!important;height:90px!important}#mini120{width:120px!important;height:68px!important}#mini80{width:80px!important;height:45px!important}
+    .segmented.frame-parts button[hidden]{display:none}
+    .segmented.text-styles button,.segmented.text-layers button{padding:0 4px}
+    .segmented.text-layers button.has-content::after{content:" ●";color:#F2B632}
+    .title-swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #2A1F17}
+    textarea.field{min-height:64px;resize:vertical;line-height:1.5;padding-top:8px}
+    .title-warn{color:var(--danger);font-size:12px;line-height:1.6;margin-top:6px}
+    #canvas.text-drag-ready{cursor:move;touch-action:none}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
     html,body{min-height:100%}
@@ -368,7 +388,7 @@
       <a class="tool-home-link" href="./">回工具入口</a>
       <span class="header-divider" aria-hidden="true"></span>
       <div class="title-block">
-        <h1>O-Ne 縮圖品牌框工具 <span>V1.2.6</span></h1>
+        <h1>O-Ne 縮圖品牌框工具 <span>V1.3.0</span></h1>
         <div class="sub">底圖可選填；可輸出「底圖＋品牌框」，也可直接輸出透明背景的品牌框 PNG。</div>
       </div>
       <div class="candidate-status">READY</div>
@@ -473,6 +493,98 @@
             <div class="note">建議使用透明 PNG／WEBP；圖片會依角標空間等比例縮放。</div>
           </div>
         </details>
+
+        <div class="section" id="titleSection">
+          <div class="section-title"><strong>04｜縮圖文字（固定樣式）</strong><span>趕時間換字用</span></div>
+          <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字（底圖確認後就不再重畫，只換字層）。每個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
+          <label>一鍵版型（只放大標＋小標題的起始位置，套完還能拖）</label>
+          <div class="segmented layout-presets" role="group" aria-label="一鍵版型">
+            <button type="button" data-layout-preset="row">橫向大標</button>
+            <button type="button" data-layout-preset="two">雙行大標</button>
+            <button type="button" data-layout-preset="center">中央爆點</button>
+          </div>
+          <label>要編輯的字層</label>
+          <div class="segmented text-layers" role="group" aria-label="字層">
+            <button class="is-active" type="button" data-text-layer="title">大標題</button>
+            <button type="button" data-text-layer="subtitle">小標題</button>
+            <button type="button" data-text-layer="tag1">小標籤 1</button>
+            <button type="button" data-text-layer="tag2">小標籤 2</button>
+            <button type="button" data-text-layer="tag3">小標籤 3</button>
+            <button type="button" data-text-layer="bubble1">對話框 1</button>
+            <button type="button" data-text-layer="bubble2">對話框 2</button>
+          </div>
+          <label>樣式</label>
+          <div class="segmented text-styles" role="group" aria-label="字層樣式">
+            <button class="is-active" type="button" data-text-style="none">不顯示</button>
+            <button type="button" data-text-style="A"><i class="title-swatch" style="background:#F2B632"></i>A 金標</button>
+            <button type="button" data-text-style="B"><i class="title-swatch" style="background:#E0453A"></i>B 紅橘</button>
+            <button type="button" data-text-style="C"><i class="title-swatch" style="background:#1FA59A"></i>C 青綠</button>
+          </div>
+          <div id="textLayerControls" hidden>
+            <label for="layerText">文字（換行＝下一行，最多兩行）</label>
+            <textarea id="layerText" class="field" maxlength="24"></textarea>
+            <div id="layerHighlightRow">
+              <label for="layerHighlight">重點字（可空白）</label>
+              <input id="layerHighlight" class="field" type="text" maxlength="12">
+              <label>重點字顏色（只限頻道色）</label>
+              <div class="segmented hot-colors" role="group" aria-label="重點字顏色">
+                <button type="button" data-hot-color="auto">預設</button>
+                <button type="button" data-hot-color="gold"><i class="title-swatch" style="background:#F2B632"></i>金黃</button>
+                <button type="button" data-hot-color="red"><i class="title-swatch" style="background:#E0453A"></i>紅橘</button>
+                <button type="button" data-hot-color="teal"><i class="title-swatch" style="background:#1FA59A"></i>青綠</button>
+                <button type="button" data-hot-color="cream"><i class="title-swatch" style="background:#FFF6E3"></i>奶油白</button>
+              </div>
+            </div>
+            <div id="frameControls">
+              <label>框要不要（按一下開／關）</label>
+              <div class="segmented frame-parts" role="group" aria-label="框要不要">
+                <button type="button" data-frame-part="inner">字邊咖啡</button>
+                <button type="button" data-frame-part="ring">彩色圈</button>
+                <button type="button" data-frame-part="outer">外圈咖啡</button>
+                <button type="button" data-frame-part="box">底框</button>
+              </div>
+            </div>
+            <div id="bubbleControls" hidden>
+              <label>對話框外形</label>
+              <div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
+                <button type="button" data-bubble-shape="talk">說話</button>
+                <button type="button" data-bubble-shape="think">內心話</button>
+                <button type="button" data-bubble-shape="shout">大喊</button>
+                <button type="button" data-bubble-shape="ribbon">警告條</button>
+              </div>
+              <label>尾巴方向</label>
+              <div class="segmented bubble-tails" role="group" aria-label="尾巴方向">
+                <button type="button" data-bubble-tail="bl">左下</button>
+                <button type="button" data-bubble-tail="br">右下</button>
+                <button type="button" data-bubble-tail="l">左</button>
+                <button type="button" data-bubble-tail="r">右</button>
+                <button type="button" data-bubble-tail="none">無</button>
+              </div>
+            </div>
+            <label>對齊（左右位置以哪一邊為準）</label>
+            <div class="segmented" role="group" aria-label="字層對齊" style="grid-template-columns:repeat(3,1fr)">
+              <button type="button" data-text-align="left">靠左</button>
+              <button type="button" data-text-align="center">置中</button>
+              <button type="button" data-text-align="right">靠右</button>
+            </div>
+            <label for="layerSize">字級</label>
+            <div class="range-row"><input id="layerSize" type="range" min="30" max="280" step="2" value="170"><output id="layerSizeValue">170px</output></div>
+            <label for="layerX">左右座標（X）</label>
+            <div class="range-row"><input id="layerX" type="range" min="0" max="1920" step="2" value="110"><output id="layerXValue">110</output></div>
+            <label for="layerY">上下座標（Y，頂端）</label>
+            <div class="range-row"><input id="layerY" type="range" min="0" max="1080" step="2" value="100"><output id="layerYValue">100</output></div>
+            <label for="layerTilt">旋轉角度</label>
+            <div class="range-row"><input id="layerTilt" type="range" min="-45" max="45" step="0.5" value="0"><output id="layerTiltValue">0°</output></div>
+            <label for="layerSkew">斜體（字往右倒）</label>
+            <div class="range-row"><input id="layerSkew" type="range" min="-20" max="20" step="1" value="0"><output id="layerSkewValue">0°</output></div>
+          </div>
+          <div id="titleWarn" class="title-warn" hidden></div>
+          <div class="mini-previews" aria-label="手機小圖預覽">
+            <figure><canvas id="mini160" width="160" height="90"></canvas><figcaption>160×90 小圖：主副標要讀得到</figcaption></figure>
+            <figure><canvas id="mini120" width="120" height="68"></canvas><figcaption>120×68</figcaption></figure>
+            <figure><canvas id="mini80" width="80" height="45"></canvas><figcaption>80×45：至少認得大標</figcaption></figure>
+          </div>
+        </div>
       </aside>
 
       <section class="panel preview-panel">
@@ -532,6 +644,39 @@
       var cornerPosition="top-right";
       var assetState={formal:false,regular:false,panel:false,logo:false,member:false,error:false,memberError:false};
 
+      var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
+      var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
+      var TITLE_STYLES={
+        A:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_GOLD,0.28],[C_BROWN,0.14]]},
+        B:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_RED,0.28],[C_BROWN,0.14]]},
+        C:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_TEAL,0.28],[C_BROWN,0.14]]}
+      };
+      var SIZE_RULES={title:180,subtitle:120,tag:96,bubble:110};
+      var LAYOUT_PRESETS={
+        row:{title:{x:136,y:104,align:"left",size:216},subtitle:{x:136,y:404,align:"left",size:130}},
+        two:{title:{x:136,y:200,align:"left",size:210},subtitle:{x:136,y:710,align:"left",size:130}},
+        center:{title:{x:960,y:520,align:"center",size:230},subtitle:{x:960,y:810,align:"center",size:130}}
+      };
+      var HOT_COLORS=Object.assign(Object.create(null),{gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM});
+      var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
+      var LAYER_ORDER=["title","subtitle","tag1","tag2","tag3","bubble1","bubble2"];
+      var BUBBLE_COLORS={
+        A:{fill:C_BROWN,stroke:C_GOLD,text:C_CREAM,hot:C_GOLD},
+        B:{fill:C_CREAM,stroke:C_BROWN,text:C_BROWN,hot:C_RED},
+        C:{fill:C_TEAL,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD,hotStroke:C_BROWN}
+      };
+      var textLayers={
+        title:{style:"none",text:"沖繩自駕必看",highlight:"必看",align:"left",size:216,x:136,y:104,tilt:0},
+        subtitle:{style:"none",text:"4天3夜路線全攻略",highlight:"",align:"left",size:130,x:136,y:404,tilt:0},
+        tag1:{style:"none",text:"三天兩夜",highlight:"",align:"left",size:100,x:1340,y:660,tilt:-3},
+        tag2:{style:"none",text:"交通攻略",highlight:"",align:"left",size:100,x:1340,y:240,tilt:3},
+        tag3:{style:"none",text:"景點美食",highlight:"",align:"left",size:100,x:700,y:860,tilt:-2},
+        bubble1:{style:"none",text:"新成員三妹",highlight:"三妹",align:"left",size:116,x:300,y:660,tilt:0,shape:"talk",tail:"br"},
+        bubble2:{style:"none",text:"要被罰錢!?",highlight:"罰錢",align:"left",size:116,x:1160,y:300,tilt:-4,shape:"ribbon",tail:"none"}
+      };
+      var currentLayer="title";
+      var layerBoxes={};
+      var dragState=null;
       function $(id){return document.getElementById(id)}
       function setStatus(message,isError){
         $("status").textContent=message;
@@ -548,6 +693,72 @@
         $("positionYValue").textContent=formatPosition($("positionY").value);
         $("backgroundColorValue").textContent=$("backgroundColor").value.toUpperCase();
         $("cornerTextColorValue").textContent=$("cornerTextColor").value.toUpperCase();
+        $("layerSizeValue").textContent=$("layerSize").value+"px";
+        $("layerXValue").textContent=$("layerX").value;
+        $("layerYValue").textContent=$("layerY").value;
+        $("layerTiltValue").textContent=$("layerTilt").value+"°";$("layerSkewValue").textContent=$("layerSkew").value+"°";
+      }
+      function loadLayerFields(){
+        var layer=textLayers[currentLayer];
+        document.querySelectorAll("[data-text-layer]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textLayer===currentLayer)});
+        document.querySelectorAll("[data-text-style]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textStyle===layer.style)});
+        document.querySelectorAll("[data-text-align]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textAlign===layer.align)});
+        $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
+        $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
+        var isBubble=currentLayer.indexOf("bubble")===0;
+        $("layerHighlightRow").hidden=!(currentLayer==="title"||isBubble);
+        $("bubbleControls").hidden=!isBubble;
+        if(isBubble){
+          document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleShape===layer.shape)});
+          document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleTail===layer.tail)});
+        }
+        document.querySelectorAll("[data-hot-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.hotColor===(layer.hotColor||"auto"))});
+        var fr=layerFrame(currentLayer,layer);
+        document.querySelectorAll("[data-frame-part]").forEach(function(button){
+          var part=button.dataset.framePart,forTitle=part!=="box";
+          button.hidden=(currentLayer==="title")!==forTitle;
+          button.classList.toggle("is-active",fr[part]!==false);
+        });
+        $("textLayerControls").hidden=layer.style==="none";
+        updateLabels();
+      }
+      function readLayerFields(){
+        var layer=textLayers[currentLayer];
+        layer.text=$("layerText").value;layer.highlight=$("layerHighlight").value;
+        layer.size=Number($("layerSize").value);layer.x=Number($("layerX").value);layer.y=Number($("layerY").value);layer.tilt=Number($("layerTilt").value);layer.skew=Number($("layerSkew").value);
+      }
+      function selectLayer(key){currentLayer=key;loadLayerFields()}
+      function setBubble(field,value){var layer=textLayers[currentLayer];if(currentLayer.indexOf("bubble")!==0)return;layer[field]=value;loadLayerFields();draw()}
+      function layerFrame(key,layer){
+        if(!layer.frame||typeof layer.frame!=="object")layer.frame=key==="title"?{inner:true,ring:true,outer:true}:{box:true};
+        return layer.frame;
+      }
+      function toggleFramePart(part){var layer=textLayers[currentLayer],fr=layerFrame(currentLayer,layer);if(!(part in fr))return;fr[part]=!fr[part];loadLayerFields();draw()}
+      function applyLayoutPreset(name){
+        var preset=LAYOUT_PRESETS[name];if(!preset)return;
+        Object.keys(preset).forEach(function(key){var l=textLayers[key],p=preset[key];l.x=p.x;l.y=p.y;l.align=p.align;l.size=p.size;l.tilt=0;l.skew=0});
+        currentLayer="title";loadLayerFields();draw();
+      }
+      function drawMiniPreviews(){
+        ["mini160","mini120","mini80"].forEach(function(id){
+          var mini=$(id);if(!mini)return;var m=mini.getContext("2d");
+          m.imageSmoothingEnabled=true;m.imageSmoothingQuality="high";
+          m.clearRect(0,0,mini.width,mini.height);m.drawImage($("canvas"),0,0,mini.width,mini.height);
+        });
+      }
+      function setHotColor(value){var layer=textLayers[currentLayer];if(!(currentLayer==="title"||currentLayer.indexOf("bubble")===0))return;layer.hotColor=value;loadLayerFields();draw()}
+      function setLayerStyle(style){textLayers[currentLayer].style=style;loadLayerFields();draw()}
+      function setLayerAlign(align){textLayers[currentLayer].align=align;loadLayerFields();draw()}
+      function canvasPoint(event){
+        var rect=$("canvas").getBoundingClientRect();
+        return {x:(event.clientX-rect.left)*WIDTH/rect.width,y:(event.clientY-rect.top)*HEIGHT/rect.height};
+      }
+      function hitLayer(point){
+        for(var i=LAYER_ORDER.length-1;i>=0;i--){
+          var box=layerBoxes[LAYER_ORDER[i]];
+          if(box&&point.x>=box.left&&point.x<=box.right&&point.y>=box.top&&point.y<=box.bottom)return LAYER_ORDER[i];
+        }
+        return null;
       }
       function frameAssetsReady(){
         return assetState.formal&&assetState.regular&&assetState.panel&&assetState.logo&&!assetState.error&&(cornerContent!=="member"||assetState.member);
@@ -646,6 +857,212 @@
         frameCtx.clearRect(0,0,MEMBER_PATCH_WIDTH,MEMBER_PATCH_HEIGHT);
         frameCtx.drawImage(memberPatchImage,0,0,MEMBER_PATCH_WIDTH,MEMBER_PATCH_HEIGHT);
       }
+      function textSegments(line,highlight){
+        if(!highlight)return [{text:line,hot:false}];
+        var out=[],rest=line,idx;
+        while((idx=rest.indexOf(highlight))>=0){
+          if(idx>0)out.push({text:rest.slice(0,idx),hot:false});
+          out.push({text:highlight,hot:true});
+          rest=rest.slice(idx+highlight.length);
+        }
+        if(rest)out.push({text:rest,hot:false});
+        return out;
+      }
+      function layerLines(layer){
+        return String(layer.text||"").split(/\r?\n/).map(function(t){return t.trim()}).filter(Boolean).slice(0,2);
+      }
+      function roundRectPath(c,x,y,w,h,r){
+        r=Math.min(r,h/2,w/2);
+        c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();
+      }
+      function flagPath(c,x,y,w,h){
+        var n=h*0.28;
+        c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w-n,y+h/2);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.lineTo(x+n,y+h/2);c.closePath();
+      }
+      function bubblePath(c,spec,w,h,size){
+        var t=spec.tail,tl=size*0.75;
+        if(spec.shape==="shout"){
+          var cx=w/2,cy=h/2,n=16;c.beginPath();
+          for(var i=0;i<n*2;i++){var a=Math.PI*i/n-Math.PI/2,k=i%2?0.80:1.08;var px=cx+Math.cos(a)*w/2*k,py=cy+Math.sin(a)*h/2*k;if(i)c.lineTo(px,py);else c.moveTo(px,py)}
+          c.closePath();return;
+        }
+        if(spec.shape==="ribbon"){
+          var z=h*0.22,steps=3;c.beginPath();c.moveTo(0,0);c.lineTo(w,0);
+          for(var j=1;j<=steps*2;j++){c.lineTo(w-(j%2?z:0),h*j/(steps*2))}
+          c.lineTo(0,h);
+          for(var m=steps*2-1;m>=0;m--){c.lineTo(m%2?z:0,h*m/(steps*2))}
+          c.closePath();return;
+        }
+        var r=Math.min(spec.shape==="think"?h/2:h*0.42,h/2,w/2);
+        var tail=(spec.shape==="think")?"none":t;
+        c.beginPath();
+        c.moveTo(r,0);c.lineTo(w-r,0);c.quadraticCurveTo(w,0,w,r);
+        if(tail==="r"){c.lineTo(w,h*0.35);c.lineTo(w+tl,h*0.62);c.lineTo(w,h*0.68)}
+        c.lineTo(w,h-r);c.quadraticCurveTo(w,h,w-r,h);
+        if(tail==="br"){c.lineTo(w*0.82,h);c.lineTo(w*0.90,h+tl);c.lineTo(w*0.66,h)}
+        if(tail==="bl"){c.lineTo(w*0.34,h);c.lineTo(w*0.10,h+tl);c.lineTo(w*0.18,h)}
+        c.lineTo(r,h);c.quadraticCurveTo(0,h,0,h-r);
+        if(tail==="l"){c.lineTo(0,h*0.68);c.lineTo(-tl,h*0.62);c.lineTo(0,h*0.35)}
+        c.lineTo(0,r);c.quadraticCurveTo(0,0,r,0);
+        c.closePath();
+      }
+      function thinkDots(c,spec,w,h,size){
+        var t=spec.tail;if(spec.shape!=="think"||t==="none")return [];
+        var pts=t==="bl"?[[w*0.16,h+size*0.30,size*0.20],[w*0.06,h+size*0.68,size*0.12]]:t==="br"?[[w*0.84,h+size*0.30,size*0.20],[w*0.94,h+size*0.68,size*0.12]]:t==="l"?[[-size*0.30,h*0.62,size*0.20],[-size*0.70,h*0.80,size*0.12]]:[[w+size*0.30,h*0.62,size*0.20],[w+size*0.70,h*0.80,size*0.12]];
+        return pts;
+      }
+      function pinPath(c,cx,cy,r){
+        c.beginPath();c.arc(cx,cy,r,Math.PI*0.82,Math.PI*0.18,false);c.lineTo(cx,cy+r*2.1);c.closePath();
+      }
+      function layerSpec(key,layer){
+        var spec=baseLayerSpec(key,layer);
+        if(key!=="title"&&layerFrame(key,layer).box===false){
+          var txt=spec.text===C_BROWN?spec.fill:spec.text;
+          return {kind:"plain",text:txt,hot:spec.hot||null,lineHeight:spec.lineHeight,padX:0,padY:0,lead:0};
+        }
+        return spec;
+      }
+      function baseLayerSpec(key,layer){
+        var s=layer.size;
+        if(key==="title")return {kind:"title",lineHeight:s*1.14,padX:0,padY:0,lead:0};
+        if(key==="subtitle"){
+          if(layer.style==="A")return {kind:"box",shape:"pill",fill:C_BROWN,stroke:C_GOLD,strokeW:s*0.08,text:C_GOLD,lineHeight:s*1.2,padX:s*0.62,padY:s*0.30,lead:0};
+          if(layer.style==="B")return {kind:"box",shape:"flag",fill:C_CREAM,stroke:C_BROWN,strokeW:s*0.09,text:C_RED,lineHeight:s*1.2,padX:s*0.78,padY:s*0.30,lead:0,shadow:true};
+          return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.09,text:C_BROWN,lineHeight:s*1.2,padX:s*0.50,padY:s*0.30,lead:s*0.95,pin:true};
+        }
+        if(key.indexOf("bubble")===0){
+          var bc=BUBBLE_COLORS[layer.style],sh=layer.shape||"talk";
+          var px=sh==="shout"?s*0.95:(sh==="ribbon"?s*0.85:(sh==="think"?s*0.80:s*0.62));
+          var py=sh==="shout"?s*0.75:(sh==="think"?s*0.45:s*0.32);
+          var pick=HOT_COLORS[layer.hotColor],hot=pick||bc.hot,hotStroke=pick?(bc.fill===C_BROWN?null:C_BROWN):(bc.hotStroke||null);
+          return {kind:"bubble",shape:sh,tail:layer.tail||"none",fill:bc.fill,stroke:bc.stroke,strokeW:s*0.09,text:bc.text,hot:hot,hotStroke:hotStroke,lineHeight:s*1.18,padX:px,padY:py,lead:0,shadow:true};
+        }
+        if(layer.style==="A")return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.10,text:C_BROWN,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
+        if(layer.style==="B")return {kind:"box",shape:"tag",fill:C_RED,stroke:C_BROWN,strokeW:s*0.10,text:C_CREAM,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
+        return {kind:"box",shape:"tag",fill:C_TEAL,stroke:C_BROWN,strokeW:s*0.10,text:C_CREAM,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
+      }
+      function drawTextLayer(target,key){
+        var layer=textLayers[key];
+        if(!layer||layer.style==="none")return null;
+        var lines=layerLines(layer);
+        if(!lines.length)return null;
+        var size=layer.size,spec=layerSpec(key,layer);
+        target.save();
+        target.font="900 "+size+"px "+TITLE_FONT;
+        target.textBaseline="alphabetic";target.textAlign="left";target.lineJoin="round";target.miterLimit=2;
+        var widths=lines.map(function(line){return target.measureText(line).width});
+        var textW=Math.max.apply(null,widths),textH=spec.lineHeight*lines.length;
+        var boxW=textW+spec.padX*2+spec.lead,boxH=textH+spec.padY*2;
+        var anchorX=layer.align==="left"?layer.x:(layer.align==="center"?layer.x-boxW/2:layer.x-boxW);
+        target.translate(anchorX+boxW/2,layer.y+boxH/2);
+        target.rotate(layer.tilt*Math.PI/180);
+        if(layer.skew)target.transform(1,0,-Math.tan(layer.skew*Math.PI/180),1,0,0);
+        target.translate(-boxW/2,-boxH/2);
+        var hitPad=0;
+        if(spec.kind==="title"){
+          var style=TITLE_STYLES[layer.style],fr=layerFrame(key,layer),ringW=style.passes[1][1]-style.passes[2][1],cum=0,built=[];
+          [[C_BROWN,style.passes[2][1],fr.inner],[style.passes[1][0],ringW,fr.ring],[C_BROWN,style.passes[0][1]-style.passes[1][1],fr.outer]].forEach(function(part){if(part[2]!==false){cum+=part[1];built.unshift([part[0],cum])}});
+          if(fr.outer!==false&&built.length)built.unshift([C_BROWN,built[0][1],"shadow"]);
+          style={fill:style.fill,passes:built};
+          hitPad=built.length?size*built[0][1]/2+size*0.06:size*0.05;
+          var hl=String(layer.highlight||"").trim();
+          style.passes.concat([[null,0]]).forEach(function(pass){
+            lines.forEach(function(line,i){
+              var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
+              var baseline=spec.lineHeight*i+size*0.92;
+              textSegments(line,hl).forEach(function(seg){
+                if(pass[0]===null){target.fillStyle=seg.hot?(HOT_COLORS[layer.hotColor]||C_GOLD):style.fill;target.fillText(seg.text,lx,baseline)}
+                else{var off=pass[2]==="shadow"?1:0;target.strokeStyle=pass[0];target.lineWidth=size*pass[1];target.strokeText(seg.text,lx+size*0.05*off,baseline+size*0.06*off)}
+                lx+=target.measureText(seg.text).width;
+              });
+            });
+          });
+        }else if(spec.kind==="plain"){
+          hitPad=size*0.12;
+          var phl=key.indexOf("bubble")===0?String(layer.highlight||"").trim():"";
+          var pickHot=HOT_COLORS[layer.hotColor]||spec.hot||C_GOLD;
+          [0,1].forEach(function(pass){
+            lines.forEach(function(line,i){
+              var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
+              var by=spec.lineHeight*i+size*0.98;
+              textSegments(line,phl).forEach(function(seg){
+                if(pass===0){target.lineWidth=size*0.22;target.strokeStyle=C_BROWN;target.strokeText(seg.text,lx,by)}
+                else{target.fillStyle=seg.hot?pickHot:spec.text;target.fillText(seg.text,lx,by)}
+                lx+=target.measureText(seg.text).width;
+              });
+            });
+          });
+        }else if(spec.kind==="bubble"){
+          hitPad=spec.strokeW+size*0.8;
+          var bhl=String(layer.highlight||"").trim();
+          var drawShape=function(){bubblePath(target,spec,boxW,boxH,size)};
+          var dots=thinkDots(target,spec,boxW,boxH,size);
+          var paint=function(dx,dy,fillColor,withStroke){
+            target.save();target.translate(dx,dy);
+            drawShape();target.fillStyle=fillColor;target.fill();
+            if(withStroke){target.lineWidth=spec.strokeW;target.strokeStyle=spec.stroke;target.stroke()}
+            dots.forEach(function(d){target.beginPath();target.arc(d[0],d[1],d[2],0,Math.PI*2);target.fillStyle=fillColor;target.fill();if(withStroke){target.lineWidth=spec.strokeW*0.8;target.strokeStyle=spec.stroke;target.stroke()}});
+            target.restore();
+          };
+          paint(size*0.07,size*0.09,C_BROWN,false);
+          paint(0,0,spec.fill,true);
+          lines.forEach(function(line,i){
+            var lx=spec.padX+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
+            var by=spec.padY+spec.lineHeight*i+size*0.98;
+            textSegments(line,bhl).forEach(function(seg){if(seg.hot&&spec.hotStroke){target.lineWidth=size*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;target.fillText(seg.text,lx,by);lx+=target.measureText(seg.text).width});
+          });
+        }else{
+          hitPad=spec.strokeW;
+          var shape=function(){
+            if(spec.shape==="pill")roundRectPath(target,0,0,boxW,boxH,boxH/2);
+            else if(spec.shape==="flag")flagPath(target,0,0,boxW,boxH);
+            else roundRectPath(target,0,0,boxW,boxH,boxH*0.28);
+          };
+          if(spec.shadow){target.save();target.translate(size*0.06,size*0.08);shape();target.fillStyle=C_BROWN;target.fill();target.restore()}
+          shape();target.fillStyle=spec.fill;target.fill();
+          target.lineWidth=spec.strokeW;target.strokeStyle=spec.stroke;target.stroke();
+          if(spec.pin){
+            var r=size*0.30,cx=spec.padX*0.55+r,cy=boxH/2-r*0.55;
+            pinPath(target,cx,cy,r);target.fillStyle=C_RED;target.fill();target.lineWidth=size*0.06;target.strokeStyle=C_BROWN;target.stroke();
+            target.beginPath();target.arc(cx,cy,r*0.38,0,Math.PI*2);target.fillStyle=C_CREAM;target.fill();
+          }
+          target.fillStyle=spec.text;
+          lines.forEach(function(line,i){
+            var lx=spec.padX+spec.lead+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
+            target.fillText(line,lx,spec.padY+spec.lineHeight*i+size*0.98);
+          });
+        }
+        target.restore();
+        return {left:anchorX-hitPad,top:layer.y-hitPad,right:anchorX+boxW+hitPad,bottom:layer.y+boxH+hitPad,tight:{left:anchorX,top:layer.y,right:anchorX+boxW,bottom:layer.y+boxH}};
+      }
+      function drawTextLayers(target){
+        var boxes={};
+        LAYER_ORDER.forEach(function(key){var box=drawTextLayer(target,key);if(box)boxes[key]=box});
+        return boxes;
+      }
+      function checkTextBoxes(boxes){
+        var issues=[];
+        Object.keys(boxes).forEach(function(key){
+          var box=boxes[key],name=LAYER_NAMES[key],own=[];
+          var edge=box.tight||box;if(edge.left<60||edge.top<50||edge.right>WIDTH-60||edge.bottom>HEIGHT-50)own.push("太靠邊");
+          if(box.right>WIDTH-CORNER_WIDTH&&box.top<CORNER_HEIGHT)own.push("壓到右上 Logo");
+          if(box.right>WIDTH-360&&box.bottom>HEIGHT-160)own.push("壓到右下片長區");
+          var l=textLayers[key],kind=key.indexOf("tag")===0?"tag":(key.indexOf("bubble")===0?"bubble":key);
+          if(SIZE_RULES[kind]&&l.size<SIZE_RULES[kind])own.push("字太小（手機小圖會糊，建議至少 "+SIZE_RULES[kind]+"px）");
+          if(own.length)issues.push(name+own.join("、"));
+        });
+        var keys=Object.keys(boxes);
+        keys.forEach(function(a,i){keys.slice(i+1).forEach(function(b){
+          var A=boxes[a].tight,B=boxes[b].tight;
+          if(A&&B&&A.left<B.right&&B.left<A.right&&A.top<B.bottom&&B.top<A.bottom)issues.push(LAYER_NAMES[a]+"跟"+LAYER_NAMES[b]+"疊在一起，拖開一點");
+        })});
+        var used=Object.keys(boxes),tags=used.filter(function(k){return k.indexOf("tag")===0}).length;
+        if(used.length>3||tags>2)issues.push("資訊有點多（目前 "+used.length+" 組字、"+tags+" 個標籤），一般縮圖建議 2～3 組字就好");
+        $("titleWarn").textContent=issues.length?"⚠ "+issues.join("；"):"";
+        $("titleWarn").hidden=!issues.length;
+        document.querySelectorAll("[data-text-layer]").forEach(function(button){button.classList.toggle("has-content",textLayers[button.dataset.textLayer].style!=="none")});
+        $("canvas").classList.toggle("text-drag-ready",Object.keys(boxes).length>0);
+      }
       function drawFrameLayer(){
         frameCtx.clearRect(0,0,WIDTH,HEIGHT);
         if(!assetState.formal)return;
@@ -687,11 +1104,14 @@
           var y=(HEIGHT-drawHeight)/2-(Number($("positionY").value)/100)*(deltaY/2);
           ctx.drawImage(sourceImage,x,y,drawWidth,drawHeight);
         }
+        layerBoxes=drawTextLayers(ctx);
+        checkTextBoxes(layerBoxes);
         if(assetState.formal){
           drawFrameLayer();
           ctx.drawImage(frameCanvas,0,0,WIDTH,HEIGHT);
         }
         $("emptyHint").hidden=Boolean(sourceImage);
+        drawMiniPreviews();
       }
       function resetAdjustments(){
         $("zoom").value="100";
@@ -826,14 +1246,30 @@
             backgroundColor:$("backgroundColor").value,
             cornerText:$("cornerText").value,
             cornerTextColor:$("cornerTextColor").value
-          }
+          },
+          textLayers:JSON.parse(JSON.stringify(textLayers))
         };
+      }
+      function validateTextLayers(layers){
+        if(!layers)return null;
+        LAYER_ORDER.forEach(function(key){
+          var l=layers[key];
+          if(!l)return;
+          if(!["none","A","B","C"].includes(l.style)||!["left","center","right"].includes(l.align)||typeof l.text!=="string")throw new Error(LAYER_NAMES[key]+"設定不正確。");
+          var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt),skew=Number(l.skew||0);
+          if(l.frame&&(typeof l.frame!=="object"||Object.keys(l.frame).some(function(k){return !["inner","ring","outer","box"].includes(k)||typeof l.frame[k]!=="boolean"})))throw new Error(LAYER_NAMES[key]+"框設定不正確。");
+          if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
+          if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
+          if(!Number.isFinite(size)||size<30||size>280||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-45||tilt>45||!Number.isFinite(skew)||skew<-20||skew>20)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
+        });
+        return layers;
       }
       function validateThumbnailSnapshot(snapshot){
         if(!snapshot||!["cover","contain"].includes(snapshot.mode)||!["logo","text","image","member","none"].includes(snapshot.cornerContent)||!["top-left","top-right","bottom-left","bottom-right"].includes(snapshot.cornerPosition)||!snapshot.fields)throw new Error("縮圖品牌框 JSON 結構不完整。");
         if(!/^#[0-9A-Fa-f]{6}$/.test(String(snapshot.fields.backgroundColor))||!/^#[0-9A-Fa-f]{6}$/.test(String(snapshot.fields.cornerTextColor)))throw new Error("顏色必須是 6 碼色票。");
         var zoom=Number(snapshot.fields.zoom),x=Number(snapshot.fields.positionX),y=Number(snapshot.fields.positionY);
         if(!Number.isFinite(zoom)||zoom<20||zoom>220||!Number.isFinite(x)||x<-100||x>100||!Number.isFinite(y)||y<-100||y>100)throw new Error("縮放或位置超出允許範圍。");
+        validateTextLayers(snapshot.textLayers);
         return snapshot;
       }
       function applyThumbnailSnapshot(snapshot){
@@ -844,6 +1280,15 @@
         document.querySelectorAll("[data-corner-content]").forEach(function(button){button.classList.toggle("is-active",button.dataset.cornerContent===cornerContent)});
         document.querySelectorAll("[data-corner-position]").forEach(function(button){button.classList.toggle("is-active",button.dataset.cornerPosition===cornerPosition)});
         $("cornerTextPreset").value=[].slice.call($("cornerTextPreset").options).some(function(option){return option.value===$("cornerText").value})?$("cornerText").value:"";
+        if(snapshot.textLayers){
+          LAYER_ORDER.forEach(function(key){
+            var l=snapshot.textLayers[key];if(!l)return;
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto"};
+            if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
+            if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
+          });
+          loadLayerFields();
+        }
         updateLabels();updateCornerControls();syncDownloadState();draw();
       }
       function importThumbnail(payload){
@@ -859,22 +1304,24 @@
             backgroundColor:payload.source_image&&payload.source_image.background_color,
             cornerText:payload.corner&&payload.corner.text,
             cornerTextColor:payload.corner&&payload.corner.text_color
-          }
+          },
+          textLayers:payload.text_layers||null
         });
       }
       function downloadJson(){
         var snapshot=thumbnailSnapshot();
         var payload={
-          schema:"o-ne.thumbnail-frame.ready.v1.2.6",
+          schema:"o-ne.thumbnail-frame.ready.v1.3.0",
           status:"READY",
           component_id:"THUMBNAIL-FRAME",
-          generator_version:"V1.2.6_20260826",
+          generator_version:"V1.3.0_20261130",
           canvas:[WIDTH,HEIGHT],
           source_image:{embedded:false,present:Boolean(sourceImage),mode:snapshot.mode,zoom_percent:Number(snapshot.fields.zoom),position_x:Number(snapshot.fields.positionX),position_y:Number(snapshot.fields.positionY),background_color:snapshot.fields.backgroundColor},
-          corner:{content:snapshot.cornerContent,position:snapshot.cornerPosition,text:snapshot.fields.cornerText,text_color:snapshot.fields.cornerTextColor,custom_image_embedded:false,custom_image_present:Boolean(cornerCustomImage)}
+          corner:{content:snapshot.cornerContent,position:snapshot.cornerPosition,text:snapshot.fields.cornerText,text_color:snapshot.fields.cornerTextColor,custom_image_embedded:false,custom_image_present:Boolean(cornerCustomImage)},
+          text_layers:snapshot.textLayers
         };
         var url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
-        var link=document.createElement("a");link.href=url;link.download="O-Ne_縮圖品牌框設定_READY_V1.2.6.json";link.click();
+        var link=document.createElement("a");link.href=url;link.download="O-Ne_縮圖品牌框設定_READY_V1.3.0.json";link.click();
         setTimeout(function(){URL.revokeObjectURL(url)},1200);
         setStatus("已輸出設定 JSON；圖片檔本體不會嵌入。",false);
       }
@@ -927,6 +1374,38 @@
         $("cornerTextPreset").value="";
         draw();
       });
+      document.querySelectorAll("[data-text-layer]").forEach(function(button){button.addEventListener("click",function(){selectLayer(button.dataset.textLayer)})});
+      document.querySelectorAll("[data-text-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.textStyle)})});
+      document.querySelectorAll("[data-text-align]").forEach(function(button){button.addEventListener("click",function(){setLayerAlign(button.dataset.textAlign)})});
+      document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.addEventListener("click",function(){setBubble("shape",button.dataset.bubbleShape)})});
+      document.querySelectorAll("[data-layout-preset]").forEach(function(button){button.addEventListener("click",function(){applyLayoutPreset(button.dataset.layoutPreset)})});
+      document.querySelectorAll("[data-frame-part]").forEach(function(button){button.addEventListener("click",function(){toggleFramePart(button.dataset.framePart)})});
+      document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
+      document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.addEventListener("click",function(){setBubble("tail",button.dataset.bubbleTail)})});
+      ["layerText","layerHighlight","layerSize","layerX","layerY","layerTilt","layerSkew"].forEach(function(id){
+        $(id).addEventListener("input",function(){readLayerFields();updateLabels();draw()});
+      });
+      $("canvas").addEventListener("pointerdown",function(event){
+        var key=hitLayer(canvasPoint(event));
+        if(!key)return;
+        event.preventDefault();event.stopPropagation();
+        selectLayer(key);
+        var p=canvasPoint(event);
+        dragState={key:key,startX:p.x,startY:p.y,origX:textLayers[key].x,origY:textLayers[key].y,id:event.pointerId};
+        try{$("canvas").setPointerCapture(event.pointerId)}catch(e){}
+      });
+      $("canvas").addEventListener("pointermove",function(event){
+        if(!dragState)return;
+        var p=canvasPoint(event),layer=textLayers[dragState.key];
+        layer.x=Math.max(0,Math.min(WIDTH,Math.round(dragState.origX+p.x-dragState.startX)));
+        layer.y=Math.max(0,Math.min(HEIGHT,Math.round(dragState.origY+p.y-dragState.startY)));
+        $("layerX").value=String(layer.x);$("layerY").value=String(layer.y);updateLabels();draw();
+      });
+      ["pointerup","pointercancel"].forEach(function(type){$("canvas").addEventListener(type,function(){dragState=null})});
+      if(document.fonts&&document.fonts.load){
+        document.fonts.load('900 100px "O-Ne Title"',"沖繩自駕必看").then(function(){draw()}).catch(function(){draw()});
+      }
+      loadLayerFields();
       $("resetPosition").addEventListener("click",resetAdjustments);
       $("removeImage").addEventListener("click",removeImage);
       $("download").addEventListener("click",download);
@@ -951,7 +1430,7 @@
       updateLabels();
       updateCornerControls();
       draw();
-      ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.2.6_20260826",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail});
+      ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.3.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail});
     })();
   </script>
 </body>
