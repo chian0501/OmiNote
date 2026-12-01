@@ -1128,7 +1128,7 @@
         event:{label:"活動攻略",layers:{
           subtitle:{style:"A",text:"❄活動名稱",align:"center",size:52,x:440,y:140,tilt:-2,boxColor:"cream",weight:700,font:"black"},
           tag1:{style:"A",text:"X聯名",align:"center",size:52,x:880,y:140,tilt:-2,boxColor:"red",weight:700,font:"black"},
-          title:{style:"A",text:"這裡放大標\n第二行",align:"center",size:118,x:640,y:250,tilt:-3,skew:6,weight:900,font:"black",hotColor:"gold"},
+          title:{style:"A",text:"這裡放大標\n第二行",align:"center",size:132,x:620,y:240,tilt:-3,skew:6,weight:900,font:"black",hotColor:"gold"},
           tag2:{style:"C",text:"攻略標籤",align:"center",size:44,x:960,y:440,tilt:-3,boxColor:"teal",weight:700,font:"black"}},
           activity:{badge:"",x:1350,y:280,circle:true,scale:31}},
         travel:{label:"旅遊攻略",layers:{
@@ -1152,6 +1152,7 @@
           if(!keepText)l.text=p.text;
         });
         if(t.activity&&!activity.on){activity.on=true;if(["","抽獎","抽"].indexOf(String(activity.badge).trim())>=0)activity.badge=t.activity.badge;if(!activityImage){activity.x=t.activity.x;activity.y=t.activity.y}activity.bdx=0;activity.bdy=0;activity.bscale=100;activity.brot=-8;}
+        if(!(t.activity&&t.activity.circle)&&activity.circle){activity.circle=false;activity.scale=40;if(t.activity){activity.x=t.activity.x;activity.y=t.activity.y}else{activity.x=1560;activity.y=760}}
         if(t.activity&&t.activity.circle){activity.on=true;activity.circle=true;activity.x=t.activity.x;activity.y=t.activity.y;activity.scale=t.activity.scale;if(["","抽獎","抽"].indexOf(String(activity.badge).trim())>=0)activity.badge=t.activity.badge}
         syncActivityFields();
         currentLayer="title";loadLayerFields();draw();centerLayers();
@@ -1554,6 +1555,7 @@
           paintImage(c,sj.image,sj.x,sj.y,w,h,sj.rot||0,sj.flip,sj.outline||0);
         });
       }
+      var exportMode=false;// 輸出 PNG 時不畫「放大圖放這」佔位
       function drawCircleZoom(c){
         var d=circleD(),r=d/2,ring=d*0.06;
         c.save();c.translate(activity.x,activity.y);
@@ -1567,7 +1569,7 @@
         if(activityImage){
           if(activity.rot)c.rotate(activity.rot*Math.PI/180);if(activity.flip)c.scale(-1,1);
           var k=d/Math.min(activityImage.width,activityImage.height);c.drawImage(activityImage,-activityImage.width*k/2,-activityImage.height*k/2,activityImage.width*k,activityImage.height*k);
-        }else{
+        }else if(!exportMode){
           c.fillStyle="#3A2A20";c.fillRect(-r,-r,d,d);c.fillStyle=C_CREAM;c.font="700 "+Math.round(d*0.13)+"px "+TITLE_FONT;c.textAlign="center";c.textBaseline="middle";c.fillText("放大圖放這",0,0);
         }
         c.restore();c.restore();
@@ -1729,6 +1731,7 @@
         if(!frameAssetsReady())return;
         draw();
         if(roundGlyphJob){var wait=roundGlyphJob;setStatus("圓體字載入中，載完自動輸出…");wait.then(function(){download()});return}
+        var needClean=activity.on&&activity.circle&&!activityImage;if(needClean){exportMode=true;draw()}
         canvas.toBlob(function(blob){
           if(!blob){
             setStatus("PNG 產生失敗，請重新整理後再試。",true);
@@ -1746,6 +1749,8 @@
             ?"已輸出 1920×1080 底圖＋品牌框 PNG。"
             :"已輸出 1920×1080 透明背景品牌框 PNG。",false);
         },"image/png");
+
+        if(needClean){exportMode=false;draw()}
       }
 
       function thumbnailSnapshot(){
@@ -2407,7 +2412,7 @@
       $("activityCircle").addEventListener("click",function(){activity.circle=!activity.circle;if(activity.circle)activity.on=true;syncActivityFields();draw()});
       $("activityBadgeText").addEventListener("input",function(){activity.badge=this.value.slice(0,8);draw()});
       document.querySelectorAll("[data-activity-on]").forEach(function(b){b.addEventListener("click",function(){activity.on=b.dataset.activityOn==="1";syncActivityFields();draw()})});
-      $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;$("activityName").textContent="未放獎品圖";syncActivityFields();draw()});
+      $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;activity.circle=false;$("activityName").textContent="未放獎品圖";syncActivityFields();draw()});
       $("removeSubject").addEventListener("click",function(){subjects[sIdx].image=null;subjects[sIdx].blob=null;subjects[sIdx].name="";syncSubjectFields();draw()});
       function blobToDataUrl(blob){
         return new Promise(function(resolve,reject){if(!blob){resolve(null);return}var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error("圖片打包失敗"))};r.readAsDataURL(blob)});
