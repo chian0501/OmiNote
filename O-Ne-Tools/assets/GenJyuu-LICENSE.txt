@@ -7,3 +7,4 @@ Gen Jyuu Gothic by 自家製フォント工房 (jikasei.me)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 http://scripts.sil.org/OFL
+OFL 全文：https://openfontlicense.org/open-font-license-official-text/ ；子集時另做 removeOverlaps（合併重疊筆畫，避免描邊時字心出現虛線）。

@@ -1416,7 +1416,7 @@
         };
         image.onerror=function(){
           releaseCornerImage();
-          cornerCustomImage=null;
+          cornerCustomImage=null;cornerBlob=null;
           setStatus("角標圖片讀取失敗，請換一個檔案再試。",true);
         };
         image.src=cornerImageObjectUrl;
@@ -1857,6 +1857,7 @@
       function dataUrlToBlob(u){return fetch(u).then(function(res){return res.blob()})}
       function openProject(file){
         if(!file)return;
+        if(file.size>80*1024*1024){setStatus("原始檔太大（超過 80MB），請確認選對檔案。",true);return}
         file.text().then(function(t){
           var p=JSON.parse(t);
           if(!p||p.schema!=="o-ne.thumbnail-project.v1"||!p.snapshot||!p.images)throw new Error("這不是 O-Ne 縮圖原始檔。");
