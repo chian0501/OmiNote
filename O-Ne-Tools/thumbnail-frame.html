@@ -544,6 +544,7 @@
             <button type="button" data-template="vs">對決 VS</button>
             <button type="button" data-template="unbox">開箱</button>
             <button type="button" data-template="travel">旅遊攻略</button>
+            <button type="button" data-template="event">活動攻略</button>
           </div>
           <label>一鍵版型（只放大標＋小標題的起始位置，套完還能拖）</label>
           <div class="segmented layout-presets" role="group" aria-label="一鍵版型">
@@ -660,7 +661,7 @@
           <div class="range-row"><input id="activityRot" type="range" min="-180" max="180" step="1" value="0"><output id="activityRotValue">0°</output></div>
           <label for="activityOutline">獎品白邊（0＝不加）</label>
           <div class="range-row"><input id="activityOutline" type="range" min="0" max="40" step="1" value="0"><output id="activityOutlineValue">0</output></div>
-          <div class="button-row"><button id="activityFlip" class="button secondary" type="button">⇋ 左右鏡射</button></div>
+          <div class="button-row"><button id="activityFlip" class="button secondary" type="button">⇋ 左右鏡射</button><button id="activityCircle" class="button secondary" type="button" title="把圖裁成圓形放大框（耶誕城縮圖右上那種）">◯ 圓形放大框</button></div>
           <div class="button-row"><button id="removeActivity" class="button secondary" type="button">移除獎品圖</button></div>
         </div>
 
@@ -930,7 +931,7 @@
         var txt=String(activity.badge||"").trim();if(!activity.on||!txt)return null;
         var fs=56*(activity.bscale||100)/100;ctx.save();ctx.font="900 "+fs+"px "+TITLE_FONT;var tw=ctx.measureText(txt).width;ctx.restore();
         var bw=tw+fs*0.9,bh=fs*1.45,cx=activity.x,cy=activity.y;
-        if(activityImage){var sc=HEIGHT*activity.scale/100/activityImage.height;cx=activity.x-activityImage.width*sc/2+bw*0.35;cy=activity.y-activityImage.height*sc/2+bh*0.3}
+        var asz=actSize();if(asz){cx=activity.x-asz.w/2+bw*0.35;cy=activity.y-asz.h/2+bh*0.3}
         return {txt:txt,fs:fs,cx:cx+(activity.bdx||0),cy:cy+(activity.bdy||0),w:bw,h:bh,rot:activity.brot===undefined?-8:activity.brot};
       }
       var badgeProxy={
@@ -941,10 +942,17 @@
         get flip(){return false},set flip(v){}
       };
       function selObj(sel){return !sel?null:sel.kind==="subject"?subjects[sel.i]:sel.kind==="badge"?badgeProxy:activity}
+      // 圓形放大框：圖裁成圓、米白外圈＋咖啡描邊＋金色放射線（Omi 2026-12-01 耶誕城版型）
+      function circleD(){return HEIGHT*activity.scale/100}
+      function actSize(){
+        if(activity.circle){var d=circleD();return {w:d,h:d}}
+        if(!activityImage)return null;var sc=HEIGHT*activity.scale/100/activityImage.height;return {w:activityImage.width*sc,h:activityImage.height*sc};
+      }
       function imgLayerBox(sel){
         if(!sel)return null;
         if(sel.kind==="badge"){var bb=badgeBox();return bb?{img:null,cx:bb.cx,cy:bb.cy,w:bb.w,h:bb.h,rot:bb.rot,flip:false,pad:0}:null}
         if(sel.kind==="subject"){var sj=subjects[sel.i];if(!sj||!sj.image)return null;var sc=HEIGHT/sj.image.height*sj.scale/100;return {img:sj.image,cx:sj.x,cy:sj.y,w:sj.image.width*sc,h:sj.image.height*sc,rot:sj.rot||0,flip:Boolean(sj.flip),pad:sj.outline||0}}
+        if(sel.kind==="activity"&&activity.on&&activity.circle){var cd=circleD(),rg=cd*0.06;return {img:null,cx:activity.x,cy:activity.y,w:cd+rg*2,h:cd+rg*2,rot:activity.rot||0,flip:Boolean(activity.flip),pad:0}}
         if(sel.kind==="activity"&&activity.on&&activityImage){var ac=HEIGHT*activity.scale/100/activityImage.height;return {img:activityImage,cx:activity.x,cy:activity.y,w:activityImage.width*ac,h:activityImage.height*ac,rot:activity.rot||0,flip:Boolean(activity.flip),pad:activity.outline||0}}
         return null;
       }
@@ -1117,13 +1125,19 @@
           tag3:{style:"A",text:"標籤三",align:"left",size:50,x:1520,y:350,tilt:-2,boxColor:"gold",weight:500},
           bubble1:{style:"A",text:"對話框",align:"left",size:52,x:120,y:600,tilt:0,shape:"talk",tail:"br",boxColor:"cream",weight:500}},
           activity:{badge:"抽",x:1560,y:820}},
+        event:{label:"活動攻略",layers:{
+          subtitle:{style:"A",text:"❄活動名稱",align:"center",size:52,x:440,y:140,tilt:-2,boxColor:"cream",weight:700,font:"black"},
+          tag1:{style:"A",text:"X聯名",align:"center",size:52,x:880,y:140,tilt:-2,boxColor:"red",weight:700,font:"black"},
+          title:{style:"A",text:"這裡放大標\n第二行",align:"center",size:132,x:620,y:240,tilt:-3,skew:6,weight:900,font:"black",hotColor:"gold"},
+          tag2:{style:"C",text:"攻略標籤",align:"center",size:44,x:960,y:440,tilt:-3,boxColor:"teal",weight:700,font:"black"}},
+          activity:{badge:"",x:1350,y:280,circle:true,scale:31}},
         travel:{label:"旅遊攻略",layers:{
           title:{style:"A",text:"這裡放大標\n第二行",align:"right",size:130,x:1800,y:300,tilt:-3,skew:6,weight:900},
           subtitle:{style:"C",text:"副標放這裡",align:"right",size:58,x:1790,y:640,tilt:-2,boxColor:"teal",weight:500},
           tag1:{style:"A",text:"地點標籤",align:"left",size:54,x:110,y:96,tilt:-2,boxColor:"gold",weight:500},
           bubble1:{style:"A",text:"對話框",align:"left",size:52,x:260,y:420,tilt:0,shape:"talk",tail:"br",boxColor:"cream",weight:500}}}
       };
-      var TEMPLATE_PLACEHOLDERS=["","輸入文字","這裡放大標\n第二行","這裡放大標","副標放這裡","左邊標籤","右邊標籤","標籤一","標籤二","標籤三","地點標籤","對話框","VS","第二句"];
+      var TEMPLATE_PLACEHOLDERS=["","輸入文字","這裡放大標\n第二行","這裡放大標","副標放這裡","左邊標籤","右邊標籤","標籤一","標籤二","標籤三","地點標籤","對話框","VS","第二句","❄活動名稱","X聯名","攻略標籤"];
       function applyTemplate(name){
         var t=TEMPLATES[name];if(!t)return;
         LAYER_ORDER.forEach(function(key){
@@ -1138,6 +1152,8 @@
           if(!keepText)l.text=p.text;
         });
         if(t.activity&&!activity.on){activity.on=true;if(["","抽獎","抽"].indexOf(String(activity.badge).trim())>=0)activity.badge=t.activity.badge;if(!activityImage){activity.x=t.activity.x;activity.y=t.activity.y}activity.bdx=0;activity.bdy=0;activity.bscale=100;activity.brot=-8;}
+        if(!(t.activity&&t.activity.circle)&&activity.circle){activity.circle=false;activity.scale=40;if(t.activity){activity.x=t.activity.x;activity.y=t.activity.y}else{activity.x=1560;activity.y=760}}
+        if(t.activity&&t.activity.circle){activity.on=true;activity.circle=true;activity.x=t.activity.x;activity.y=t.activity.y;activity.scale=t.activity.scale;if(["","抽獎","抽"].indexOf(String(activity.badge).trim())>=0)activity.badge=t.activity.badge}
         syncActivityFields();
         currentLayer="title";loadLayerFields();draw();centerLayers();
         setStatus("已套用「"+t.label+"」樣板；直接改字、拖位置就好。",false);
@@ -1539,10 +1555,30 @@
           paintImage(c,sj.image,sj.x,sj.y,w,h,sj.rot||0,sj.flip,sj.outline||0);
         });
       }
+      var exportMode=false;// 輸出 PNG 時不畫「放大圖放這」佔位
+      function drawCircleZoom(c){
+        var d=circleD(),r=d/2,ring=d*0.06;
+        c.save();c.translate(activity.x,activity.y);
+        c.save();c.lineCap="round";
+        var rays=[[-58,0.9],[-38,1.05],[-18,0.8]];
+        function rayPath(){rays.forEach(function(a){var t=a[0]*Math.PI/180,r1=r+ring*2.2,r2=r1+ring*3.2*a[1];c.beginPath();c.moveTo(Math.cos(t)*r1,Math.sin(t)*r1);c.lineTo(Math.cos(t)*r2,Math.sin(t)*r2);c.stroke()})}
+        c.strokeStyle=C_BROWN;c.lineWidth=ring*0.95;rayPath();c.strokeStyle=C_GOLD;c.lineWidth=ring*0.55;rayPath();c.restore();
+        c.beginPath();c.arc(0,0,r+ring+4,0,Math.PI*2);c.fillStyle=C_BROWN;c.fill();
+        c.beginPath();c.arc(0,0,r+ring,0,Math.PI*2);c.fillStyle=C_CREAM;c.fill();
+        c.save();c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.clip();
+        if(activityImage){
+          if(activity.rot)c.rotate(activity.rot*Math.PI/180);if(activity.flip)c.scale(-1,1);
+          var k=d/Math.min(activityImage.width,activityImage.height);c.drawImage(activityImage,-activityImage.width*k/2,-activityImage.height*k/2,activityImage.width*k,activityImage.height*k);
+        }else if(!exportMode){
+          c.fillStyle="#3A2A20";c.fillRect(-r,-r,d,d);c.fillStyle=C_CREAM;c.font="700 "+Math.round(d*0.13)+"px "+TITLE_FONT;c.textAlign="center";c.textBaseline="middle";c.fillText("放大圖放這",0,0);
+        }
+        c.restore();c.restore();
+      }
       function drawActivity(c){
         if(!activity.on)return;
         var w=0,h=0;
-        if(activityImage){
+        if(activity.circle){if(activityImage||!exportMode)drawCircleZoom(c)}
+        else if(activityImage){
           var sc=HEIGHT*activity.scale/100/activityImage.height;w=activityImage.width*sc;h=activityImage.height*sc;
           paintImage(c,activityImage,activity.x,activity.y,w,h,activity.rot||0,activity.flip,activity.outline||0);
         }
@@ -1695,6 +1731,7 @@
         if(!frameAssetsReady())return;
         draw();
         if(roundGlyphJob){var wait=roundGlyphJob;setStatus("圓體字載入中，載完自動輸出…");wait.then(function(){download()});return}
+        var needClean=activity.on&&activity.circle&&!activityImage;if(needClean){exportMode=true;draw()}
         canvas.toBlob(function(blob){
           if(!blob){
             setStatus("PNG 產生失敗，請重新整理後再試。",true);
@@ -1712,6 +1749,8 @@
             ?"已輸出 1920×1080 底圖＋品牌框 PNG。"
             :"已輸出 1920×1080 透明背景品牌框 PNG。",false);
         },"image/png");
+
+        if(needClean){exportMode=false;draw()}
       }
 
       function thumbnailSnapshot(){
@@ -1781,8 +1820,8 @@
           loadLayerFields();
         }
         (function(){var list=Array.isArray(snapshot.subjects)?snapshot.subjects:[snapshot.subject];subjects.forEach(function(sj,i){var v=list[i];if(v){sj.scale=Number(v.scale);sj.x=Number(v.x);sj.y=Number(v.y);sj.front=Boolean(v.front);sj.rot=clampNum(Number(v.rot)||0,-180,180);sj.flip=Boolean(v.flip);sj.outline=clampNum(Number(v.outline)||0,0,40)}else if(snapshot.subject||snapshot.subjects){sj.scale=100;sj.x=SUBJECT_X[i];sj.y=540;sj.front=false;sj.rot=0;sj.flip=false;sj.outline=0}});if(typeof syncSubjectFields==="function")syncSubjectFields()})();
-        if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge),rot:clampNum(Number(snapshot.activity.rot)||0,-180,180),flip:Boolean(snapshot.activity.flip),outline:clampNum(Number(snapshot.activity.outline)||0,0,40),bdx:clampNum(Number(snapshot.activity.bdx)||0,-8000,8000),bdy:clampNum(Number(snapshot.activity.bdy)||0,-8000,8000),bscale:clampNum(Number(snapshot.activity.bscale)||100,30,250),brot:snapshot.activity.brot===undefined?-8:clampNum(Number(snapshot.activity.brot)||0,-180,180)};syncActivityFields()}
-        else{activity={on:false,scale:40,x:1560,y:760,badge:"抽獎",rot:0,flip:false,outline:0,bdx:0,bdy:0,bscale:100,brot:-8};syncActivityFields()}
+        if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge),rot:clampNum(Number(snapshot.activity.rot)||0,-180,180),flip:Boolean(snapshot.activity.flip),outline:clampNum(Number(snapshot.activity.outline)||0,0,40),bdx:clampNum(Number(snapshot.activity.bdx)||0,-8000,8000),bdy:clampNum(Number(snapshot.activity.bdy)||0,-8000,8000),bscale:clampNum(Number(snapshot.activity.bscale)||100,30,250),brot:snapshot.activity.brot===undefined?-8:clampNum(Number(snapshot.activity.brot)||0,-180,180),circle:Boolean(snapshot.activity.circle)};syncActivityFields()}
+        else{activity={on:false,scale:40,x:1560,y:760,badge:"抽獎",rot:0,flip:false,outline:0,bdx:0,bdy:0,bscale:100,brot:-8,circle:false};syncActivityFields()}
         updateLabels();updateCornerControls();syncDownloadState();draw();
       }
       function importThumbnail(payload){
@@ -2356,6 +2395,7 @@
       document.querySelectorAll("[data-subject-slot]").forEach(function(b){b.addEventListener("click",function(){sIdx=Number(b.dataset.subjectSlot);syncSubjectFields()})});
       document.querySelectorAll("[data-subject-order]").forEach(function(b){b.addEventListener("click",function(){subjects[sIdx].front=b.dataset.subjectOrder==="front";syncSubjectFields();draw()})});
       function syncActivityFields(){
+        $("activityCircle").classList.toggle("is-active",Boolean(activity.circle));
         $("activityScale").value=String(activity.scale);$("activityX").value=String(activity.x);$("activityY").value=String(activity.y);
         $("activityRot").value=String(activity.rot||0);$("activityRotValue").textContent=(activity.rot||0)+"°";$("activityOutline").value=String(activity.outline||0);$("activityOutlineValue").textContent=String(activity.outline||0);$("activityFlip").classList.toggle("is-active",Boolean(activity.flip));
         $("activityScaleValue").textContent=activity.scale+"%";$("activityXValue").textContent=String(activity.x);$("activityYValue").textContent=String(activity.y);
@@ -2369,9 +2409,10 @@
       });
       ["activityScale","activityX","activityY","activityRot","activityOutline"].forEach(function(id){$(id).addEventListener("input",function(){activity.scale=Number($("activityScale").value);activity.x=Number($("activityX").value);activity.y=Number($("activityY").value);activity.rot=Number($("activityRot").value);activity.outline=Number($("activityOutline").value);syncActivityFields();draw()})});
       $("activityFlip").addEventListener("click",function(){activity.flip=!activity.flip;syncActivityFields();draw()});
+      $("activityCircle").addEventListener("click",function(){activity.circle=!activity.circle;if(activity.circle)activity.on=true;syncActivityFields();draw()});
       $("activityBadgeText").addEventListener("input",function(){activity.badge=this.value.slice(0,8);draw()});
       document.querySelectorAll("[data-activity-on]").forEach(function(b){b.addEventListener("click",function(){activity.on=b.dataset.activityOn==="1";syncActivityFields();draw()})});
-      $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;$("activityName").textContent="未放獎品圖";syncActivityFields();draw()});
+      $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;activity.circle=false;$("activityName").textContent="未放獎品圖";syncActivityFields();draw()});
       $("removeSubject").addEventListener("click",function(){subjects[sIdx].image=null;subjects[sIdx].blob=null;subjects[sIdx].name="";syncSubjectFields();draw()});
       function blobToDataUrl(blob){
         return new Promise(function(resolve,reject){if(!blob){resolve(null);return}var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error("圖片打包失敗"))};r.readAsDataURL(blob)});
