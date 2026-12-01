@@ -35,10 +35,10 @@
     #mini160{width:160px!important;height:90px!important}#mini120{width:120px!important;height:68px!important}#mini80{width:80px!important;height:45px!important}
     .segmented.frame-parts button[hidden]{display:none}
     .segmented.text-styles button,.segmented.text-layers button{padding:0 4px}
-    .segmented.text-layers button.has-content::after{content:" ●";color:#F2B632}
+    .segmented.text-layers button.has-content::after{content:" ●";color:#F8C020}
     .export-toggle{display:none}
     .segmented.text-layers.flash{animation:layerFlash 1.2s ease}
-    @keyframes layerFlash{0%,60%{box-shadow:0 0 0 3px #F2B632}100%{box-shadow:none}}
+    @keyframes layerFlash{0%,60%{box-shadow:0 0 0 3px #F8C020}100%{box-shadow:none}}
     @media(max-width:1120px){
       .workspace>.preview-panel{order:-1!important}
       .workspace>.preview-panel .preview-toolbar{display:none!important}
@@ -408,7 +408,7 @@
     .layer-handles{position:absolute;z-index:5;pointer-events:none}
     .layer-handles .lh-frame{position:absolute;inset:0;border:2px dashed rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55);border-radius:4px;box-sizing:border-box}
     .layer-handles[hidden]{display:none}
-    .layer-handles .lh{position:absolute;width:28px;height:28px;min-height:0!important;min-width:0!important;border-radius:50%;background:#fff;border:2px solid #1FA59A;pointer-events:auto;touch-action:none;display:grid;place-items:center;font-size:15px;line-height:1;color:#14202b;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,.55);cursor:grab;padding:0}
+    .layer-handles .lh{position:absolute;width:28px;height:28px;min-height:0!important;min-width:0!important;border-radius:50%;background:#fff;border:2px solid #12B8A0;pointer-events:auto;touch-action:none;display:grid;place-items:center;font-size:15px;line-height:1;color:#14202b;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,.55);cursor:grab;padding:0}
     .layer-handles .lh-rot{left:50%;top:-44px;margin-left:-14px}
     .layer-handles .lh-rot::after{content:"";position:absolute;left:50%;top:26px;width:2px;height:16px;margin-left:-1px;background:#fff}
     .layer-handles .lh-size{right:-15px;bottom:-15px;cursor:nwse-resize}
@@ -425,9 +425,9 @@
       .mobile-dock:not([hidden]){display:grid;position:fixed;left:0;right:0;bottom:0;z-index:60;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0d151d;border-top:1px solid #2c4250;box-shadow:0 -6px 18px rgba(0,0,0,.45)}
       .mobile-dock button{min-height:48px;border-radius:10px;border:1px solid #2f5866;background:#13232d;color:#e9f4f2;font-weight:800;font-size:14px;line-height:1.15;padding:2px}
       .mobile-dock button.dock-export{background:#17777b;border-color:#5fd0c4}
-      .layer-sheet:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:56vh;overflow:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#0d151d;border-top:2px solid #1FA59A;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.55)}
+      .layer-sheet:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:56vh;overflow:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#0d151d;border-top:2px solid #12B8A0;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.55)}
       .layer-sheet .sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-      .layer-sheet .sheet-head strong{flex:1;font-size:16px;color:#F2B632}
+      .layer-sheet .sheet-head strong{flex:1;font-size:16px;color:#F8C020}
       .layer-sheet .sheet-head button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #2f5866;background:#13232d;color:#e9f4f2;font-weight:800}
       .layer-sheet .sheet-head #sheetClose{background:#17777b;border-color:#5fd0c4}
       .layer-sheet textarea{width:100%;box-sizing:border-box;min-height:58px;font-size:17px;border-radius:10px;padding:8px 10px;background:#081017;color:#fff;border:1px solid #2f5866}
@@ -586,9 +586,9 @@
           <label>樣式</label>
           <div class="segmented text-styles" role="group" aria-label="字層樣式">
             <button class="is-active" type="button" data-text-style="none">不顯示</button>
-            <button type="button" data-text-style="A"><i class="title-swatch" style="background:#F2B632"></i>A 金標</button>
+            <button type="button" data-text-style="A"><i class="title-swatch" style="background:#F8C020"></i>A 金標</button>
             <button type="button" data-text-style="B"><i class="title-swatch" style="background:#E0453A"></i>B 紅橘</button>
-            <button type="button" data-text-style="C"><i class="title-swatch" style="background:#1FA59A"></i>C 青綠</button>
+            <button type="button" data-text-style="C"><i class="title-swatch" style="background:#12B8A0"></i>C 青綠</button>
           </div>
           <label>字體</label>
           <div class="segmented text-fonts" role="group" aria-label="字體">
@@ -604,9 +604,9 @@
               <label>重點字顏色（只限頻道色）</label>
               <div class="segmented hot-colors" role="group" aria-label="重點字顏色">
                 <button type="button" data-hot-color="auto">預設</button>
-                <button type="button" data-hot-color="gold"><i class="title-swatch" style="background:#F2B632"></i>金黃</button>
+                <button type="button" data-hot-color="gold"><i class="title-swatch" style="background:#F8C020"></i>金黃</button>
                 <button type="button" data-hot-color="red"><i class="title-swatch" style="background:#E0453A"></i>紅橘</button>
-                <button type="button" data-hot-color="teal"><i class="title-swatch" style="background:#1FA59A"></i>青綠</button>
+                <button type="button" data-hot-color="teal"><i class="title-swatch" style="background:#12B8A0"></i>青綠</button>
                 <button type="button" data-hot-color="cream"><i class="title-swatch" style="background:#FFF6E3"></i>奶油白</button>
               </div>
             </div>
@@ -624,9 +624,9 @@
               <div class="segmented box-colors" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
                 <button type="button" data-box-color="auto">跟樣式</button>
                 <button type="button" data-box-color="red"><i class="title-swatch" style="background:#E0453A"></i>紅</button>
-                <button type="button" data-box-color="gold"><i class="title-swatch" style="background:#F2B632"></i>金</button>
-                <button type="button" data-box-color="teal"><i class="title-swatch" style="background:#1FA59A"></i>青</button>
-                <button type="button" data-box-color="brown"><i class="title-swatch" style="background:#2A1F17;border-color:#F2B632"></i>咖啡</button>
+                <button type="button" data-box-color="gold"><i class="title-swatch" style="background:#F8C020"></i>金</button>
+                <button type="button" data-box-color="teal"><i class="title-swatch" style="background:#12B8A0"></i>青</button>
+                <button type="button" data-box-color="brown"><i class="title-swatch" style="background:#2A1F17;border-color:#F8C020"></i>咖啡</button>
                 <button type="button" data-box-color="cream"><i class="title-swatch" style="background:#FFF6E3"></i>米白</button>
               </div>
             </div>
@@ -703,7 +703,7 @@
     <div class="sheet-head"><strong id="sheetName">大標題</strong><button type="button" id="sheetDelete">刪除</button><button type="button" id="sheetClose">完成</button></div>
     <textarea id="sheetText" maxlength="24" rows="2" placeholder="在這裡打字（換行＝第二行）"></textarea>
     <div class="sheet-row"><span>樣式</span><button type="button" data-sheet-style="A">A 金</button><button type="button" data-sheet-style="B">B 紅</button><button type="button" data-sheet-style="C">C 青</button></div>
-    <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button></div>
+    <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F8C020"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#12B8A0"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F8C020"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button></div>
     <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="round">圓體</button></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
     <p class="sheet-tip">在圖上直接拖字移動。↻ 拉著轉彎、⇆ 左右拉變斜、⤡ 拉角落放大縮小；兩根手指也可以縮放和轉。</p>
@@ -749,7 +749,7 @@
       var cornerPosition="top-right";
       var assetState={formal:false,regular:false,panel:false,logo:false,member:false,error:false,memberError:false};
 
-      var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
+      var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F8C020",C_RED="#E0453A",C_TEAL="#12B8A0";
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
       var ROUND_FONT='"Zen Maru Gothic","O-Ne Title","Noto Sans TC",sans-serif';
       function ensureRoundFont(){if(document.fonts&&document.fonts.load)document.fonts.load('900 100px "Zen Maru Gothic"',"圓體三妹颱風").then(function(){draw()}).catch(function(){})}
@@ -1152,7 +1152,7 @@
           shape();target.fillStyle=spec.fill;target.fill();
           target.lineWidth=spec.strokeW;target.strokeStyle=spec.stroke;target.stroke();
           if(spec.pin){
-            var r=size*0.30,cx=spec.padX*0.55+r,cy=boxH/2-r*0.55;
+            var r=size*0.36,cx=spec.padX*0.5+r,cy=boxH/2-r*0.55;
             pinPath(target,cx,cy,r);target.fillStyle=C_RED;target.fill();target.lineWidth=size*0.06;target.strokeStyle=C_BROWN;target.stroke();
             target.beginPath();target.arc(cx,cy,r*0.38,0,Math.PI*2);target.fillStyle=C_CREAM;target.fill();
           }
