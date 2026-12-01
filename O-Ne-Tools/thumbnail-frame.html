@@ -314,9 +314,34 @@
       font-size:10px;
       line-height:1.6;
     }
+    .lb-short{display:none}
+    .eb-break{display:none}
+    .edit-slot{flex:1 1 auto;min-width:0}
+    .edit-bar.is-compact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 0}
+    .edit-bar.is-compact .lb-long{display:none}.edit-bar.is-compact .lb-short{display:inline}
+    .edit-bar.is-compact .eb-break{display:block;flex-basis:100%;height:0}
+    .edit-bar.is-compact .eb-group{display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0}
+    .edit-bar.is-compact .eb-layers>label,.edit-bar.is-compact .eb-text>label,.edit-bar.is-compact .eb-hl>label,.edit-bar.is-compact .eb-font>label,.edit-bar.is-compact .eb-align>label,.edit-bar.is-compact .eb-shape>label{display:none}
+    .edit-bar.is-compact .eb-group[hidden],.edit-bar.is-compact .eb-bubble[hidden]{display:none}
+    .edit-bar.is-compact .eb-bubble{display:flex;gap:14px}
+    .edit-bar.is-compact label{margin:0;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+    .edit-bar.is-compact .segmented{display:flex;height:32px}
+    .edit-bar.is-compact .segmented button{height:32px;min-height:0;padding:0 9px;font-size:12px;white-space:nowrap;border-top:0;display:flex;align-items:center;gap:4px}
+    .edit-bar.is-compact .segmented button[hidden]{display:none}
+    .edit-bar.is-compact .sw-only .t{display:none}
+    .edit-bar.is-compact .sw-only .title-swatch{margin:0;width:16px;height:16px;border-radius:50%}
+    .edit-bar.is-compact .eb-text{flex:1 1 220px}
+    .edit-bar.is-compact .eb-text textarea{min-height:32px;height:32px;padding:5px 10px;line-height:1.4;resize:none;font-size:14px}
+    .edit-bar.is-compact .eb-text textarea:focus{height:52px}
+    .edit-bar.is-compact .eb-hl{flex:0 0 120px}
+    .edit-bar.is-compact .eb-hl .field{min-height:32px;height:32px}
+    .edit-bar.is-compact .range-row{min-height:32px;height:32px;width:158px;grid-template-columns:auto 1fr 38px;gap:6px;padding:0 8px}
+    .edit-bar.is-compact .range-row::before{content:attr(data-k);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+    .edit-bar.is-compact .eb-range>label{display:none}
+    .edit-bar.is-compact .segmented.text-layers button.is-active{box-shadow:inset 0 -3px 0 #F2B632}
     .preview-panel{display:grid;grid-template-rows:auto minmax(430px,1fr) auto}
     .preview-toolbar{
-      min-height:58px;
+      min-height:0;
       display:flex;
       align-items:center;
       justify-content:space-between;
@@ -474,8 +499,24 @@
 
     <section class="workspace">
       <aside class="panel controls">
+        <div class="section" id="templateSection">
+          <div class="section-title"><strong>一鍵樣板</strong><span>先套一個再改字</span></div>
+          <label>一鍵樣板（整套字層位置＋樣式，已經打的字會保留，套完還能拖）</label>
+          <div class="segmented template-presets" role="group" aria-label="一鍵樣板">
+            <button type="button" data-template="quest">任務卡</button>
+            <button type="button" data-template="vs">對決 VS</button>
+            <button type="button" data-template="unbox">開箱</button>
+            <button type="button" data-template="travel">旅遊攻略</button>
+          </div>
+          <label>一鍵版型（只放大標＋小標題的起始位置，套完還能拖）</label>
+          <div class="segmented layout-presets" role="group" aria-label="一鍵版型">
+            <button type="button" data-layout-preset="row">橫向大標</button>
+            <button type="button" data-layout-preset="two">雙行大標</button>
+            <button type="button" data-layout-preset="center">中央爆點</button>
+          </div>
+        </div>
         <div class="section">
-          <div class="section-title"><strong>01｜底圖（選填）</strong><span>JPG／PNG／WEBP</span></div>
+          <div class="section-title"><strong>底圖（選填）</strong><span>JPG／PNG／WEBP</span></div>
           <div class="note">不放底圖時會輸出透明背景的品牌框；放入底圖時則輸出完整合成圖。框線與角標固定在最上層，不會被底圖蓋住。</div>
           <div id="dropZone" class="drop-zone">
             <strong>把底圖拖到這裡</strong>
@@ -485,59 +526,8 @@
           </div>
         </div>
 
-        <div class="section" id="projectSection">
-          <div class="section-title"><strong>原始檔與分層</strong><span>背景／主體／字／框</span></div>
-          <div class="note">「存原始檔」會把背景圖、主體圖、所有字和框的設定包成一個檔，下次打開接著改，不用重畫。「輸出分層 PNG」會各層各給一張透明圖，加一張合成圖。</div>
-          <div class="button-row project-row">
-            <button id="projectSave" class="button" type="button">💾 存原始檔</button>
-            <label class="button secondary project-open">📂 開原始檔<input id="projectInput" type="file" accept=".json,application/json" hidden></label>
-            <button id="layersBtn" class="button secondary" type="button">🗂 輸出分層 PNG</button>
-          </div>
-        </div>
-
-        <div class="section" id="activitySection">
-          <div class="section-title"><strong>活動層（選填）</strong><span>獎品圖＋抽獎角標</span></div>
-          <div class="note">抽獎集數用：放獎品的去背圖，加一個抽獎角標。整層可以一鍵關掉，不影響其他層。</div>
-          <div class="segmented" role="group" aria-label="活動層開關">
-            <button type="button" data-activity-on="1">顯示活動層</button>
-            <button class="is-active" type="button" data-activity-on="0">關掉</button>
-          </div>
-          <label class="upload-button">選擇獎品 PNG<input id="activityInput" type="file" accept="image/png,image/webp,image/jpeg"></label>
-          <div id="activityName" class="file-name">未放獎品圖</div>
-          <label for="activityBadgeText">角標文字（空白＝不顯示角標）</label>
-          <input id="activityBadgeText" class="field" maxlength="8" value="抽獎">
-          <label for="activityScale">獎品大小</label>
-          <div class="range-row"><input id="activityScale" type="range" min="5" max="150" step="1" value="40"><output id="activityScaleValue">40%</output></div>
-          <label for="activityX">左右</label>
-          <div class="range-row"><input id="activityX" type="range" min="0" max="1920" step="2" value="1560"><output id="activityXValue">1560</output></div>
-          <label for="activityY">上下</label>
-          <div class="range-row"><input id="activityY" type="range" min="0" max="1080" step="2" value="760"><output id="activityYValue">760</output></div>
-          <div class="button-row"><button id="removeActivity" class="button secondary" type="button">移除獎品圖</button></div>
-        </div>
-
-        <div class="section" id="subjectSection">
-          <div class="section-title"><strong>主體圖層（選填）</strong><span>去背 PNG</span></div>
-          <div class="note">把人物或貓咪的去背 PNG 放這層，跟背景分開。之後換字、換背景，主體都不會被重畫。</div>
-          <label class="upload-button">選擇主體 PNG<input id="subjectInput" type="file" accept="image/png,image/webp"></label>
-          <div id="subjectName" class="file-name">未放主體</div>
-          <div id="subjectControls" hidden>
-            <label for="subjectScale">主體大小</label>
-            <div class="range-row"><input id="subjectScale" type="range" min="10" max="250" step="1" value="100"><output id="subjectScaleValue">100%</output></div>
-            <label for="subjectX">主體左右</label>
-            <div class="range-row"><input id="subjectX" type="range" min="0" max="1920" step="2" value="1300"><output id="subjectXValue">1300</output></div>
-            <label for="subjectY">主體上下</label>
-            <div class="range-row"><input id="subjectY" type="range" min="0" max="1080" step="2" value="540"><output id="subjectYValue">540</output></div>
-            <label>主體放哪一層</label>
-            <div class="segmented" role="group" aria-label="主體放哪一層">
-              <button class="is-active" type="button" data-subject-order="back">在字下面</button>
-              <button type="button" data-subject-order="front">蓋在字上面</button>
-            </div>
-            <div class="button-row"><button id="removeSubject" class="button secondary" type="button">移除主體</button></div>
-          </div>
-        </div>
-
         <div class="section">
-          <div class="section-title"><strong>02｜底圖畫面調整</strong><span>不改變品牌框</span></div>
+          <div class="section-title"><strong>底圖畫面調整</strong><span>不改變品牌框</span></div>
           <label>底圖填滿方式</label>
           <div class="segmented" role="group" aria-label="底圖填滿方式">
             <button id="coverMode" class="is-active" type="button" data-mode="cover">裁切填滿</button>
@@ -569,8 +559,137 @@
           </div>
         </div>
 
+        <div class="section" id="subjectSection">
+          <div class="section-title"><strong>主體圖層（選填）</strong><span>去背 PNG</span></div>
+          <div class="note">把人物或貓咪的去背 PNG 放這層，跟背景分開。之後換字、換背景，主體都不會被重畫。</div>
+          <label class="upload-button">選擇主體 PNG<input id="subjectInput" type="file" accept="image/png,image/webp"></label>
+          <div id="subjectName" class="file-name">未放主體</div>
+          <div id="subjectControls" hidden>
+            <label for="subjectScale">主體大小</label>
+            <div class="range-row"><input id="subjectScale" type="range" min="10" max="250" step="1" value="100"><output id="subjectScaleValue">100%</output></div>
+            <label for="subjectX">主體左右</label>
+            <div class="range-row"><input id="subjectX" type="range" min="0" max="1920" step="2" value="1300"><output id="subjectXValue">1300</output></div>
+            <label for="subjectY">主體上下</label>
+            <div class="range-row"><input id="subjectY" type="range" min="0" max="1080" step="2" value="540"><output id="subjectYValue">540</output></div>
+            <label>主體放哪一層</label>
+            <div class="segmented" role="group" aria-label="主體放哪一層">
+              <button class="is-active" type="button" data-subject-order="back">在字下面</button>
+              <button type="button" data-subject-order="front">蓋在字上面</button>
+            </div>
+            <div class="button-row"><button id="removeSubject" class="button secondary" type="button">移除主體</button></div>
+          </div>
+        </div>
+
+        <div class="section" id="activitySection">
+          <div class="section-title"><strong>活動層（選填）</strong><span>獎品圖＋抽獎角標</span></div>
+          <div class="note">抽獎集數用：放獎品的去背圖，加一個抽獎角標。整層可以一鍵關掉，不影響其他層。</div>
+          <div class="segmented" role="group" aria-label="活動層開關">
+            <button type="button" data-activity-on="1">顯示活動層</button>
+            <button class="is-active" type="button" data-activity-on="0">關掉</button>
+          </div>
+          <label class="upload-button">選擇獎品 PNG<input id="activityInput" type="file" accept="image/png,image/webp,image/jpeg"></label>
+          <div id="activityName" class="file-name">未放獎品圖</div>
+          <label for="activityBadgeText">角標文字（空白＝不顯示角標）</label>
+          <input id="activityBadgeText" class="field" maxlength="8" value="抽獎">
+          <label for="activityScale">獎品大小</label>
+          <div class="range-row"><input id="activityScale" type="range" min="5" max="150" step="1" value="40"><output id="activityScaleValue">40%</output></div>
+          <label for="activityX">左右</label>
+          <div class="range-row"><input id="activityX" type="range" min="0" max="1920" step="2" value="1560"><output id="activityXValue">1560</output></div>
+          <label for="activityY">上下</label>
+          <div class="range-row"><input id="activityY" type="range" min="0" max="1080" step="2" value="760"><output id="activityYValue">760</output></div>
+          <div class="button-row"><button id="removeActivity" class="button secondary" type="button">移除獎品圖</button></div>
+        </div>
+
+        <div class="section" id="titleSection">
+          <div class="section-title"><strong>字的位置微調</strong><span>平常直接在圖上拖就好</span></div>
+          <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字（底圖確認後就不再重畫，只換字層）。每個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
+          <div id="editBarHome"><div id="editBar" class="edit-bar" role="toolbar" aria-label="字層編輯工具列">
+            <div class="eb-group eb-layers" title="改哪一層"><label><span class="lb-long">要編輯的字層</span><span class="lb-short">改哪一層</span></label><div class="segmented text-layers" role="group" aria-label="字層">
+              <button class="is-active" type="button" data-text-layer="title">大標題</button>
+              <button type="button" data-text-layer="subtitle">小標題</button>
+              <button type="button" data-text-layer="tag1">小標籤 1</button>
+              <button type="button" data-text-layer="tag2">小標籤 2</button>
+              <button type="button" data-text-layer="tag3">小標籤 3</button>
+              <button type="button" data-text-layer="bubble1">對話框 1</button>
+              <button type="button" data-text-layer="bubble2">對話框 2</button>
+            </div></div>
+            <div class="eb-group eb-text" title="文字（Enter 換第二行）"><label for="layerText"><span class="lb-long">文字（換行＝下一行，最多兩行）</span><span class="lb-short">文字（Enter 換第二行）</span></label><textarea id="layerText" class="field" maxlength="24" rows="2" placeholder="在這裡打這一層的字"></textarea></div>
+            <div class="eb-group eb-hl" id="layerHighlightRow" title="重點字"><label for="layerHighlight"><span class="lb-long">重點字（可空白）</span><span class="lb-short">重點字</span></label><input id="layerHighlight" class="field" type="text" maxlength="12" placeholder="要變色的字"></div>
+            <i class="eb-break" aria-hidden="true"></i>
+            <div class="eb-group eb-style" title="樣式"><label><span class="lb-long">樣式</span><span class="lb-short">樣式</span></label><div class="segmented text-styles sw-only" role="group" aria-label="字層樣式">
+              <button class="is-active" type="button" data-text-style="none" title="不顯示這層">不顯示</button>
+              <button type="button" data-text-style="A" title="A 金標"><i class="title-swatch" style="background:#F2B632"></i><span class="t">A 金標</span></button>
+              <button type="button" data-text-style="B" title="B 紅橘"><i class="title-swatch" style="background:#E0453A"></i><span class="t">B 紅橘</span></button>
+              <button type="button" data-text-style="C" title="C 青綠"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">C 青綠</span></button>
+            </div></div>
+            <div class="eb-group eb-font" title="字體"><label><span class="lb-long">字體</span><span class="lb-short">字體</span></label><div class="segmented text-fonts" role="group" aria-label="字體">
+              <button class="is-active" type="button" data-text-font="black" title="思源黑體"><span class="lb-long">思源黑體</span><span class="lb-short">黑體</span></button>
+              <button type="button" data-text-font="soft" title="思源柔黑"><span class="lb-long">思源柔黑</span><span class="lb-short">柔黑</span></button>
+              <button type="button" data-text-font="round" title="昭源圓體"><span class="lb-long">昭源圓體</span><span class="lb-short">圓體</span></button>
+            </div></div>
+            <div class="eb-group eb-range" id="weightRow" title="粗細"><label for="layerWeight"><span class="lb-long">字的粗細（200 細～900 最粗）</span><span class="lb-short">粗細</span></label><div class="range-row" data-k="粗細"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div></div>
+            <div class="eb-group eb-range" title="大小"><label for="layerSize"><span class="lb-long">字級</span><span class="lb-short">大小</span></label><div class="range-row" data-k="大小"><input id="layerSize" type="range" min="30" max="280" step="2" value="170"><output id="layerSizeValue">170px</output></div></div>
+            <div class="eb-group eb-align" title="對齊"><label><span class="lb-long">對齊（左右位置以哪一邊為準）</span><span class="lb-short">對齊</span></label><div class="segmented" role="group" aria-label="字層對齊" style="grid-template-columns:repeat(3,1fr)">
+              <button type="button" data-text-align="left">靠左</button>
+              <button type="button" data-text-align="center">置中</button>
+              <button type="button" data-text-align="right">靠右</button>
+            </div></div>
+            <div class="eb-group eb-hot" id="layerHotRow" title="重點字顏色"><label><span class="lb-long">重點字顏色（只限頻道色）</span><span class="lb-short">重點色</span></label><div class="segmented hot-colors sw-only" role="group" aria-label="重點字顏色">
+              <button type="button" data-hot-color="auto">預設</button>
+              <button type="button" data-hot-color="gold" title="金黃"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金黃</span></button>
+              <button type="button" data-hot-color="red" title="紅橘"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅橘</span></button>
+              <button type="button" data-hot-color="teal" title="青綠"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">青綠</span></button>
+              <button type="button" data-hot-color="cream" title="奶油白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">奶油白</span></button>
+            </div></div>
+            <div class="eb-group eb-boxc" id="boxColorRow" title="框底色"><label><span class="lb-long">框底色（標籤／對話框可換）</span><span class="lb-short">框色</span></label><div class="segmented box-colors sw-only" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
+              <button type="button" data-box-color="auto">跟樣式</button>
+              <button type="button" data-box-color="red" title="紅"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅</span></button>
+              <button type="button" data-box-color="gold" title="金"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金</span></button>
+              <button type="button" data-box-color="teal" title="青"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">青</span></button>
+              <button type="button" data-box-color="brown" title="咖啡"><i class="title-swatch" style="background:#2A1F17;border-color:#F2B632"></i><span class="t">咖啡</span></button>
+              <button type="button" data-box-color="cream" title="米白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">米白</span></button>
+            </div></div>
+            <div class="eb-group eb-frame" id="frameControls" title="外框開關"><label><span class="lb-long">框要不要（按一下開／關）</span><span class="lb-short">外框</span></label><div class="segmented frame-parts" role="group" aria-label="框要不要">
+              <button type="button" data-frame-part="inner">字邊咖啡</button>
+              <button type="button" data-frame-part="ring">彩色圈</button>
+              <button type="button" data-frame-part="outer">外圈咖啡</button>
+              <button type="button" data-frame-part="box">底框</button>
+            </div></div>
+            <div id="bubbleControls" class="eb-bubble" hidden>
+            <div class="eb-group eb-shape" title="對話框外形"><label><span class="lb-long">對話框外形</span><span class="lb-short">對話框外形</span></label><div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
+                <button type="button" data-bubble-shape="talk">說話</button>
+                <button type="button" data-bubble-shape="think">內心話</button>
+                <button type="button" data-bubble-shape="shout">大喊</button>
+                <button type="button" data-bubble-shape="ribbon">警告條</button>
+              </div></div>
+            <div class="eb-group eb-tail" title="尾巴方向"><label><span class="lb-long">尾巴方向</span><span class="lb-short">尾巴</span></label><div class="segmented bubble-tails" role="group" aria-label="尾巴方向">
+                <button type="button" data-bubble-tail="bl">左下</button>
+                <button type="button" data-bubble-tail="br">右下</button>
+                <button type="button" data-bubble-tail="l">左</button>
+                <button type="button" data-bubble-tail="r">右</button>
+                <button type="button" data-bubble-tail="none">無</button>
+              </div></div>
+            </div>
+          </div></div>
+          <div id="textLayerControls">
+            <label for="layerX">左右座標（X）</label>
+            <div class="range-row"><input id="layerX" type="range" min="0" max="1920" step="2" value="110"><output id="layerXValue">110</output></div>
+            <label for="layerY">上下座標（Y，頂端）</label>
+            <div class="range-row"><input id="layerY" type="range" min="0" max="1080" step="2" value="100"><output id="layerYValue">100</output></div>
+            <label for="layerTilt">旋轉角度</label>
+            <div class="range-row"><input id="layerTilt" type="range" min="-45" max="45" step="0.5" value="0"><output id="layerTiltValue">0°</output></div>
+            <label for="layerSkew">斜體（字往右倒）</label>
+            <div class="range-row"><input id="layerSkew" type="range" min="-20" max="20" step="1" value="0"><output id="layerSkewValue">0°</output></div>
+          </div>
+          <div id="titleWarn" class="title-warn" hidden></div>
+          <div class="mini-previews" aria-label="手機小圖預覽">
+            <figure><canvas id="mini160" width="160" height="90"></canvas><figcaption>160×90 小圖：主副標要讀得到</figcaption></figure>
+            <figure><canvas id="mini120" width="120" height="68"></canvas><figcaption>120×68</figcaption></figure>
+            <figure><canvas id="mini80" width="80" height="45"></canvas><figcaption>80×45：至少認得大標</figcaption></figure>
+          </div>
+        </div>
         <details class="section one-advanced-section">
-          <summary><strong>03｜角標進階設定</strong><span>需要替換位置或內容時再展開</span></summary>
+          <summary><strong>角標進階設定</strong><span>需要替換位置或內容時再展開</span></summary>
           <div class="note">可保留 O-Ne Logo、改成文字、換成自己的透明圖片，或完全不顯示角標。角標內容會維持原比例並保留呼吸空間。</div>
 
           <label>角標內容</label>
@@ -623,132 +742,20 @@
           </div>
         </details>
 
-        <div class="section" id="titleSection">
-          <div class="section-title"><strong>04｜縮圖文字（固定樣式）</strong><span>趕時間換字用</span></div>
-          <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字（底圖確認後就不再重畫，只換字層）。每個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
-          <label>一鍵樣板（整套字層位置＋樣式，已經打的字會保留，套完還能拖）</label>
-          <div class="segmented template-presets" role="group" aria-label="一鍵樣板">
-            <button type="button" data-template="quest">任務卡</button>
-            <button type="button" data-template="vs">對決 VS</button>
-            <button type="button" data-template="unbox">開箱</button>
-            <button type="button" data-template="travel">旅遊攻略</button>
-          </div>
-          <label>一鍵版型（只放大標＋小標題的起始位置，套完還能拖）</label>
-          <div class="segmented layout-presets" role="group" aria-label="一鍵版型">
-            <button type="button" data-layout-preset="row">橫向大標</button>
-            <button type="button" data-layout-preset="two">雙行大標</button>
-            <button type="button" data-layout-preset="center">中央爆點</button>
-          </div>
-          <label>要編輯的字層</label>
-          <div class="segmented text-layers" role="group" aria-label="字層">
-            <button class="is-active" type="button" data-text-layer="title">大標題</button>
-            <button type="button" data-text-layer="subtitle">小標題</button>
-            <button type="button" data-text-layer="tag1">小標籤 1</button>
-            <button type="button" data-text-layer="tag2">小標籤 2</button>
-            <button type="button" data-text-layer="tag3">小標籤 3</button>
-            <button type="button" data-text-layer="bubble1">對話框 1</button>
-            <button type="button" data-text-layer="bubble2">對話框 2</button>
-          </div>
-          <label>樣式</label>
-          <div class="segmented text-styles" role="group" aria-label="字層樣式">
-            <button class="is-active" type="button" data-text-style="none">不顯示</button>
-            <button type="button" data-text-style="A"><i class="title-swatch" style="background:#F2B632"></i>A 金標</button>
-            <button type="button" data-text-style="B"><i class="title-swatch" style="background:#E0453A"></i>B 紅橘</button>
-            <button type="button" data-text-style="C"><i class="title-swatch" style="background:#1FA59A"></i>C 青綠</button>
-          </div>
-          <label>字體</label>
-          <div class="segmented text-fonts" role="group" aria-label="字體">
-            <button class="is-active" type="button" data-text-font="black">思源黑體</button>
-            <button type="button" data-text-font="soft">思源柔黑</button>
-            <button type="button" data-text-font="round">昭源圓體</button>
-          </div>
-          <div id="weightRow">
-            <label for="layerWeight">字的粗細（200 細～900 最粗）</label>
-            <div class="range-row"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div>
-          </div>
-          <div id="textLayerControls">
-            <label for="layerText">文字（換行＝下一行，最多兩行）</label>
-            <textarea id="layerText" class="field" maxlength="24" placeholder="在這裡打這一層的字"></textarea>
-            <div id="layerHighlightRow">
-              <label for="layerHighlight">重點字（可空白）</label>
-              <input id="layerHighlight" class="field" type="text" maxlength="12">
-              <label>重點字顏色（只限頻道色）</label>
-              <div class="segmented hot-colors" role="group" aria-label="重點字顏色">
-                <button type="button" data-hot-color="auto">預設</button>
-                <button type="button" data-hot-color="gold"><i class="title-swatch" style="background:#F2B632"></i>金黃</button>
-                <button type="button" data-hot-color="red"><i class="title-swatch" style="background:#E0453A"></i>紅橘</button>
-                <button type="button" data-hot-color="teal"><i class="title-swatch" style="background:#1FA59A"></i>青綠</button>
-                <button type="button" data-hot-color="cream"><i class="title-swatch" style="background:#FFF6E3"></i>奶油白</button>
-              </div>
-            </div>
-            <div id="frameControls">
-              <label>框要不要（按一下開／關）</label>
-              <div class="segmented frame-parts" role="group" aria-label="框要不要">
-                <button type="button" data-frame-part="inner">字邊咖啡</button>
-                <button type="button" data-frame-part="ring">彩色圈</button>
-                <button type="button" data-frame-part="outer">外圈咖啡</button>
-                <button type="button" data-frame-part="box">底框</button>
-              </div>
-            </div>
-            <div id="boxColorRow">
-              <label>框底色（標籤／對話框可換）</label>
-              <div class="segmented box-colors" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
-                <button type="button" data-box-color="auto">跟樣式</button>
-                <button type="button" data-box-color="red"><i class="title-swatch" style="background:#E0453A"></i>紅</button>
-                <button type="button" data-box-color="gold"><i class="title-swatch" style="background:#F2B632"></i>金</button>
-                <button type="button" data-box-color="teal"><i class="title-swatch" style="background:#1FA59A"></i>青</button>
-                <button type="button" data-box-color="brown"><i class="title-swatch" style="background:#2A1F17;border-color:#F2B632"></i>咖啡</button>
-                <button type="button" data-box-color="cream"><i class="title-swatch" style="background:#FFF6E3"></i>米白</button>
-              </div>
-            </div>
-            <div id="bubbleControls" hidden>
-              <label>對話框外形</label>
-              <div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
-                <button type="button" data-bubble-shape="talk">說話</button>
-                <button type="button" data-bubble-shape="think">內心話</button>
-                <button type="button" data-bubble-shape="shout">大喊</button>
-                <button type="button" data-bubble-shape="ribbon">警告條</button>
-              </div>
-              <label>尾巴方向</label>
-              <div class="segmented bubble-tails" role="group" aria-label="尾巴方向">
-                <button type="button" data-bubble-tail="bl">左下</button>
-                <button type="button" data-bubble-tail="br">右下</button>
-                <button type="button" data-bubble-tail="l">左</button>
-                <button type="button" data-bubble-tail="r">右</button>
-                <button type="button" data-bubble-tail="none">無</button>
-              </div>
-            </div>
-            <label>對齊（左右位置以哪一邊為準）</label>
-            <div class="segmented" role="group" aria-label="字層對齊" style="grid-template-columns:repeat(3,1fr)">
-              <button type="button" data-text-align="left">靠左</button>
-              <button type="button" data-text-align="center">置中</button>
-              <button type="button" data-text-align="right">靠右</button>
-            </div>
-            <label for="layerSize">字級</label>
-            <div class="range-row"><input id="layerSize" type="range" min="30" max="280" step="2" value="170"><output id="layerSizeValue">170px</output></div>
-            <label for="layerX">左右座標（X）</label>
-            <div class="range-row"><input id="layerX" type="range" min="0" max="1920" step="2" value="110"><output id="layerXValue">110</output></div>
-            <label for="layerY">上下座標（Y，頂端）</label>
-            <div class="range-row"><input id="layerY" type="range" min="0" max="1080" step="2" value="100"><output id="layerYValue">100</output></div>
-            <label for="layerTilt">旋轉角度</label>
-            <div class="range-row"><input id="layerTilt" type="range" min="-45" max="45" step="0.5" value="0"><output id="layerTiltValue">0°</output></div>
-            <label for="layerSkew">斜體（字往右倒）</label>
-            <div class="range-row"><input id="layerSkew" type="range" min="-20" max="20" step="1" value="0"><output id="layerSkewValue">0°</output></div>
-          </div>
-          <div id="titleWarn" class="title-warn" hidden></div>
-          <div class="mini-previews" aria-label="手機小圖預覽">
-            <figure><canvas id="mini160" width="160" height="90"></canvas><figcaption>160×90 小圖：主副標要讀得到</figcaption></figure>
-            <figure><canvas id="mini120" width="120" height="68"></canvas><figcaption>120×68</figcaption></figure>
-            <figure><canvas id="mini80" width="80" height="45"></canvas><figcaption>80×45：至少認得大標</figcaption></figure>
+        <div class="section" id="projectSection">
+          <div class="section-title"><strong>原始檔與分層</strong><span>背景／主體／字／框</span></div>
+          <div class="note">「存原始檔」會把背景圖、主體圖、所有字和框的設定包成一個檔，下次打開接著改，不用重畫。「輸出分層 PNG」會各層各給一張透明圖，加一張合成圖。</div>
+          <div class="button-row project-row">
+            <button id="projectSave" class="button" type="button">💾 存原始檔</button>
+            <label class="button secondary project-open">📂 開原始檔<input id="projectInput" type="file" accept=".json,application/json" hidden></label>
+            <button id="layersBtn" class="button secondary" type="button">🗂 輸出分層 PNG</button>
           </div>
         </div>
+
       </aside>
 
       <section class="panel preview-panel">
-        <div class="preview-toolbar">
-          <strong>品牌框輸出預覽</strong>
-          <span>框線與角標永遠固定在最上層</span>
-        </div>
+        <div class="preview-toolbar"><div id="editBarSlot" class="edit-slot"></div></div>
         <div id="stage" class="stage">
           <canvas id="canvas" width="1920" height="1080" aria-label="縮圖品牌框預覽"></canvas>
           <div id="layerHandles" class="layer-handles" hidden><i class="lh-frame"></i><button type="button" class="lh lh-rot" data-handle="rot" aria-label="拖著旋轉">↻</button><button type="button" class="lh lh-skew" data-handle="skew" aria-label="左右拖著傾斜">⇆</button><button type="button" class="lh lh-size" data-handle="size" aria-label="拖著放大縮小">⤡</button></div>
@@ -904,7 +911,7 @@
         $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
         $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
         var isBubble=currentLayer.indexOf("bubble")===0;
-        $("layerHighlightRow").hidden=!(currentLayer==="title"||isBubble);
+        $("layerHighlightRow").hidden=$("layerHotRow").hidden=!(currentLayer==="title"||isBubble);
         $("bubbleControls").hidden=!isBubble;
         $("boxColorRow").hidden=currentLayer==="title";
         document.querySelectorAll("[data-box-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.boxColor===(BOX_COLORS[layer.boxColor]?layer.boxColor:"auto"))});
@@ -932,7 +939,7 @@
         }
         layer.size=Number($("layerSize").value);layer.x=Number($("layerX").value);layer.y=Number($("layerY").value);layer.tilt=Number($("layerTilt").value);layer.skew=Number($("layerSkew").value);
       }
-      function selectLayer(key){currentLayer=key;loadLayerFields()}
+      function selectLayer(key){currentLayer=key;loadLayerFields();updateHandles()}
       function setBubble(field,value){var layer=textLayers[currentLayer];if(currentLayer.indexOf("bubble")!==0)return;layer[field]=value;loadLayerFields();draw()}
       function layerFrame(key,layer){
         if(!layer.frame||typeof layer.frame!=="object")layer.frame=key==="title"?{inner:true,ring:true,outer:true}:{box:true};
@@ -1144,14 +1151,18 @@
         }
         var r=Math.min(spec.shape==="think"?h/2:h*0.42,h/2,w/2);
         var tail=(spec.shape==="think")?"none":t;
+        var bw=Math.min(size*0.62,Math.max(0,w-r*2)),inset=Math.min(size*0.18,Math.max(0,(w-r*2-bw)/2));
+        var rx1=w-r-inset,rx0=rx1-bw,lx0=r+inset,lx1=lx0+bw,th=size*0.85,sb=Math.min(size*0.30,Math.max(0,w-r*2));
         c.beginPath();
         c.moveTo(r,0);c.lineTo(w-r,0);c.quadraticCurveTo(w,0,w,r);
-        if(tail==="r"){c.lineTo(w,h*0.35);c.lineTo(w+tl,h*0.62);c.lineTo(w,h*0.68)}
-        c.lineTo(w,h-r);c.quadraticCurveTo(w,h,w-r,h);
-        if(tail==="br"){c.lineTo(w*0.82,h);c.lineTo(w*0.90,h+tl);c.lineTo(w*0.66,h)}
-        if(tail==="bl"){c.lineTo(w*0.34,h);c.lineTo(w*0.10,h+tl);c.lineTo(w*0.18,h)}
-        c.lineTo(r,h);c.quadraticCurveTo(0,h,0,h-r);
-        if(tail==="l"){c.lineTo(0,h*0.68);c.lineTo(-tl,h*0.62);c.lineTo(0,h*0.35)}
+        c.lineTo(w,h-r);
+        if(tail==="r"){c.quadraticCurveTo(w+size*0.02,h-r*0.05,w+th*0.72,h+size*0.34);c.quadraticCurveTo(w-r*0.35,h+size*0.16,w-r-sb,h)}
+        else c.quadraticCurveTo(w,h,w-r,h);
+        if(tail==="br"){c.lineTo(rx1,h);c.quadraticCurveTo(rx1+size*0.04,h+th*0.55,rx1+size*0.30,h+th);c.quadraticCurveTo(rx0+bw*0.30,h+th*0.60,rx0,h)}
+        if(tail==="bl"){c.lineTo(lx1,h);c.quadraticCurveTo(lx1-bw*0.30,h+th*0.60,lx0-size*0.30,h+th);c.quadraticCurveTo(lx0-size*0.04,h+th*0.55,lx0,h)}
+        c.lineTo(tail==="l"?r+sb:r,h);
+        if(tail==="l"){c.quadraticCurveTo(r*0.35,h+size*0.16,-th*0.72,h+size*0.34);c.quadraticCurveTo(-size*0.02,h-r*0.05,0,h-r)}
+        else c.quadraticCurveTo(0,h,0,h-r);
         c.lineTo(0,r);c.quadraticCurveTo(0,0,r,0);
         c.closePath();
       }
@@ -1703,6 +1714,12 @@
         $(id).addEventListener("input",function(){readLayerFields(id==="layerText");updateLabels();draw()});
       });
       function isMobileView(){return window.matchMedia("(max-width:1120px)").matches}
+      function placeEditBar(){
+        var bar=$("editBar"),wide=!isMobileView(),home=wide?$("editBarSlot"):$("editBarHome");
+        if(bar.parentNode!==home)home.appendChild(bar);
+        bar.classList.toggle("is-compact",wide);
+      }
+      placeEditBar();window.matchMedia("(max-width:1120px)").addEventListener("change",placeEditBar);
       function clampNum(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
       function pushLayerToFields(){
         var l=textLayers[currentLayer];
