@@ -1767,13 +1767,21 @@
         $("editBarSlot").classList.toggle("edit-bar",wide);$("editBarSlot").classList.toggle("is-compact",wide);
         syncPop(true);
       }
-      var popKey=null,popPinned=false,popDrag=null;
+      var popKey=null,popPinned=false,popDrag=null,popHadBox=false;
       function syncPop(force){
         var pop=$("editPop");if(!pop)return;
         if(isMobileView()||!handlesOn){pop.hidden=true;popKey=null;return}
         var was=pop.hidden;pop.hidden=false;
         $("editPopName").textContent=LAYER_NAMES[currentLayer];
-        if(was||popKey!==currentLayer){popKey=currentLayer;popPinned=false;placePop()}else if(force&&!popPinned)placePop()
+        var has=Boolean(layerBoxes[currentLayer]);
+        if(was||popKey!==currentLayer){popKey=currentLayer;popPinned=false;placePop()}else if(!popPinned&&(force||(has&&!popHadBox)||popCovers()))placePop();
+        popHadBox=has;
+      }
+      function popCovers(){
+        if((typeof dragState!=="undefined"&&dragState)||(typeof handleDrag!=="undefined"&&handleDrag))return false;
+        var box=layerBoxes[currentLayer],c=$("canvas").getBoundingClientRect();if(!box||!c.width)return false;
+        var k=c.width/WIDTH,p=$("editPop").getBoundingClientRect();
+        return p.left<c.left+(box.cx+box.w/2)*k&&p.right>c.left+(box.cx-box.w/2)*k&&p.top<c.top+(box.cy+box.h/2)*k&&p.bottom>c.top+(box.cy-box.h/2)*k;
       }
       function placePop(){
         var pop=$("editPop"),c=$("canvas").getBoundingClientRect(),box=layerBoxes[currentLayer],k=c.width/WIDTH,r;
@@ -1806,6 +1814,7 @@
       $("editPopClose").addEventListener("click",function(){handlesOn=false;updateHandles()});
       window.addEventListener("pointerup",function(event){if(event.target&&event.target.closest&&event.target.closest("#editPop"))return;setTimeout(function(){syncPop(true)},0)});
       window.addEventListener("resize",function(){popPinned=false;syncPop(true)});
+      window.addEventListener("scroll",function(){syncPop(true)},true);
       function setEditExtras(open){
         $("editBar").classList.toggle("extras-off",!open);
         $("ebMore").setAttribute("aria-expanded",open?"true":"false");
