@@ -398,7 +398,7 @@
     }
   </style>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@900&family=Huninn&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@900&family=Huninn&display=swap">
 <link rel="stylesheet" href="./card-workspace-v1.css?v=1700">
 <script src="./card-direct-edit-v1.js?v=1400"></script>
 <script src="./card-workspace-v1.js?v=1700" defer></script>
@@ -751,9 +751,9 @@
 
       var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
-      var ROUND_FONT='"Zen Maru Gothic",Huninn,"O-Ne Title","Noto Sans TC",sans-serif';
+      var ROUND_FONT='"Chiron GoRound TC",Huninn,"O-Ne Title","Noto Sans TC",sans-serif';
       if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){if(typeof draw==="function")draw()});
-      function ensureRoundFont(){if(document.fonts&&document.fonts.load)Promise.allSettled([document.fonts.load('900 100px "Zen Maru Gothic"',"圓體三妹颱風"),document.fonts.load('400 100px Huninn',"她癱瘓")]).then(function(){draw()}).catch(function(){})}
+      function ensureRoundFont(){if(document.fonts&&document.fonts.load)Promise.allSettled([document.fonts.load('900 100px "Chiron GoRound TC"',"圓體三妹颱風"),document.fonts.load('400 100px Huninn',"她癱瘓")]).then(function(){draw()}).catch(function(){})}
       function boldFill(target,text,x,y,layer,size){
         target.fillText(text,x,y);
       }
@@ -1225,7 +1225,7 @@
         var need="";
         Array.from(chars).forEach(function(c){if(c.trim()&&!roundTextLoaded[c]){roundTextLoaded[c]=1;need+=c}});
         if(!need)return;
-        var job=Promise.allSettled([document.fonts.load('900 100px "Zen Maru Gothic"',need),document.fonts.load('400 100px Huninn',need)]).then(function(r){
+        var job=Promise.allSettled([document.fonts.load('900 100px "Chiron GoRound TC"',need),document.fonts.load('400 100px Huninn',need)]).then(function(r){
           if(roundGlyphJob===job)roundGlyphJob=null;
           if(r.every(function(x){return x.status==="rejected"})){Array.from(need).forEach(function(c){delete roundTextLoaded[c]});return}
           draw();
