@@ -1552,6 +1552,7 @@
         }
         if(snapshot.subject){subject={scale:Number(snapshot.subject.scale),x:Number(snapshot.subject.x),y:Number(snapshot.subject.y),front:Boolean(snapshot.subject.front)};syncSubjectFields()}
         if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge)};syncActivityFields()}
+        else{activity={on:false,scale:40,x:1560,y:760,badge:"抽獎"};syncActivityFields()}
         updateLabels();updateCornerControls();syncDownloadState();draw();
       }
       function importThumbnail(payload){
@@ -1899,7 +1900,7 @@
       ["activityScale","activityX","activityY"].forEach(function(id){$(id).addEventListener("input",function(){activity.scale=Number($("activityScale").value);activity.x=Number($("activityX").value);activity.y=Number($("activityY").value);syncActivityFields();draw()})});
       $("activityBadgeText").addEventListener("input",function(){activity.badge=this.value.slice(0,8);draw()});
       document.querySelectorAll("[data-activity-on]").forEach(function(b){b.addEventListener("click",function(){activity.on=b.dataset.activityOn==="1";syncActivityFields();draw()})});
-      $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;$("activityName").textContent="未放獎品圖";draw()});
+      $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;$("activityName").textContent="未放獎品圖";syncActivityFields();draw()});
       $("removeSubject").addEventListener("click",function(){subjectImage=null;subjectBlob=null;$("subjectName").textContent="未放主體";syncSubjectFields();draw()});
       function blobToDataUrl(blob){
         return new Promise(function(resolve,reject){if(!blob){resolve(null);return}var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error("圖片打包失敗"))};r.readAsDataURL(blob)});
