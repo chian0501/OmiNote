@@ -29,7 +29,7 @@
     .segmented.text-layers{grid-template-columns:repeat(4,1fr);height:auto}
     .segmented.text-layers button{min-height:36px;border-top:1px solid var(--line-strong)}
     .segmented.bubble-shapes{grid-template-columns:repeat(4,1fr)}
-    .segmented.bubble-tails{grid-template-columns:repeat(5,1fr)}
+    .segmented.bubble-tails{grid-template-columns:repeat(4,1fr);height:auto}
     .segmented.hot-colors{grid-template-columns:repeat(5,1fr)}
     .segmented.frame-parts{grid-template-columns:repeat(3,1fr)}
     .segmented.layout-presets{grid-template-columns:repeat(3,1fr)}
@@ -319,6 +319,21 @@
     .edit-bar.is-compact .eb-more{display:inline-flex;align-items:center;height:32px;min-height:0;padding:0 10px;margin:0;border:1px dashed var(--line-strong);border-radius:8px;background:transparent;color:var(--teal-bright);font-size:12px;font-weight:800;white-space:nowrap}
     .edit-bar.is-compact.extras-off .eb-extra{display:none}
     .eb-break{display:none}
+    .edit-hint{display:none}
+    .edit-pop{position:fixed;z-index:60;width:452px;max-width:calc(100vw - 16px);padding:10px 12px 12px;border:1px solid var(--teal-bright);border-radius:12px;background:#0f1d27;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+    .edit-pop[hidden]{display:none}
+    .edit-pop-head{cursor:move;touch-action:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .edit-pop-head strong{font-size:13px;color:#F2B632}
+    .edit-pop-head small{font-size:10px;font-weight:400;color:var(--muted)}
+    .edit-pop-head button{height:28px;min-height:0;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+    .edit-pop .edit-bar.is-compact{padding:0;gap:8px 10px}
+    .edit-pop .eb-more,.edit-pop .eb-break{display:none!important}
+    .edit-pop .edit-bar.is-compact .eb-text{flex:1 1 250px}
+    .edit-pop .edit-bar.is-compact .eb-text textarea{height:52px}
+    .edit-pop .edit-bar.is-compact .eb-range{flex:1 1 180px}.edit-pop .edit-bar.is-compact .range-row{width:100%}
+    .edit-pop .edit-bar.is-compact .eb-bubble{flex-wrap:wrap;gap:8px 10px}
+    .edit-slot.is-compact{padding:6px 0!important;flex:0 1 auto}
+    .preview-toolbar .edit-slot.is-compact~.edit-hint{display:block;color:var(--muted);font-size:11px}
     .edit-slot{flex:1 1 auto;min-width:0}
     .edit-bar.is-compact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 0}
     .edit-bar.is-compact .lb-long{display:none}.edit-bar.is-compact .lb-short{display:inline}
@@ -341,6 +356,7 @@
     .edit-bar.is-compact .range-row::before{content:attr(data-k);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
     .edit-bar.is-compact .eb-range>label{display:none}
     .edit-bar.is-compact .segmented.text-layers button.is-active{box-shadow:inset 0 -3px 0 #F2B632}
+    .preview-toolbar{justify-content:flex-start!important;gap:14px}
     .preview-panel{display:grid;grid-template-rows:auto minmax(430px,1fr) auto}
     .preview-toolbar{
       min-height:0;
@@ -670,6 +686,8 @@
                 <button type="button" data-bubble-tail="br">右下</button>
                 <button type="button" data-bubble-tail="l">左</button>
                 <button type="button" data-bubble-tail="r">右</button>
+                <button type="button" data-bubble-tail="tl">左上</button>
+                <button type="button" data-bubble-tail="tr">右上</button>
                 <button type="button" data-bubble-tail="none">無</button>
               </div></div>
             </div>
@@ -758,7 +776,7 @@
       </aside>
 
       <section class="panel preview-panel">
-        <div class="preview-toolbar"><div id="editBarSlot" class="edit-slot"></div></div>
+        <div class="preview-toolbar"><div id="editBarSlot" class="edit-slot"></div><span class="edit-hint">點圖上的字，設定就會出現在它旁邊；還沒有的字先按左邊這排新增。</span></div>
         <div id="stage" class="stage">
           <canvas id="canvas" width="1920" height="1080" aria-label="縮圖品牌框預覽"></canvas>
           <div id="layerHandles" class="layer-handles" hidden><i class="lh-frame"></i><button type="button" class="lh lh-rot" data-handle="rot" aria-label="拖著旋轉">↻</button><button type="button" class="lh lh-skew" data-handle="skew" aria-label="左右拖著傾斜">⇆</button><button type="button" class="lh lh-size" data-handle="size" aria-label="拖著放大縮小">⤡</button></div>
@@ -773,6 +791,7 @@
       </section>
     </section>
   </main>
+  <div id="editPop" class="edit-pop" hidden role="dialog" aria-label="這層字的設定"><div class="edit-pop-head"><strong><span id="editPopName">大標題</span><small>　拖這裡可以移開</small></strong><button type="button" id="editPopClose" aria-label="關閉設定">完成 ✕</button></div><div id="editPopBody"></div></div>
   <div id="mobileDock" class="mobile-dock" aria-label="新增字">
     <button type="button" data-add="title">＋大標</button>
     <button type="button" data-add="subtitle">＋小標</button>
@@ -1157,7 +1176,10 @@
         var bw=Math.min(size*0.62,Math.max(0,w-r*2)),inset=Math.min(size*0.18,Math.max(0,(w-r*2-bw)/2));
         var rx1=w-r-inset,rx0=rx1-bw,lx0=r+inset,lx1=lx0+bw,th=size*0.85,sb=Math.min(size*0.30,Math.max(0,w-r*2));
         c.beginPath();
-        c.moveTo(r,0);c.lineTo(w-r,0);c.quadraticCurveTo(w,0,w,r);
+        c.moveTo(r,0);
+        if(tail==="tl"){c.lineTo(lx0,0);c.quadraticCurveTo(lx0-size*0.04,-th*0.55,lx0-size*0.30,-th);c.quadraticCurveTo(lx0+bw*0.70,-th*0.60,lx1,0)}
+        if(tail==="tr"){c.lineTo(rx0,0);c.quadraticCurveTo(rx0+bw*0.30,-th*0.60,rx1+size*0.30,-th);c.quadraticCurveTo(rx1+size*0.04,-th*0.55,rx1,0)}
+        c.lineTo(w-r,0);c.quadraticCurveTo(w,0,w,r);
         c.lineTo(w,h-r);
         if(tail==="r"){c.quadraticCurveTo(w+size*0.02,h-r*0.05,w+th*0.72,h+size*0.34);c.quadraticCurveTo(w-r*0.35,h+size*0.16,w-r-sb,h)}
         else c.quadraticCurveTo(w,h,w-r,h);
@@ -1171,7 +1193,7 @@
       }
       function thinkDots(c,spec,w,h,size){
         var t=spec.tail;if(spec.shape!=="think"||t==="none")return [];
-        var pts=t==="bl"?[[w*0.16,h+size*0.30,size*0.20],[w*0.06,h+size*0.68,size*0.12]]:t==="br"?[[w*0.84,h+size*0.30,size*0.20],[w*0.94,h+size*0.68,size*0.12]]:t==="l"?[[-size*0.30,h*0.62,size*0.20],[-size*0.70,h*0.80,size*0.12]]:[[w+size*0.30,h*0.62,size*0.20],[w+size*0.70,h*0.80,size*0.12]];
+        var pts=t==="tl"?[[w*0.16,-size*0.30,size*0.20],[w*0.06,-size*0.68,size*0.12]]:t==="tr"?[[w*0.84,-size*0.30,size*0.20],[w*0.94,-size*0.68,size*0.12]]:t==="bl"?[[w*0.16,h+size*0.30,size*0.20],[w*0.06,h+size*0.68,size*0.12]]:t==="br"?[[w*0.84,h+size*0.30,size*0.20],[w*0.94,h+size*0.68,size*0.12]]:t==="l"?[[-size*0.30,h*0.62,size*0.20],[-size*0.70,h*0.80,size*0.12]]:[[w+size*0.30,h*0.62,size*0.20],[w+size*0.70,h*0.80,size*0.12]];
         return pts;
       }
       function pinPath(c,cx,cy,r){
@@ -1581,7 +1603,7 @@
           if(l.weight!==undefined&&(!Number.isFinite(Number(l.weight))||Number(l.weight)<200||Number(l.weight)>900))throw new Error(LAYER_NAMES[key]+"字的粗細要在 200～900。");
           if(l.boxColor&&l.boxColor!=="auto"&&!BOX_COLORS[l.boxColor])throw new Error(LAYER_NAMES[key]+"框底色只能選頻道色。");
           if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
-          if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
+          if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","tl","tr","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
           if(!Number.isFinite(size)||size<30||size>280||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-45||tilt>45||!Number.isFinite(skew)||skew<-20||skew>20)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
         });
         return layers;
@@ -1703,7 +1725,7 @@
         $("cornerTextPreset").value="";
         draw();
       });
-      document.querySelectorAll("[data-text-layer]").forEach(function(button){button.addEventListener("click",function(){selectLayer(button.dataset.textLayer)})});
+      document.querySelectorAll("[data-text-layer]").forEach(function(button){button.addEventListener("click",function(){if(!isMobileView())handlesOn=true;selectLayer(button.dataset.textLayer);if(!isMobileView()&&!layerBoxes[currentLayer]){var t=$("layerText");if(t)t.focus()}})});
       document.querySelectorAll("[data-text-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.textStyle)})});
       document.querySelectorAll("[data-text-align]").forEach(function(button){button.addEventListener("click",function(){setLayerAlign(button.dataset.textAlign)})});
       document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.addEventListener("click",function(){setBubble("shape",button.dataset.bubbleShape)})});
@@ -1718,17 +1740,64 @@
       });
       function isMobileView(){return window.matchMedia("(max-width:1120px)").matches}
       function placeEditBar(){
-        var bar=$("editBar"),wide=!isMobileView(),home=wide?$("editBarSlot"):$("editBarHome");
-        if(bar.parentNode!==home)home.appendChild(bar);
+        var bar=$("editBar"),wide=!isMobileView(),layers=bar.parentNode.querySelector?document.querySelector(".eb-layers"):null;
+        if(wide){
+          if(layers.parentNode!==$("editBarSlot"))$("editBarSlot").appendChild(layers);
+          if(bar.parentNode!==$("editPopBody"))$("editPopBody").appendChild(bar);
+        }else{
+          if(layers.parentNode!==bar)bar.insertBefore(layers,bar.firstChild);
+          if(bar.parentNode!==$("editBarHome"))$("editBarHome").appendChild(bar);
+        }
         bar.classList.toggle("is-compact",wide);
+        $("editBarSlot").classList.toggle("edit-bar",wide);$("editBarSlot").classList.toggle("is-compact",wide);
+        syncPop(true);
       }
+      var popKey=null,popPinned=false,popDrag=null;
+      function syncPop(force){
+        var pop=$("editPop");if(!pop)return;
+        if(isMobileView()||!handlesOn){pop.hidden=true;popKey=null;return}
+        var was=pop.hidden;pop.hidden=false;
+        $("editPopName").textContent=LAYER_NAMES[currentLayer];
+        if(was||popKey!==currentLayer){popKey=currentLayer;popPinned=false;placePop()}else if(force&&!popPinned)placePop()
+      }
+      function placePop(){
+        var pop=$("editPop"),c=$("canvas").getBoundingClientRect(),box=layerBoxes[currentLayer],k=c.width/WIDTH,r;
+        if(box&&c.width)r={left:c.left+(box.cx-box.w/2)*k,right:c.left+(box.cx+box.w/2)*k,top:c.top+(box.cy-box.h/2)*k,bottom:c.top+(box.cy+box.h/2)*k};
+        else r={left:c.left+c.width/2,right:c.left+c.width/2,top:c.top+16,bottom:c.top+16};
+        var w=pop.offsetWidth,h=pop.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,g=26,x,y;
+        if(r.right+g+w<=vw-8){x=r.right+g;y=r.top}
+        else if(r.left-g-w>=8){x=r.left-g-w;y=r.top}
+        else{x=Math.min(Math.max(8,r.left),vw-w-8);y=(r.bottom+60+h<=vh-8)?r.bottom+60:r.top-60-h}
+        pop.style.left=Math.round(x)+"px";pop.style.top=Math.round(Math.min(Math.max(8,y),vh-h-8))+"px";
+      }
+      (function(){
+        var head=document.querySelector("#editPop .edit-pop-head"),pop=$("editPop");
+        head.addEventListener("pointerdown",function(event){
+          if(event.target.closest("button"))return;
+          var r=pop.getBoundingClientRect();popDrag={id:event.pointerId,dx:event.clientX-r.left,dy:event.clientY-r.top};
+          try{head.setPointerCapture(event.pointerId)}catch(e){}
+          event.preventDefault();
+        });
+        head.addEventListener("pointermove",function(event){
+          if(!popDrag||event.pointerId!==popDrag.id)return;
+          var w=pop.offsetWidth,h=pop.offsetHeight;
+          pop.style.left=Math.round(Math.min(Math.max(8,event.clientX-popDrag.dx),window.innerWidth-w-8))+"px";
+          pop.style.top=Math.round(Math.min(Math.max(8,event.clientY-popDrag.dy),window.innerHeight-h-8))+"px";
+          popPinned=true;
+        });
+        var end=function(event){if(popDrag&&event.pointerId===popDrag.id)popDrag=null};
+        head.addEventListener("pointerup",end);head.addEventListener("pointercancel",end);
+      })();
+      $("editPopClose").addEventListener("click",function(){handlesOn=false;updateHandles()});
+      window.addEventListener("pointerup",function(event){if(event.target&&event.target.closest&&event.target.closest("#editPop"))return;setTimeout(function(){syncPop(true)},0)});
+      window.addEventListener("resize",function(){popPinned=false;syncPop(true)});
       function setEditExtras(open){
         $("editBar").classList.toggle("extras-off",!open);
         $("ebMore").setAttribute("aria-expanded",open?"true":"false");
         $("ebMore").textContent=open?"收起 ▴":"更多 ▾";$("ebMore").title=open?"收起顏色、外框、對話框設定":"顏色、外框、對話框外形與尾巴";
       }
       $("ebMore").addEventListener("click",function(){setEditExtras($("editBar").classList.contains("extras-off"))});
-      setEditExtras(window.innerHeight>=860);
+      setEditExtras(true);
       placeEditBar();window.matchMedia("(max-width:1120px)").addEventListener("change",placeEditBar);
       function clampNum(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
       function pushLayerToFields(){
@@ -1737,6 +1806,7 @@
         updateLabels();syncSheet();
       }
       function updateHandles(){
+        syncPop();
         var ov=$("layerHandles");if(!ov)return;
         var box=handlesOn?layerBoxes[currentLayer]:null,c=$("canvas");
         c.classList.toggle("is-editing",Boolean(box));
