@@ -868,6 +868,7 @@
       var assetState={formal:false,regular:false,panel:false,logo:false,member:false,error:false,memberError:false};
 
       var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
+      var C_TITLE_HOT="#FFCC33";// 大標重點字亮金（Omi 2026-12-01）；外圈、標籤、副標仍用 C_GOLD
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
       var SOFT_FONT='"O-Ne Soft","O-Ne Title","Noto Sans TC",sans-serif';
       var FONT_KEYS=["black","soft","round"];
@@ -948,7 +949,7 @@
         $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
         $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
         var isBubble=currentLayer.indexOf("bubble")===0;
-        $("layerHighlightRow").hidden=$("layerHotRow").hidden=!(currentLayer==="title"||isBubble);
+        $("layerHighlightRow").hidden=$("layerHotRow").hidden=!(currentLayer==="title"||isBubble||currentLayer.indexOf("tag")===0);
         $("bubbleControls").hidden=!isBubble;
         $("boxColorRow").hidden=currentLayer==="title";
         document.querySelectorAll("[data-box-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.boxColor===(BOX_COLORS[layer.boxColor]?layer.boxColor:"auto"))});
@@ -1039,7 +1040,7 @@
           m.clearRect(0,0,mini.width,mini.height);m.drawImage($("canvas"),0,0,mini.width,mini.height);
         });
       }
-      function setHotColor(value){var layer=textLayers[currentLayer];if(!(currentLayer==="title"||currentLayer.indexOf("bubble")===0))return;layer.hotColor=value;loadLayerFields();draw()}
+      function setHotColor(value){var layer=textLayers[currentLayer];if(!(currentLayer==="title"||currentLayer.indexOf("bubble")===0||currentLayer.indexOf("tag")===0))return;layer.hotColor=value;loadLayerFields();draw()}
       function setLayerStyle(style){textLayers[currentLayer].style=style;loadLayerFields();draw()}
       function setLayerAlign(align){textLayers[currentLayer].align=align;loadLayerFields();draw()}
       function canvasPoint(event){
@@ -1219,6 +1220,7 @@
         if(bx&&spec.kind!=="title"){
           spec.fill=bx.fill;spec.stroke=bx.stroke;spec.text=bx.text;
           if(spec.kind==="bubble"&&!HOT_COLORS[layer.hotColor]){spec.hot=bx.hot;spec.hotStroke=bx.fill===C_BROWN?null:C_BROWN}
+          if(key.indexOf("tag")===0){if(!HOT_COLORS[layer.hotColor])spec.hot=bx.hot;spec.hotStroke=bx.fill===C_BROWN?null:C_BROWN}
         }
         if(key!=="title"&&layerFrame(key,layer).box===false){
           var txt=spec.text===C_BROWN?spec.fill:spec.text;
@@ -1241,9 +1243,8 @@
           var pick=HOT_COLORS[layer.hotColor],hot=pick||bc.hot,hotStroke=pick?(bc.fill===C_BROWN?null:C_BROWN):(bc.hotStroke||null);
           return {kind:"bubble",shape:sh,tail:layer.tail||"none",fill:bc.fill,stroke:bc.stroke,strokeW:s*0.09,text:bc.text,hot:hot,hotStroke:hotStroke,lineHeight:s*1.18,padX:px,padY:py,lead:0,shadow:true};
         }
-        if(layer.style==="A")return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.10,text:C_BROWN,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
-        if(layer.style==="B")return {kind:"box",shape:"tag",fill:C_RED,stroke:C_BROWN,strokeW:s*0.10,text:C_CREAM,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
-        return {kind:"box",shape:"tag",fill:C_TEAL,stroke:C_BROWN,strokeW:s*0.10,text:C_CREAM,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
+        var tagFill=layer.style==="A"?C_GOLD:(layer.style==="B"?C_RED:C_TEAL),tagDef=layer.style==="A"?C_RED:C_GOLD,tagPick=HOT_COLORS[layer.hotColor];
+        return {kind:"box",shape:"tag",fill:tagFill,stroke:C_BROWN,strokeW:s*0.10,text:layer.style==="A"?C_BROWN:C_CREAM,hot:tagPick||tagDef,hotStroke:tagFill===C_BROWN?null:C_BROWN,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
       }
       function drawTextLayer(target,key){
         var layer=textLayers[key];
@@ -1275,7 +1276,7 @@
               var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
               var baseline=spec.lineHeight*i+size*0.92;
               textSegments(line,hl).forEach(function(seg){
-                if(pass[0]===null){target.fillStyle=seg.hot?(HOT_COLORS[layer.hotColor]||C_GOLD):style.fill;boldFill(target,seg.text,lx,baseline,layer,size)}
+                if(pass[0]===null){target.fillStyle=seg.hot?((!HOT_COLORS[layer.hotColor]||layer.hotColor==="gold")?C_TITLE_HOT:HOT_COLORS[layer.hotColor]):style.fill;boldFill(target,seg.text,lx,baseline,layer,size)}
                 else{var off=pass[2]==="shadow"?1:0;target.strokeStyle=pass[0];target.lineWidth=size*pass[1];target.strokeText(seg.text,lx+size*0.05*off,baseline+size*0.06*off)}
                 lx+=target.measureText(seg.text).width;
               });
@@ -1283,7 +1284,7 @@
           });
         }else if(spec.kind==="plain"){
           hitPad=size*0.12;
-          var phl=key.indexOf("bubble")===0?String(layer.highlight||"").trim():"";
+          var phl=(key.indexOf("bubble")===0||key.indexOf("tag")===0)?String(layer.highlight||"").trim():"";
           var pickHot=HOT_COLORS[layer.hotColor]||spec.hot||C_GOLD;
           [0,1].forEach(function(pass){
             lines.forEach(function(line,i){
@@ -1330,10 +1331,11 @@
             pinPath(target,cx,cy,r);target.fillStyle=C_RED;target.fill();target.lineWidth=size*0.06;target.strokeStyle=C_BROWN;target.stroke();
             target.beginPath();target.arc(cx,cy,r*0.38,0,Math.PI*2);target.fillStyle=C_CREAM;target.fill();
           }
-          target.fillStyle=spec.text;
+          var thl=spec.hot?String(layer.highlight||"").trim():"";
           lines.forEach(function(line,i){
             var lx=spec.padX+spec.lead+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
-            boldFill(target,line,lx,spec.padY+spec.lineHeight*i+size*0.98,layer,size);
+            var by=spec.padY+spec.lineHeight*i+size*0.98;
+            textSegments(line,thl).forEach(function(seg){if(seg.hot&&spec.hotStroke){target.lineWidth=size*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;boldFill(target,seg.text,lx,by,layer,size);lx+=target.measureText(seg.text).width});
           });
         }
         target.restore();
