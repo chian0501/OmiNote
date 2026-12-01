@@ -764,9 +764,9 @@
       };
       var SIZE_RULES={title:180,subtitle:120,tag:96,bubble:110};
       var LAYOUT_PRESETS={
-        row:{title:{x:80,y:72,align:"left",size:122},subtitle:{x:110,y:212,align:"left",size:74}},
-        two:{title:{x:960,y:200,align:"center",size:150},subtitle:{x:960,y:560,align:"center",size:84}},
-        center:{title:{x:960,y:520,align:"center",size:170},subtitle:{x:960,y:780,align:"center",size:84}}
+        row:{title:{x:80,y:80,align:"left",size:122,tilt:-3,skew:8},subtitle:{x:110,y:222,align:"left",size:74,tilt:-2,skew:6}},
+        two:{title:{x:960,y:200,align:"center",size:150,tilt:-3,skew:8},subtitle:{x:960,y:560,align:"center",size:84,tilt:-2,skew:6}},
+        center:{title:{x:960,y:520,align:"center",size:170,tilt:-3,skew:8},subtitle:{x:960,y:780,align:"center",size:84,tilt:-2,skew:6}}
       };
       var HOT_COLORS=Object.assign(Object.create(null),{gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM});
       var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
@@ -784,8 +784,8 @@
         C:{fill:C_TEAL,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD,hotStroke:C_BROWN}
       };
       var textLayers={
-        title:{style:"none",text:"",highlight:"",align:"left",size:150,x:136,y:104,tilt:0},
-        subtitle:{style:"none",text:"",highlight:"",align:"left",size:84,x:136,y:340,tilt:0},
+        title:{style:"none",text:"",highlight:"",align:"left",size:150,x:136,y:104,tilt:-3,skew:8},
+        subtitle:{style:"none",text:"",highlight:"",align:"left",size:84,x:136,y:340,tilt:-2,skew:6},
         tag1:{style:"none",text:"",highlight:"",align:"left",size:66,x:1340,y:660,tilt:-3},
         tag2:{style:"none",text:"",highlight:"",align:"left",size:66,x:1340,y:240,tilt:3},
         tag3:{style:"none",text:"",highlight:"",align:"left",size:66,x:700,y:860,tilt:-2},
@@ -862,7 +862,7 @@
       function toggleFramePart(part){var layer=textLayers[currentLayer],fr=layerFrame(currentLayer,layer);if(!(part in fr))return;fr[part]=!fr[part];loadLayerFields();draw()}
       function applyLayoutPreset(name){
         var preset=LAYOUT_PRESETS[name];if(!preset)return;
-        Object.keys(preset).forEach(function(key){var l=textLayers[key],p=preset[key];l.x=p.x;l.y=p.y;l.align=p.align;l.size=p.size;l.tilt=0;l.skew=0});
+        Object.keys(preset).forEach(function(key){var l=textLayers[key],p=preset[key];l.x=p.x;l.y=p.y;l.align=p.align;l.size=p.size;l.tilt=p.tilt||0;l.skew=p.skew||0});
         currentLayer="title";loadLayerFields();draw();
       }
       function drawMiniPreviews(){
