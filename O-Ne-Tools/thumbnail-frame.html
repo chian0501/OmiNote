@@ -758,13 +758,13 @@
       }
       function setLayerFont(value){if(!["black","round"].includes(value))return;textLayers[currentLayer].font=value;if(value==="round")ensureRoundFont();loadLayerFields();draw()}
       var TITLE_STYLES={
-        A:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_GOLD,0.28],[C_BROWN,0.14]]},
-        B:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_RED,0.28],[C_BROWN,0.14]]},
-        C:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_TEAL,0.28],[C_BROWN,0.14]]}
+        A:{fill:C_CREAM,passes:[[C_BROWN,0.40],[C_GOLD,0.33],[C_BROWN,0.26]]},
+        B:{fill:C_CREAM,passes:[[C_BROWN,0.40],[C_RED,0.33],[C_BROWN,0.26]]},
+        C:{fill:C_CREAM,passes:[[C_BROWN,0.40],[C_TEAL,0.33],[C_BROWN,0.26]]}
       };
       var SIZE_RULES={title:180,subtitle:120,tag:96,bubble:110};
       var LAYOUT_PRESETS={
-        row:{title:{x:80,y:72,align:"left",size:122},subtitle:{x:115,y:218,align:"left",size:66}},
+        row:{title:{x:80,y:72,align:"left",size:122},subtitle:{x:110,y:212,align:"left",size:74}},
         two:{title:{x:960,y:200,align:"center",size:150},subtitle:{x:960,y:560,align:"center",size:84}},
         center:{title:{x:960,y:520,align:"center",size:170},subtitle:{x:960,y:780,align:"center",size:84}}
       };
@@ -1056,9 +1056,9 @@
         var s=layer.size;
         if(key==="title")return {kind:"title",lineHeight:s*1.14,padX:0,padY:0,lead:0};
         if(key==="subtitle"){
-          if(layer.style==="A")return {kind:"box",shape:"pill",fill:C_BROWN,stroke:C_GOLD,strokeW:s*0.08,text:C_GOLD,lineHeight:s*1.2,padX:s*0.62,padY:s*0.30,lead:0};
-          if(layer.style==="B")return {kind:"box",shape:"flag",fill:C_CREAM,stroke:C_BROWN,strokeW:s*0.09,text:C_RED,lineHeight:s*1.2,padX:s*0.78,padY:s*0.30,lead:0,shadow:true};
-          return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.09,text:C_BROWN,lineHeight:s*1.2,padX:s*0.50,padY:s*0.30,lead:s*0.95,pin:true};
+          if(layer.style==="A")return {kind:"box",shape:"pill",fill:C_BROWN,stroke:C_GOLD,strokeW:s*0.08,text:C_GOLD,lineHeight:s*1.2,padX:s*0.46,padY:s*0.16,lead:0};
+          if(layer.style==="B")return {kind:"box",shape:"flag",fill:C_CREAM,stroke:C_BROWN,strokeW:s*0.09,text:C_RED,lineHeight:s*1.2,padX:s*0.62,padY:s*0.16,lead:0,shadow:true};
+          return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.09,text:C_BROWN,lineHeight:s*1.2,padX:s*0.40,padY:s*0.16,lead:s*0.95,pin:true};
         }
         if(key.indexOf("bubble")===0){
           var bc=BUBBLE_COLORS[layer.style],sh=layer.shape||"talk";
