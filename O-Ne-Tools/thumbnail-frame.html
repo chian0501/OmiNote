@@ -752,7 +752,8 @@
       var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
       var ROUND_FONT='"Zen Maru Gothic",Huninn,"O-Ne Title","Noto Sans TC",sans-serif';
-      function ensureRoundFont(){if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('900 100px "Zen Maru Gothic"',"圓體三妹颱風"),document.fonts.load('400 100px Huninn',"她癱瘓")]).then(function(){draw()}).catch(function(){})}
+      if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){if(typeof draw==="function")draw()});
+      function ensureRoundFont(){if(document.fonts&&document.fonts.load)Promise.allSettled([document.fonts.load('900 100px "Zen Maru Gothic"',"圓體三妹颱風"),document.fonts.load('400 100px Huninn',"她癱瘓")]).then(function(){draw()}).catch(function(){})}
       function boldFill(target,text,x,y,layer,size){
         target.fillText(text,x,y);
       }
