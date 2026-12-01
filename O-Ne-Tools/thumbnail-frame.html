@@ -807,8 +807,13 @@
     <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="soft">柔黑</button><button type="button" data-sheet-font="round">圓體</button></div>
     <div class="sheet-row" id="sheetWeightRow"><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="字的粗細"><output id="sheetWeightValue">900</output></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
+    <div id="sheetBubbleRows" hidden>
+      <div class="sheet-row"><span>外形</span><button type="button" data-bubble-shape="talk">說話</button><button type="button" data-bubble-shape="think">內心話</button><button type="button" data-bubble-shape="shout">大喊</button><button type="button" data-bubble-shape="ribbon">警告條</button></div>
+      <div class="sheet-row"><span>尾巴</span><button type="button" data-bubble-tail="tl">左上</button><button type="button" data-bubble-tail="tr">右上</button><button type="button" data-bubble-tail="l">左</button><button type="button" data-bubble-tail="r">右</button></div>
+      <div class="sheet-row"><span></span><button type="button" data-bubble-tail="bl">左下</button><button type="button" data-bubble-tail="br">右下</button><button type="button" data-bubble-tail="none">無</button></div>
+    </div>
     <p class="sheet-tip">在圖上直接拖字移動。↻ 拉著轉彎、⇆ 左右拉變斜、⤡ 拉角落放大縮小；兩根手指也可以縮放和轉。</p>
-    <button type="button" id="sheetMore">更多設定（重點字、對話框外形、對齊…）</button>
+    <button type="button" id="sheetMore">更多設定（重點字、對齊、外框…）</button>
   </div>
 
   <script src="./edit-backup-v1.js?v=1312"></script>
@@ -1922,6 +1927,7 @@
         document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===fontKey(l))});
         document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(BOX_COLORS[l.boxColor]?l.boxColor:"auto"))});
         $("sheetBoxRow").hidden=currentLayer==="title";
+        $("sheetBubbleRows").hidden=currentLayer.indexOf("bubble")!==0;
         $("sheetSize").value=String(l.size);$("sheetSizeValue").textContent=String(l.size);
         $("sheetWeight").value=String(l.weight||900);$("sheetWeightValue").textContent=String(l.weight||900);
       }
