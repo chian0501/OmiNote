@@ -2222,7 +2222,7 @@
           return libTx("readwrite",function(st){st.add({name:file.name||"去背圖",size:file.size,type:file.type,blob:file,added:Date.now()})}).then(function(){return true});
         });
       }
-      var LIB_BUILTIN=[["cp-check","高CP值"],["quest-bar","QUEST 進度條"],["hp-bar","HP 行程完成度"],["gift-lottery","抽獎禮物"]];
+      var LIB_BUILTIN=[["cp-check","高CP值"],["quest-bar","QUEST 進度條"],["hp-bar","HP 行程完成度"],["gift-lottery","抽好禮"]];
       (function(){var g=$("libBuiltin");LIB_BUILTIN.forEach(function(it){var url="./assets/thumbnail-stickers/"+it[0]+".png",b=document.createElement("button");b.type="button";b.className="lib-item";b.title=it[1];var im=document.createElement("img");im.src=url;im.alt=it[1];b.appendChild(im);b.addEventListener("click",function(){fetch(url).then(function(r){if(!r.ok)throw new Error("圖案讀取失敗");return r.blob()}).then(function(bl){loadSubject(new File([bl],it[1]+".png",{type:"image/png"}),sIdx,{builtin:true})}).catch(function(e){setStatus(e.message,true)})});g.appendChild(b)})})();
       function libRender(){
         libAll().then(function(list){
