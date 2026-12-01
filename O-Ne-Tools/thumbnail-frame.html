@@ -467,6 +467,11 @@
     .layer-handles .lh-skew{right:-15px;top:-15px;cursor:ew-resize}
     .layer-handles .lh-mirror{left:-15px;top:-15px;cursor:pointer}
     .layer-handles .lh[hidden]{display:none}
+    .lib-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+    .lib-item{position:relative;aspect-ratio:1;border-radius:8px;border:1px solid #315260;background:repeating-conic-gradient(#26323f 0 25%,#1b2530 0 50%) 0 0/14px 14px;cursor:pointer;overflow:hidden;padding:0}
+    .lib-item img{width:100%;height:100%;object-fit:contain;display:block}
+    .lib-item:hover{border-color:#F2B632}
+    .lib-del{position:absolute;top:2px;right:2px;width:20px;height:20px;min-height:0!important;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:20px;padding:0;cursor:pointer}
     .layer-handles.inset .lh-rot{top:10px;bottom:auto}
     .layer-handles.inset .lh-rot::after{display:none}
     .layer-handles.inset .lh-mirror{left:10px;top:10px}
@@ -598,6 +603,12 @@
           <label class="upload-button" data-subject-pick="1" hidden>選擇主體 2 PNG<input id="subjectInput2" type="file" accept="image/png,image/webp"></label>
           <label class="upload-button" data-subject-pick="2" hidden>選擇主體 3 PNG<input id="subjectInput3" type="file" accept="image/png,image/webp"></label>
           <div id="subjectName" class="file-name">未放主體</div>
+          <div class="lib-box" id="subjectLibrary">
+            <label>去背素材庫（點一張放進目前的主體；只存在這台電腦的瀏覽器）</label>
+            <div id="libGrid" class="lib-grid"></div>
+            <div id="libEmpty" class="note">還沒有素材。放進主體的去背圖會自動收進來，也可以一次加很多張。</div>
+            <label class="upload-button">＋ 加去背圖到素材庫（可多選）<input id="libAdd" type="file" accept="image/png,image/webp" multiple></label>
+          </div>
           <div id="subjectControls" hidden>
             <label for="subjectScale">主體大小</label>
             <div class="range-row"><input id="subjectScale" type="range" min="10" max="250" step="1" value="100"><output id="subjectScaleValue">100%</output></div>
@@ -2195,10 +2206,41 @@
       function blobToImage(blob){
         return new Promise(function(resolve,reject){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){resolve(im)};im.onerror=function(){URL.revokeObjectURL(u);reject(new Error("圖片讀取失敗"))};im.src=u});
       }
-      function loadSubject(file,idx){
-        if(!file||!/^image\/(png|webp)$/.test(file.type)){setStatus("主體請用去背的 PNG 或 WEBP。",true);return}
-        var slot=subjects[idx===undefined?sIdx:idx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false)}).catch(function(e){setStatus(e.message,true)});
+      // 去背素材庫：IndexedDB，只存在這台電腦的瀏覽器（Omi 2026-12-01）
+      var LIB_DB="one-thumbnail-cutouts",libUrls=[];
+      function libOpen(){return new Promise(function(res,rej){if(!window.indexedDB)return rej(new Error("這個瀏覽器不支援素材庫"));var r=indexedDB.open(LIB_DB,1);r.onupgradeneeded=function(){r.result.createObjectStore("items",{keyPath:"id",autoIncrement:true})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+      function libTx(mode,fn){return libOpen().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("items",mode),st=tx.objectStore("items"),out=fn(st);tx.oncomplete=function(){res(out&&out.result!==undefined?out.result:out)};tx.onerror=function(){rej(tx.error)}})})}
+      function libAll(){return libTx("readonly",function(st){return st.getAll()})}
+      function libAdd(file){
+        if(!file||!/^image\/(png|webp)$/.test(file.type))return Promise.resolve(false);
+        return libAll().then(function(list){
+          if(list.some(function(it){return it.name===file.name&&it.size===file.size}))return false;
+          return libTx("readwrite",function(st){st.add({name:file.name||"去背圖",size:file.size,type:file.type,blob:file,added:Date.now()})}).then(function(){return true});
+        });
       }
+      function libRender(){
+        libAll().then(function(list){
+          libUrls.forEach(function(u){URL.revokeObjectURL(u)});libUrls=[];
+          var g=$("libGrid");g.innerHTML="";$("libEmpty").hidden=list.length>0;
+          list.sort(function(a,b){return b.added-a.added}).forEach(function(it){
+            var u=URL.createObjectURL(it.blob);libUrls.push(u);
+            var b=document.createElement("button");b.type="button";b.className="lib-item";b.title=it.name+"（點一下放進主體 "+(sIdx+1)+"）";
+            var im=document.createElement("img");im.src=u;im.alt=it.name;b.appendChild(im);
+            var d=document.createElement("span");d.className="lib-del";d.textContent="×";d.title="從素材庫拿掉";b.appendChild(d);
+            b.addEventListener("click",function(e){
+              if(e.target===d){e.stopPropagation();libTx("readwrite",function(st){st.delete(it.id)}).then(libRender);return}
+              var f=new File([it.blob],it.name,{type:it.type||it.blob.type||"image/png"});loadSubject(f,sIdx,true);
+            });
+            g.appendChild(b);
+          });
+        }).catch(function(e){$("libEmpty").hidden=false;$("libEmpty").textContent="素材庫打不開："+e.message});
+      }
+      $("libAdd").addEventListener("change",function(e){var fs=Array.prototype.slice.call(e.target.files||[]);e.target.value="";Promise.all(fs.map(libAdd)).then(function(r){var n=r.filter(Boolean).length;setStatus(n?"已加 "+n+" 張到素材庫。":"這些圖素材庫裡已經有了。",false);libRender()}).catch(function(err){setStatus(err.message,true)})});
+      function loadSubject(file,idx,fromLib){
+        if(!file||!/^image\/(png|webp)$/.test(file.type)){setStatus("主體請用去背的 PNG 或 WEBP。",true);return}
+        var slot=subjects[idx===undefined?sIdx:idx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false);if(!fromLib)libAdd(file).then(function(added){if(added)libRender()}).catch(function(){})}).catch(function(e){setStatus(e.message,true)});
+      }
+      libRender();
       ["subjectInput","subjectInput2","subjectInput3"].forEach(function(id,i){$(id).addEventListener("change",function(e){loadSubject(e.target.files[0],i);e.target.value=""})});
       ["subjectScale","subjectX","subjectY","subjectRot","subjectOutline"].forEach(function(id){$(id).addEventListener("input",function(){var subject=subjects[sIdx];subject.scale=Number($("subjectScale").value);subject.x=Number($("subjectX").value);subject.y=Number($("subjectY").value);subject.rot=Number($("subjectRot").value);subject.outline=Number($("subjectOutline").value);syncSubjectFields();draw()})});
       $("subjectFlip").addEventListener("click",function(){subjects[sIdx].flip=!subjects[sIdx].flip;syncSubjectFields();draw()});
