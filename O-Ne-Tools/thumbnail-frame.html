@@ -1217,7 +1217,18 @@
           drawContainedImage(cornerCustomImage,box,8);
         }
       }
+      var roundTextLoaded={};
+      function loadRoundGlyphs(){
+        if(!document.fonts||!document.fonts.load)return;
+        var chars="";
+        Object.keys(textLayers).forEach(function(k){var l=textLayers[k];if(l&&l.font==="round")chars+=String(l.text||"")+String(l.highlight||"")});
+        var need="";
+        Array.from(chars).forEach(function(c){if(c.trim()&&!roundTextLoaded[c]){roundTextLoaded[c]=1;need+=c}});
+        if(!need)return;
+        Promise.allSettled([document.fonts.load('900 100px "Zen Maru Gothic"',need),document.fonts.load('400 100px Huninn',need)]).then(function(){draw()});
+      }
       function draw(){
+        loadRoundGlyphs();
         ctx.clearRect(0,0,WIDTH,HEIGHT);
         if(sourceImage){
           ctx.fillStyle=$("backgroundColor").value;
