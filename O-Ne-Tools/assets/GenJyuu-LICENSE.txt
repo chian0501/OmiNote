@@ -1,0 +1,9 @@
+GenJyuu-*-O-Ne.woff2 是「源柔ゴシック（Gen Jyuu Gothic，思源柔黑體）」1.002.20150607 的子集版本，
+只保留 NotoSansTC-O-Ne.woff 同一批常用字，給 O-Ne 縮圖品牌框使用。
+
+[Source Han Sans] Copyright © 2014, 2015 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.
+[M+ OUTLINE FONTS] Copyright(c) 2015 M+ FONTS PROJECT
+Gen Jyuu Gothic by 自家製フォント工房 (jikasei.me)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+http://scripts.sil.org/OFL

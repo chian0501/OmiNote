@@ -19,6 +19,10 @@
       --yellow:#ffbe37;
       --danger:#ff7770;
     }
+    @font-face{font-family:"O-Ne Soft";src:url("./assets/GenJyuu-Regular-O-Ne.woff2") format("woff2");font-weight:100 449;font-display:block}
+    @font-face{font-family:"O-Ne Soft";src:url("./assets/GenJyuu-Medium-O-Ne.woff2") format("woff2");font-weight:450 649;font-display:block}
+    @font-face{font-family:"O-Ne Soft";src:url("./assets/GenJyuu-Bold-O-Ne.woff2") format("woff2");font-weight:650 849;font-display:block}
+    @font-face{font-family:"O-Ne Soft";src:url("./assets/GenJyuu-Heavy-O-Ne.woff2") format("woff2");font-weight:850 900;font-display:block}
     @font-face{font-family:"O-Ne Title";src:url("./assets/NotoSansTC-O-Ne.woff?v=130") format("woff");font-style:normal;font-weight:100 900;font-display:block}
     .segmented.text-fonts{grid-template-columns:repeat(2,1fr)}
     .segmented.text-styles{grid-template-columns:repeat(4,1fr)}
@@ -594,11 +598,12 @@
           </div>
           <label>字體</label>
           <div class="segmented text-fonts" role="group" aria-label="字體">
-            <button class="is-active" type="button" data-text-font="black">黑體</button>
-            <button type="button" data-text-font="round">圓體</button>
+            <button class="is-active" type="button" data-text-font="black">思源黑體</button>
+            <button type="button" data-text-font="soft">思源柔黑</button>
+            <button type="button" data-text-font="round">昭源圓體</button>
           </div>
-          <div id="weightRow" hidden>
-            <label for="layerWeight">圓體粗細（200 細～900 最粗）</label>
+          <div id="weightRow">
+            <label for="layerWeight">字的粗細（200 細～900 最粗）</label>
             <div class="range-row"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div>
           </div>
           <div id="textLayerControls">
@@ -710,8 +715,8 @@
     <textarea id="sheetText" maxlength="24" rows="2" placeholder="在這裡打字（換行＝第二行）"></textarea>
     <div class="sheet-row"><span>樣式</span><button type="button" data-sheet-style="A">A 金</button><button type="button" data-sheet-style="B">B 紅</button><button type="button" data-sheet-style="C">C 青</button></div>
     <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button></div>
-    <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="round">圓體</button></div>
-    <div class="sheet-row" id="sheetWeightRow" hidden><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="圓體粗細"><output id="sheetWeightValue">900</output></div>
+    <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="soft">柔黑</button><button type="button" data-sheet-font="round">圓體</button></div>
+    <div class="sheet-row" id="sheetWeightRow"><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="字的粗細"><output id="sheetWeightValue">900</output></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
     <p class="sheet-tip">在圖上直接拖字移動。↻ 拉著轉彎、⇆ 左右拉變斜、⤡ 拉角落放大縮小；兩根手指也可以縮放和轉。</p>
     <button type="button" id="sheetMore">更多設定（重點字、對話框外形、對齊…）</button>
@@ -758,13 +763,16 @@
 
       var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
+      var SOFT_FONT='"O-Ne Soft","O-Ne Title","Noto Sans TC",sans-serif';
+      var FONT_KEYS=["black","soft","round"];
+      function fontKey(l){return FONT_KEYS.includes(l&&l.font)?l.font:"black"}
       var ROUND_FONT='"Chiron GoRound TC",Huninn,"O-Ne Title","Noto Sans TC",sans-serif';
       if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){if(typeof draw==="function")draw()});
       function ensureRoundFont(){if(document.fonts&&document.fonts.load)Promise.allSettled([document.fonts.load('900 100px "Chiron GoRound TC"',"圓體三妹颱風"),document.fonts.load('400 100px Huninn',"她癱瘓")]).then(function(){draw()}).catch(function(){})}
       function boldFill(target,text,x,y,layer,size){
         target.fillText(text,x,y);
       }
-      function setLayerFont(value){if(!["black","round"].includes(value))return;textLayers[currentLayer].font=value;if(value==="round")ensureRoundFont();loadLayerFields();draw()}
+      function setLayerFont(value){if(!FONT_KEYS.includes(value))return;textLayers[currentLayer].font=value;if(value==="round")ensureRoundFont();loadLayerFields();draw()}
       var TITLE_STYLES={
         A:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_GOLD,0.28],[C_BROWN,0.14]]},
         B:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_RED,0.28],[C_BROWN,0.14]]},
@@ -828,9 +836,9 @@
         var layer=textLayers[currentLayer];
         document.querySelectorAll("[data-text-layer]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textLayer===currentLayer)});
         document.querySelectorAll("[data-text-style]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textStyle===layer.style)});
-        document.querySelectorAll("[data-text-font]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textFont===(layer.font==="round"?"round":"black"))});
+        document.querySelectorAll("[data-text-font]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textFont===fontKey(layer))});
         document.querySelectorAll("[data-text-align]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textAlign===layer.align)});
-        $("weightRow").hidden=layer.font!=="round";$("layerWeight").value=String(layer.weight||900);$("layerWeightValue").textContent=String(layer.weight||900);
+        $("layerWeight").value=String(layer.weight||900);$("layerWeightValue").textContent=String(layer.weight||900);
         $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
         $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
         var isBubble=currentLayer.indexOf("bubble")===0;
@@ -1087,7 +1095,7 @@
         if(!lines.length)return null;
         var size=layer.size,spec=layerSpec(key,layer);
         target.save();
-        target.font=(layer.font==="round"?(layer.weight||900):900)+" "+size+"px "+(layer.font==="round"?ROUND_FONT:TITLE_FONT);
+        target.font=(layer.weight||900)+" "+size+"px "+({black:TITLE_FONT,soft:SOFT_FONT,round:ROUND_FONT})[fontKey(layer)];
         target.textBaseline="alphabetic";target.textAlign="left";target.lineJoin="round";target.miterLimit=2;
         var widths=lines.map(function(line){return target.measureText(line).width});
         var textW=Math.max.apply(null,widths),textH=spec.lineHeight*lines.length;
@@ -1229,7 +1237,8 @@
       function loadRoundGlyphs(){
         if(!document.fonts||!document.fonts.load)return;
         var chars="";
-        Object.keys(textLayers).forEach(function(k){var l=textLayers[k];if(l&&l.font==="round")chars+=String(l.text||"")+String(l.highlight||"")});
+        Object.keys(textLayers).forEach(function(k){var l=textLayers[k];if(l&&l.font==="round")chars+=String(l.text||"")+String(l.highlight||"");
+          if(l&&l.font==="soft"){var sk="soft"+(l.weight||900);if(!roundTextLoaded[sk]){roundTextLoaded[sk]=1;document.fonts.load((l.weight||900)+' 100px "O-Ne Soft"',"柔").then(function(){draw()},function(){delete roundTextLoaded[sk]})}}});
         var need="";
         Array.from(chars).forEach(function(c){if(c.trim()&&!roundTextLoaded[c]){roundTextLoaded[c]=1;need+=c}});
         if(!need)return;
@@ -1414,8 +1423,8 @@
           if(!["none","A","B","C"].includes(l.style)||!["left","center","right"].includes(l.align)||typeof l.text!=="string")throw new Error(LAYER_NAMES[key]+"設定不正確。");
           var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt),skew=Number(l.skew||0);
           if(l.frame&&(typeof l.frame!=="object"||Object.keys(l.frame).some(function(k){return !["inner","ring","outer","box"].includes(k)||typeof l.frame[k]!=="boolean"})))throw new Error(LAYER_NAMES[key]+"框設定不正確。");
-          if(l.font!==undefined&&!["black","round"].includes(l.font))throw new Error(LAYER_NAMES[key]+"字體只能選黑體或圓體。");
-          if(l.weight!==undefined&&(!Number.isFinite(Number(l.weight))||Number(l.weight)<200||Number(l.weight)>900))throw new Error(LAYER_NAMES[key]+"圓體粗細要在 200～900。");
+          if(l.font!==undefined&&!FONT_KEYS.includes(l.font))throw new Error(LAYER_NAMES[key]+"字體只能選思源黑體、思源柔黑或昭源圓體。");
+          if(l.weight!==undefined&&(!Number.isFinite(Number(l.weight))||Number(l.weight)<200||Number(l.weight)>900))throw new Error(LAYER_NAMES[key]+"字的粗細要在 200～900。");
           if(l.boxColor&&l.boxColor!=="auto"&&!BOX_COLORS[l.boxColor])throw new Error(LAYER_NAMES[key]+"框底色只能選頻道色。");
           if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
           if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
@@ -1442,7 +1451,7 @@
         if(snapshot.textLayers){
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
-            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:l.font==="round"?"round":"black",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:""};if(l.font==="round")ensureRoundFont();
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:FONT_KEYS.includes(l.font)?l.font:"black",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:""};if(l.font==="round")ensureRoundFont();
             if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
@@ -1665,11 +1674,11 @@
         if(document.activeElement!==$("sheetText")||syncSheet.layer!==currentLayer)$("sheetText").value=l.text;
         syncSheet.layer=currentLayer;
         document.querySelectorAll("[data-sheet-style]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetStyle===l.style)});
-        document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===(l.font==="round"?"round":"black"))});
+        document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===fontKey(l))});
         document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(BOX_COLORS[l.boxColor]?l.boxColor:"auto"))});
         $("sheetBoxRow").hidden=currentLayer==="title";
         $("sheetSize").value=String(l.size);$("sheetSizeValue").textContent=String(l.size);
-        $("sheetWeightRow").hidden=l.font!=="round";$("sheetWeight").value=String(l.weight||900);$("sheetWeightValue").textContent=String(l.weight||900);
+        $("sheetWeight").value=String(l.weight||900);$("sheetWeightValue").textContent=String(l.weight||900);
       }
       function openSheet(){
         if(!isMobileView())return;
