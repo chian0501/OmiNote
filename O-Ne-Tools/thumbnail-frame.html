@@ -978,8 +978,7 @@
           if(p.shape){l.shape=p.shape;l.tail=p.tail}
           if(!keepText)l.text=p.text;
         });
-        if(t.activity){activity.on=true;activity.badge=t.activity.badge;if(!activityImage){activity.x=t.activity.x;activity.y=t.activity.y}}
-        else if(!activityImage)activity.on=false;
+        if(t.activity&&!activity.on){activity.on=true;if(["","抽獎","抽"].indexOf(String(activity.badge).trim())>=0)activity.badge=t.activity.badge;if(!activityImage){activity.x=t.activity.x;activity.y=t.activity.y}}
         syncActivityFields();
         currentLayer="title";loadLayerFields();draw();
         setStatus("已套用「"+t.label+"」樣板；直接改字、拖位置就好。",false);
