@@ -1036,8 +1036,9 @@
         var moved=false;
         LAYER_ORDER.forEach(function(key){
           var l=textLayers[key],box=layerBoxes&&layerBoxes[key];
-          if(!box||l.align==="center")return;
-          l.x=Math.round(Math.min(1920,Math.max(0,box.cx)));l.align="center";moved=true;
+          if(l.align==="center")return;
+          var cx=box?box.cx:(l.align==="right"?l.x-l.size*2.5:l.x+l.size*2.5);
+          l.x=Math.round(Math.min(1920,Math.max(0,cx)));l.align="center";moved=true;
         });
         if(moved){loadLayerFields();draw()}
       }
@@ -1842,7 +1843,10 @@
           act:activityImage,actBlob:activityBlob,actName:$("activityName").textContent,
           corner:cornerCustomImage,cornerBlob:cornerBlob,cornerName:$("cornerImageName").textContent};
       }
-      function histKey(st){return JSON.stringify(st.snap)+"|"+[imgId(st.src),imgId(st.act),imgId(st.corner)].concat(st.subj.map(function(v){return imgId(v.image)})).join(",")}
+      function histKey(st){
+        var snap=JSON.parse(JSON.stringify(st.snap));
+        Object.keys(snap.textLayers||{}).forEach(function(k){var l=snap.textLayers[k];if(!l.frame||typeof l.frame!=="object")l.frame=k==="title"?{inner:true,ring:true,outer:true}:{box:true}});
+        return JSON.stringify(snap)+"|"+[imgId(st.src),imgId(st.act),imgId(st.corner)].concat(st.subj.map(function(v){return imgId(v.image)})).join(",")}
       function histSchedule(){
         if(histBusy)return;
         clearTimeout(histTimer);histTimer=setTimeout(histCommit,450);
