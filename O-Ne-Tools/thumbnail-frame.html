@@ -315,6 +315,7 @@
       line-height:1.6;
     }
     .lb-short{display:none}
+    .upload-button[hidden]{display:none!important}
     .eb-more{display:none}
     .edit-bar.is-compact .eb-more{display:inline-flex;align-items:center;height:32px;min-height:0;padding:0 10px;margin:0;border:1px dashed var(--line-strong);border-radius:8px;background:transparent;color:var(--teal-bright);font-size:12px;font-weight:800;white-space:nowrap}
     .edit-bar.is-compact.extras-off .eb-extra{display:none}
@@ -586,7 +587,9 @@
             <button type="button" data-subject-slot="1">主體 2</button>
             <button type="button" data-subject-slot="2">主體 3</button>
           </div>
-          <label class="upload-button">選擇主體 PNG<input id="subjectInput" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="0">選擇主體 1 PNG<input id="subjectInput" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="1" hidden>選擇主體 2 PNG<input id="subjectInput2" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="2" hidden>選擇主體 3 PNG<input id="subjectInput3" type="file" accept="image/png,image/webp"></label>
           <div id="subjectName" class="file-name">未放主體</div>
           <div id="subjectControls" hidden>
             <label for="subjectScale">主體大小</label>
@@ -2050,17 +2053,18 @@
         $("subjectScaleValue").textContent=subject.scale+"%";$("subjectXValue").textContent=String(subject.x);$("subjectYValue").textContent=String(subject.y);
         document.querySelectorAll("[data-subject-order]").forEach(function(b){b.classList.toggle("is-active",b.dataset.subjectOrder===(subject.front?"front":"back"))});
         document.querySelectorAll("[data-subject-slot]").forEach(function(b){var i=Number(b.dataset.subjectSlot);b.classList.toggle("is-active",i===sIdx);b.textContent="主體 "+(i+1)+(subjects[i].image?" ●":"")});
+        document.querySelectorAll("[data-subject-pick]").forEach(function(l){l.hidden=Number(l.dataset.subjectPick)!==sIdx});
         $("subjectName").textContent=subject.image?subject.name:"主體 "+(sIdx+1)+" 還沒放圖";
         $("subjectControls").hidden=!subject.image;
       }
       function blobToImage(blob){
         return new Promise(function(resolve,reject){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){resolve(im)};im.onerror=function(){URL.revokeObjectURL(u);reject(new Error("圖片讀取失敗"))};im.src=u});
       }
-      function loadSubject(file){
+      function loadSubject(file,idx){
         if(!file||!/^image\/(png|webp)$/.test(file.type)){setStatus("主體請用去背的 PNG 或 WEBP。",true);return}
-        var slot=subjects[sIdx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false)}).catch(function(e){setStatus(e.message,true)});
+        var slot=subjects[idx===undefined?sIdx:idx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false)}).catch(function(e){setStatus(e.message,true)});
       }
-      $("subjectInput").addEventListener("change",function(e){loadSubject(e.target.files[0]);e.target.value=""});
+      ["subjectInput","subjectInput2","subjectInput3"].forEach(function(id,i){$(id).addEventListener("change",function(e){loadSubject(e.target.files[0],i);e.target.value=""})});
       ["subjectScale","subjectX","subjectY"].forEach(function(id){$(id).addEventListener("input",function(){var subject=subjects[sIdx];subject.scale=Number($("subjectScale").value);subject.x=Number($("subjectX").value);subject.y=Number($("subjectY").value);syncSubjectFields();draw()})});
       document.querySelectorAll("[data-subject-slot]").forEach(function(b){b.addEventListener("click",function(){sIdx=Number(b.dataset.subjectSlot);syncSubjectFields()})});
       document.querySelectorAll("[data-subject-order]").forEach(function(b){b.addEventListener("click",function(){subjects[sIdx].front=b.dataset.subjectOrder==="front";syncSubjectFields();draw()})});
