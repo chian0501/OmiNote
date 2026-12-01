@@ -467,6 +467,7 @@
     .layer-handles .lh-skew{right:-15px;top:-15px;cursor:ew-resize}
     .layer-handles .lh-mirror{left:-15px;top:-15px;cursor:pointer}
     .layer-handles .lh[hidden]{display:none}
+    .lib-sub{font-size:12px;color:#a7b2bc;margin-top:6px}
     .lib-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
     .lib-item{position:relative;aspect-ratio:1;border-radius:8px;border:1px solid #315260;background:repeating-conic-gradient(#26323f 0 25%,#1b2530 0 50%) 0 0/14px 14px;cursor:pointer;overflow:hidden;padding:0}
     .lib-item img{width:100%;height:100%;object-fit:contain;display:block}
@@ -605,6 +606,9 @@
           <div id="subjectName" class="file-name">未放主體</div>
           <div class="lib-box" id="subjectLibrary">
             <label>去背素材庫（點一張放進目前的主體；只存在這台電腦的瀏覽器）</label>
+            <div class="lib-sub">內建圖案（頻道色貼紙，點了放進目前主體，可旋轉鏡射）</div>
+            <div id="libBuiltin" class="lib-grid"></div>
+            <div class="lib-sub">我的去背照片</div>
             <div id="libGrid" class="lib-grid"></div>
             <div id="libEmpty" class="note">還沒有素材。放進主體的去背圖會自動收進來，也可以一次加很多張。</div>
             <label class="upload-button">＋ 加去背圖到素材庫（可多選）<input id="libAdd" type="file" accept="image/png,image/webp" multiple></label>
@@ -2218,6 +2222,8 @@
           return libTx("readwrite",function(st){st.add({name:file.name||"去背圖",size:file.size,type:file.type,blob:file,added:Date.now()})}).then(function(){return true});
         });
       }
+      var LIB_BUILTIN=[["cp-check","高CP值"],["quest-bar","QUEST 進度條"],["hp-bar","HP 行程完成度"],["gift-lottery","抽獎禮物"]];
+      (function(){var g=$("libBuiltin");LIB_BUILTIN.forEach(function(it){var url="./assets/thumbnail-stickers/"+it[0]+".png",b=document.createElement("button");b.type="button";b.className="lib-item";b.title=it[1];var im=document.createElement("img");im.src=url;im.alt=it[1];b.appendChild(im);b.addEventListener("click",function(){fetch(url).then(function(r){if(!r.ok)throw new Error("圖案讀取失敗");return r.blob()}).then(function(bl){loadSubject(new File([bl],it[1]+".png",{type:"image/png"}),sIdx,{builtin:true})}).catch(function(e){setStatus(e.message,true)})});g.appendChild(b)})})();
       function libRender(){
         libAll().then(function(list){
           libUrls.forEach(function(u){URL.revokeObjectURL(u)});libUrls=[];
@@ -2238,7 +2244,7 @@
       $("libAdd").addEventListener("change",function(e){var fs=Array.prototype.slice.call(e.target.files||[]);e.target.value="";Promise.all(fs.map(libAdd)).then(function(r){var n=r.filter(Boolean).length;setStatus(n?"已加 "+n+" 張到素材庫。":"這些圖素材庫裡已經有了。",false);libRender()}).catch(function(err){setStatus(err.message,true)})});
       function loadSubject(file,idx,fromLib){
         if(!file||!/^image\/(png|webp)$/.test(file.type)){setStatus("主體請用去背的 PNG 或 WEBP。",true);return}
-        var slot=subjects[idx===undefined?sIdx:idx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false);if(!fromLib)libAdd(file).then(function(added){if(added)libRender()}).catch(function(){})}).catch(function(e){setStatus(e.message,true)});
+        var slot=subjects[idx===undefined?sIdx:idx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;if(fromLib&&fromLib.builtin){slot.scale=clampNum(Math.round(im.naturalHeight/HEIGHT*100*1.3),10,250);slot.rot=0;slot.flip=false;slot.outline=0}slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false);if(!fromLib)libAdd(file).then(function(added){if(added)libRender()}).catch(function(){})}).catch(function(e){setStatus(e.message,true)});
       }
       libRender();
       ["subjectInput","subjectInput2","subjectInput3"].forEach(function(id,i){$(id).addEventListener("change",function(e){loadSubject(e.target.files[0],i);e.target.value=""})});
