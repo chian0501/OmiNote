@@ -1577,7 +1577,7 @@
       function drawActivity(c){
         if(!activity.on)return;
         var w=0,h=0;
-        if(activity.circle)drawCircleZoom(c);
+        if(activity.circle){if(activityImage||!exportMode)drawCircleZoom(c)}
         else if(activityImage){
           var sc=HEIGHT*activity.scale/100/activityImage.height;w=activityImage.width*sc;h=activityImage.height*sc;
           paintImage(c,activityImage,activity.x,activity.y,w,h,activity.rot||0,activity.flip,activity.outline||0);
