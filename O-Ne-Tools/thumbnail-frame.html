@@ -321,6 +321,11 @@
     .edit-bar.is-compact.extras-off .eb-extra{display:none}
     .eb-break{display:none}
     .edit-hint{display:none}
+    .history-bar{display:flex;gap:6px;flex:0 0 auto}
+    .history-bar button{height:32px;min-height:0;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel-2);color:var(--text);font-size:12px;font-weight:800;white-space:nowrap}
+    .history-bar button:disabled{opacity:.35;cursor:default}
+    .history-bar.on-stage{justify-content:flex-end;padding:6px 8px 0}
+    .history-bar.on-stage button{height:38px;flex:0 0 auto;padding:0 14px;font-size:13px}
     .edit-pop{position:fixed;z-index:60;width:452px;max-width:calc(100vw - 16px);padding:10px 12px 12px;border:1px solid var(--teal-bright);border-radius:12px;background:#0f1d27;box-shadow:0 14px 40px rgba(0,0,0,.55)}
     .edit-pop[hidden]{display:none}
     .edit-pop-head{cursor:move;touch-action:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -785,7 +790,7 @@
       </aside>
 
       <section class="panel preview-panel">
-        <div class="preview-toolbar"><div id="editBarSlot" class="edit-slot"></div><span class="edit-hint">點圖上的字，設定就會出現在它旁邊；還沒有的字先按左邊這排新增。</span></div>
+        <div class="preview-toolbar"><div id="editBarSlot" class="edit-slot"></div><div id="historyBar" class="history-bar" role="group" aria-label="上一步、下一步"><button type="button" id="undoBtn" disabled title="回上一步（Ctrl+Z）">↶ 上一步</button><button type="button" id="redoBtn" disabled title="回到下一步（Ctrl+Shift+Z）">↷ 下一步</button></div><span class="edit-hint">點圖上的字，設定就會出現在它旁邊；還沒有的字先按左邊這排新增。</span></div>
         <div id="stage" class="stage">
           <canvas id="canvas" width="1920" height="1080" aria-label="縮圖品牌框預覽"></canvas>
           <div id="layerHandles" class="layer-handles" hidden><i class="lh-frame"></i><button type="button" class="lh lh-rot" data-handle="rot" aria-label="拖著旋轉">↻</button><button type="button" class="lh lh-skew" data-handle="skew" aria-label="左右拖著傾斜">⇆</button><button type="button" class="lh lh-size" data-handle="size" aria-label="拖著放大縮小">⤡</button></div>
@@ -906,13 +911,13 @@
         C:{fill:C_TEAL,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD,hotStroke:C_BROWN}
       };
       var textLayers={
-        title:{weight:900,style:"none",text:"",highlight:"",align:"left",size:150,x:136,y:104,tilt:0},
-        subtitle:{weight:500,style:"none",text:"",highlight:"",align:"left",size:84,x:136,y:340,tilt:0},
-        tag1:{weight:500,style:"none",text:"",highlight:"",align:"left",size:66,x:1340,y:660,tilt:-3},
-        tag2:{weight:500,style:"none",text:"",highlight:"",align:"left",size:66,x:1340,y:240,tilt:3},
-        tag3:{weight:500,style:"none",text:"",highlight:"",align:"left",size:66,x:700,y:860,tilt:-2},
-        bubble1:{weight:500,style:"none",text:"",highlight:"",align:"left",size:76,x:300,y:660,tilt:0,shape:"talk",tail:"br"},
-        bubble2:{weight:500,style:"none",text:"",highlight:"",align:"left",size:76,x:1160,y:300,tilt:-4,shape:"ribbon",tail:"none"}
+        title:{weight:900,style:"none",text:"",highlight:"",align:"center",size:150,x:560,y:104,tilt:0},
+        subtitle:{weight:500,style:"none",text:"",highlight:"",align:"center",size:84,x:420,y:340,tilt:0},
+        tag1:{weight:500,style:"none",text:"",highlight:"",align:"center",size:66,x:1500,y:660,tilt:-3},
+        tag2:{weight:500,style:"none",text:"",highlight:"",align:"center",size:66,x:1500,y:240,tilt:3},
+        tag3:{weight:500,style:"none",text:"",highlight:"",align:"center",size:66,x:860,y:860,tilt:-2},
+        bubble1:{weight:500,style:"none",text:"",highlight:"",align:"center",size:76,x:480,y:660,tilt:0,shape:"talk",tail:"br"},
+        bubble2:{weight:500,style:"none",text:"",highlight:"",align:"center",size:76,x:1340,y:300,tilt:-4,shape:"ribbon",tail:"none"}
       };
       var currentLayer="title";
       var layerBoxes={};
@@ -1024,13 +1029,22 @@
         });
         if(t.activity&&!activity.on){activity.on=true;if(["","抽獎","抽"].indexOf(String(activity.badge).trim())>=0)activity.badge=t.activity.badge;if(!activityImage){activity.x=t.activity.x;activity.y=t.activity.y}}
         syncActivityFields();
-        currentLayer="title";loadLayerFields();draw();
+        currentLayer="title";loadLayerFields();draw();centerLayers();
         setStatus("已套用「"+t.label+"」樣板；直接改字、拖位置就好。",false);
+      }
+      function centerLayers(){
+        var moved=false;
+        LAYER_ORDER.forEach(function(key){
+          var l=textLayers[key],box=layerBoxes&&layerBoxes[key];
+          if(!box||l.align==="center")return;
+          l.x=Math.round(Math.min(1920,Math.max(0,box.cx)));l.align="center";moved=true;
+        });
+        if(moved){loadLayerFields();draw()}
       }
       function applyLayoutPreset(name){
         var preset=LAYOUT_PRESETS[name];if(!preset)return;
         Object.keys(preset).forEach(function(key){var l=textLayers[key],p=preset[key];l.x=p.x;l.y=p.y;l.align=p.align;l.size=p.size;l.tilt=0;l.skew=0});
-        currentLayer="title";loadLayerFields();draw();
+        currentLayer="title";loadLayerFields();draw();centerLayers();
       }
       function drawMiniPreviews(){
         ["mini160","mini120","mini80"].forEach(function(id){
@@ -1449,6 +1463,7 @@
         $("emptyHint").hidden=Boolean(sourceImage);
         drawMiniPreviews();
         updateHandles();
+        histSchedule();
       }
       function drawBackground(ctx){
         if(sourceImage){
@@ -1818,6 +1833,71 @@
       window.addEventListener("pointerup",function(event){if(event.target&&event.target.closest&&event.target.closest("#editPop"))return;setTimeout(function(){syncPop(true)},0)});
       window.addEventListener("resize",function(){popPinned=false;syncPop(true)});
       window.addEventListener("scroll",function(){syncPop(true)},true);
+      var hist=null,histTimer=0,histBusy=false,imgIds=new WeakMap(),imgSeq=0;
+      function imgId(im){if(!im)return 0;if(!imgIds.has(im))imgIds.set(im,++imgSeq);return imgIds.get(im)}
+      function histState(){
+        return {snap:JSON.parse(JSON.stringify(thumbnailSnapshot())),layer:currentLayer,
+          src:sourceImage,srcBlob:sourceBlob,srcName:$("fileName").textContent,
+          subj:subjects.map(function(sj){return {image:sj.image,blob:sj.blob,name:sj.name}}),
+          act:activityImage,actBlob:activityBlob,actName:$("activityName").textContent,
+          corner:cornerCustomImage,cornerBlob:cornerBlob,cornerName:$("cornerImageName").textContent};
+      }
+      function histKey(st){return JSON.stringify(st.snap)+"|"+[imgId(st.src),imgId(st.act),imgId(st.corner)].concat(st.subj.map(function(v){return imgId(v.image)})).join(",")}
+      function histSchedule(){
+        if(histBusy)return;
+        clearTimeout(histTimer);histTimer=setTimeout(histCommit,450);
+      }
+      function histCommit(){
+        clearTimeout(histTimer);
+        if(histBusy)return;
+        if((typeof dragState!=="undefined"&&dragState)||(typeof handleDrag!=="undefined"&&handleDrag)){histTimer=setTimeout(histCommit,300);return}
+        var st=histState(),k=histKey(st);
+        if(!hist){hist={undo:[],redo:[],cur:{st:st,k:k}};histButtons();return}
+        if(k===hist.cur.k)return;
+        hist.undo.push(hist.cur);if(hist.undo.length>80)hist.undo.shift();
+        hist.redo=[];hist.cur={st:st,k:k};histButtons();
+      }
+      function histButtons(){
+        $("undoBtn").disabled=!(hist&&hist.undo.length);$("redoBtn").disabled=!(hist&&hist.redo.length);
+      }
+      function histRestore(st){
+        histBusy=true;
+        try{
+          sourceImage=st.src;sourceBlob=st.srcBlob;$("fileName").textContent=st.srcName;
+          st.subj.forEach(function(v,i){subjects[i].image=v.image;subjects[i].blob=v.blob;subjects[i].name=v.name});
+          activityImage=st.act;activityBlob=st.actBlob;$("activityName").textContent=st.actName;
+          cornerCustomImage=st.corner;cornerBlob=st.cornerBlob;$("cornerImageName").textContent=st.cornerName;
+          applyThumbnailSnapshot(JSON.parse(JSON.stringify(st.snap)));
+          if(textLayers[st.layer])currentLayer=st.layer;
+          loadLayerFields();syncSubjectFields();syncActivityFields();draw();
+        }finally{histBusy=false;clearTimeout(histTimer)}
+        var now=histState();hist.cur={st:now,k:histKey(now)};
+        histButtons();
+      }
+      function histStep(dir){
+        if(document.activeElement&&/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)&&document.activeElement.type!=="range")document.activeElement.blur();
+        histCommit();
+        if(!hist)return;
+        var from=dir<0?hist.undo:hist.redo,to=dir<0?hist.redo:hist.undo;
+        if(!from.length){setStatus(dir<0?"已經是最早的一步了。":"已經是最新的一步了。",false);return}
+        to.push(hist.cur);hist.cur=from.pop();histRestore(hist.cur.st);
+        setStatus(dir<0?"已回到上一步。":"已回到下一步。",false);
+      }
+      $("undoBtn").addEventListener("click",function(){histStep(-1)});
+      $("redoBtn").addEventListener("click",function(){histStep(1)});
+      document.addEventListener("keydown",function(event){
+        if(!(event.ctrlKey||event.metaKey)||event.altKey)return;
+        var k=String(event.key).toLowerCase();if(k!=="z"&&k!=="y")return;
+        var a=document.activeElement;if(a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type!=="range"&&a.type!=="button")))return;
+        event.preventDefault();histStep(k==="y"||event.shiftKey?1:-1);
+      });
+      function placeHistoryBar(){
+        var bar=$("historyBar"),wide=!isMobileView(),st=$("stage"),home=wide?document.querySelector(".preview-toolbar"):st.parentNode;
+        if(wide){if(bar.parentNode!==home)home.insertBefore(bar,home.querySelector(".edit-hint"))}else if(bar.nextElementSibling!==st)home.insertBefore(bar,st);
+        bar.classList.toggle("on-stage",!wide);
+      }
+      placeHistoryBar();window.matchMedia("(max-width:1120px)").addEventListener("change",placeHistoryBar);
+      histSchedule();
       function setEditExtras(open){
         $("editBar").classList.toggle("extras-off",!open);
         $("ebMore").setAttribute("aria-expanded",open?"true":"false");
