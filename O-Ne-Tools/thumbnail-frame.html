@@ -315,6 +315,9 @@
       line-height:1.6;
     }
     .lb-short{display:none}
+    .eb-more{display:none}
+    .edit-bar.is-compact .eb-more{display:inline-flex;align-items:center;height:32px;min-height:0;padding:0 10px;margin:0;border:1px dashed var(--line-strong);border-radius:8px;background:transparent;color:var(--teal-bright);font-size:12px;font-weight:800;white-space:nowrap}
+    .edit-bar.is-compact.extras-off .eb-extra{display:none}
     .eb-break{display:none}
     .edit-slot{flex:1 1 auto;min-width:0}
     .edit-bar.is-compact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 0}
@@ -332,10 +335,9 @@
     .edit-bar.is-compact .sw-only .title-swatch{margin:0;width:16px;height:16px;border-radius:50%}
     .edit-bar.is-compact .eb-text{flex:1 1 220px}
     .edit-bar.is-compact .eb-text textarea{min-height:32px;height:32px;padding:5px 10px;line-height:1.4;resize:none;font-size:14px}
-    .edit-bar.is-compact .eb-text textarea:focus{height:52px}
     .edit-bar.is-compact .eb-hl{flex:0 0 120px}
     .edit-bar.is-compact .eb-hl .field{min-height:32px;height:32px}
-    .edit-bar.is-compact .range-row{min-height:32px;height:32px;width:158px;grid-template-columns:auto 1fr 38px;gap:6px;padding:0 8px}
+    .edit-bar.is-compact .range-row{min-height:32px;height:32px;width:146px;grid-template-columns:auto 1fr 36px;gap:6px;padding:0 8px}
     .edit-bar.is-compact .range-row::before{content:attr(data-k);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
     .edit-bar.is-compact .eb-range>label{display:none}
     .edit-bar.is-compact .segmented.text-layers button.is-active{box-shadow:inset 0 -3px 0 #F2B632}
@@ -634,14 +636,15 @@
               <button type="button" data-text-align="center">置中</button>
               <button type="button" data-text-align="right">靠右</button>
             </div></div>
-            <div class="eb-group eb-hot" id="layerHotRow" title="重點字顏色"><label><span class="lb-long">重點字顏色（只限頻道色）</span><span class="lb-short">重點色</span></label><div class="segmented hot-colors sw-only" role="group" aria-label="重點字顏色">
+            <button type="button" id="ebMore" class="eb-more" aria-expanded="true">收起 ▴</button>
+            <div class="eb-group eb-hot eb-extra" id="layerHotRow" title="重點字顏色"><label><span class="lb-long">重點字顏色（只限頻道色）</span><span class="lb-short">重點色</span></label><div class="segmented hot-colors sw-only" role="group" aria-label="重點字顏色">
               <button type="button" data-hot-color="auto">預設</button>
               <button type="button" data-hot-color="gold" title="金黃"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金黃</span></button>
               <button type="button" data-hot-color="red" title="紅橘"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅橘</span></button>
               <button type="button" data-hot-color="teal" title="青綠"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">青綠</span></button>
               <button type="button" data-hot-color="cream" title="奶油白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">奶油白</span></button>
             </div></div>
-            <div class="eb-group eb-boxc" id="boxColorRow" title="框底色"><label><span class="lb-long">框底色（標籤／對話框可換）</span><span class="lb-short">框色</span></label><div class="segmented box-colors sw-only" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
+            <div class="eb-group eb-boxc eb-extra" id="boxColorRow" title="框底色"><label><span class="lb-long">框底色（標籤／對話框可換）</span><span class="lb-short">框色</span></label><div class="segmented box-colors sw-only" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
               <button type="button" data-box-color="auto">跟樣式</button>
               <button type="button" data-box-color="red" title="紅"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅</span></button>
               <button type="button" data-box-color="gold" title="金"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金</span></button>
@@ -649,13 +652,13 @@
               <button type="button" data-box-color="brown" title="咖啡"><i class="title-swatch" style="background:#2A1F17;border-color:#F2B632"></i><span class="t">咖啡</span></button>
               <button type="button" data-box-color="cream" title="米白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">米白</span></button>
             </div></div>
-            <div class="eb-group eb-frame" id="frameControls" title="外框開關"><label><span class="lb-long">框要不要（按一下開／關）</span><span class="lb-short">外框</span></label><div class="segmented frame-parts" role="group" aria-label="框要不要">
+            <div class="eb-group eb-frame eb-extra" id="frameControls" title="外框開關"><label><span class="lb-long">框要不要（按一下開／關）</span><span class="lb-short">外框</span></label><div class="segmented frame-parts" role="group" aria-label="框要不要">
               <button type="button" data-frame-part="inner">字邊咖啡</button>
               <button type="button" data-frame-part="ring">彩色圈</button>
               <button type="button" data-frame-part="outer">外圈咖啡</button>
               <button type="button" data-frame-part="box">底框</button>
             </div></div>
-            <div id="bubbleControls" class="eb-bubble" hidden>
+            <div id="bubbleControls" class="eb-bubble eb-extra" hidden>
             <div class="eb-group eb-shape" title="對話框外形"><label><span class="lb-long">對話框外形</span><span class="lb-short">對話框外形</span></label><div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
                 <button type="button" data-bubble-shape="talk">說話</button>
                 <button type="button" data-bubble-shape="think">內心話</button>
@@ -1719,6 +1722,13 @@
         if(bar.parentNode!==home)home.appendChild(bar);
         bar.classList.toggle("is-compact",wide);
       }
+      function setEditExtras(open){
+        $("editBar").classList.toggle("extras-off",!open);
+        $("ebMore").setAttribute("aria-expanded",open?"true":"false");
+        $("ebMore").textContent=open?"收起 ▴":"更多 ▾";$("ebMore").title=open?"收起顏色、外框、對話框設定":"顏色、外框、對話框外形與尾巴";
+      }
+      $("ebMore").addEventListener("click",function(){setEditExtras($("editBar").classList.contains("extras-off"))});
+      setEditExtras(window.innerHeight>=860);
       placeEditBar();window.matchMedia("(max-width:1120px)").addEventListener("change",placeEditBar);
       function clampNum(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
       function pushLayerToFields(){
