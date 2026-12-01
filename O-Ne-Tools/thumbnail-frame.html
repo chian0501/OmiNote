@@ -626,6 +626,13 @@
         <div class="section" id="titleSection">
           <div class="section-title"><strong>04｜縮圖文字（固定樣式）</strong><span>趕時間換字用</span></div>
           <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字（底圖確認後就不再重畫，只換字層）。每個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
+          <label>一鍵樣板（整套字層位置＋樣式，已經打的字會保留，套完還能拖）</label>
+          <div class="segmented template-presets" role="group" aria-label="一鍵樣板">
+            <button type="button" data-template="quest">任務卡</button>
+            <button type="button" data-template="vs">對決 VS</button>
+            <button type="button" data-template="unbox">開箱</button>
+            <button type="button" data-template="travel">旅遊攻略</button>
+          </div>
           <label>一鍵版型（只放大標＋小標題的起始位置，套完還能拖）</label>
           <div class="segmented layout-presets" role="group" aria-label="一鍵版型">
             <button type="button" data-layout-preset="row">橫向大標</button>
@@ -932,6 +939,51 @@
         return layer.frame;
       }
       function toggleFramePart(part){var layer=textLayers[currentLayer],fr=layerFrame(currentLayer,layer);if(!(part in fr))return;fr[part]=!fr[part];loadLayerFields();draw()}
+      var TEMPLATES={
+        quest:{label:"任務卡",layers:{
+          title:{style:"A",text:"這裡放大標\n第二行",align:"left",size:140,x:110,y:150,tilt:-3,skew:6,weight:900},
+          subtitle:{style:"A",text:"副標放這裡",align:"left",size:62,x:120,y:500,tilt:-2,boxColor:"red",weight:500},
+          bubble1:{style:"A",text:"對話框",align:"left",size:54,x:1180,y:110,tilt:0,shape:"talk",tail:"bl",boxColor:"cream",weight:500}},
+          activity:{badge:"抽",x:640,y:96}},
+        vs:{label:"對決 VS",layers:{
+          title:{style:"A",text:"這裡放大標",align:"center",size:130,x:1380,y:600,tilt:-3,skew:6,weight:900},
+          subtitle:{style:"A",text:"副標放這裡",align:"center",size:58,x:1380,y:850,tilt:-2,boxColor:"red",weight:500},
+          tag1:{style:"A",text:"左邊標籤",align:"left",size:56,x:150,y:100,tilt:-3,boxColor:"gold",weight:500},
+          tag2:{style:"A",text:"右邊標籤",align:"left",size:56,x:1350,y:100,tilt:3,boxColor:"gold",weight:500},
+          bubble1:{style:"A",text:"VS",align:"center",size:110,x:960,y:300,tilt:-6,shape:"shout",tail:"none",boxColor:"red",weight:900},
+          bubble2:{style:"A",text:"對話框",align:"left",size:50,x:420,y:540,tilt:0,shape:"talk",tail:"bl",boxColor:"cream",weight:500}}},
+        unbox:{label:"開箱",layers:{
+          title:{style:"A",text:"這裡放大標\n第二行",align:"left",size:130,x:120,y:90,tilt:-3,skew:6,weight:900},
+          tag1:{style:"A",text:"標籤一",align:"left",size:50,x:1480,y:110,tilt:-2,boxColor:"gold",weight:500},
+          tag2:{style:"A",text:"標籤二",align:"left",size:50,x:1500,y:230,tilt:-2,boxColor:"gold",weight:500},
+          tag3:{style:"A",text:"標籤三",align:"left",size:50,x:1520,y:350,tilt:-2,boxColor:"gold",weight:500},
+          bubble1:{style:"A",text:"對話框",align:"left",size:52,x:120,y:600,tilt:0,shape:"talk",tail:"br",boxColor:"cream",weight:500}},
+          activity:{badge:"抽",x:1560,y:820}},
+        travel:{label:"旅遊攻略",layers:{
+          title:{style:"A",text:"這裡放大標\n第二行",align:"right",size:130,x:1800,y:300,tilt:-3,skew:6,weight:900},
+          subtitle:{style:"C",text:"副標放這裡",align:"right",size:58,x:1790,y:640,tilt:-2,boxColor:"teal",weight:500},
+          tag1:{style:"A",text:"地點標籤",align:"left",size:54,x:110,y:96,tilt:-2,boxColor:"gold",weight:500},
+          bubble1:{style:"A",text:"對話框",align:"left",size:52,x:260,y:420,tilt:0,shape:"talk",tail:"br",boxColor:"cream",weight:500}}}
+      };
+      var TEMPLATE_PLACEHOLDERS=["","輸入文字","這裡放大標\n第二行","這裡放大標","副標放這裡","左邊標籤","右邊標籤","標籤一","標籤二","標籤三","地點標籤","對話框","VS"];
+      function applyTemplate(name){
+        var t=TEMPLATES[name];if(!t)return;
+        LAYER_ORDER.forEach(function(key){
+          var l=textLayers[key],p=t.layers[key];
+          var keepText=String(l.text||"").trim()&&TEMPLATE_PLACEHOLDERS.indexOf(String(l.text))<0&&l.style!=="none";
+          if(!p){if(!keepText){l.style="none";l.text=""}return}
+          ["style","align","size","x","y","tilt","weight"].forEach(function(k){l[k]=p[k]});
+          l.skew=p.skew||0;l.font=l.font||"black";
+          if(p.boxColor)l.boxColor=p.boxColor;
+          if(p.shape){l.shape=p.shape;l.tail=p.tail}
+          if(!keepText)l.text=p.text;
+        });
+        if(t.activity){activity.on=true;activity.badge=t.activity.badge;if(!activityImage){activity.x=t.activity.x;activity.y=t.activity.y}}
+        else if(!activityImage)activity.on=false;
+        syncActivityFields();
+        currentLayer="title";loadLayerFields();draw();
+        setStatus("已套用「"+t.label+"」樣板；直接改字、拖位置就好。",false);
+      }
       function applyLayoutPreset(name){
         var preset=LAYOUT_PRESETS[name];if(!preset)return;
         Object.keys(preset).forEach(function(key){var l=textLayers[key],p=preset[key];l.x=p.x;l.y=p.y;l.align=p.align;l.size=p.size;l.tilt=0;l.skew=0});
@@ -1643,6 +1695,7 @@
       document.querySelectorAll("[data-text-align]").forEach(function(button){button.addEventListener("click",function(){setLayerAlign(button.dataset.textAlign)})});
       document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.addEventListener("click",function(){setBubble("shape",button.dataset.bubbleShape)})});
       document.querySelectorAll("[data-text-font]").forEach(function(button){button.addEventListener("click",function(){setLayerFont(button.dataset.textFont)})});
+      document.querySelectorAll("[data-template]").forEach(function(button){button.addEventListener("click",function(){applyTemplate(button.dataset.template)})});
       document.querySelectorAll("[data-layout-preset]").forEach(function(button){button.addEventListener("click",function(){applyLayoutPreset(button.dataset.layoutPreset)})});
       document.querySelectorAll("[data-frame-part]").forEach(function(button){button.addEventListener("click",function(){toggleFramePart(button.dataset.framePart)})});
       document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
