@@ -29,7 +29,7 @@
     .segmented.text-layers{grid-template-columns:repeat(4,1fr);height:auto}
     .segmented.text-layers button{min-height:36px;border-top:1px solid var(--line-strong)}
     .segmented.bubble-shapes{grid-template-columns:repeat(4,1fr)}
-    .segmented.bubble-tails{grid-template-columns:repeat(5,1fr)}
+    .segmented.bubble-tails{grid-template-columns:repeat(4,1fr);height:auto}
     .segmented.hot-colors{grid-template-columns:repeat(5,1fr)}
     .segmented.frame-parts{grid-template-columns:repeat(3,1fr)}
     .segmented.layout-presets{grid-template-columns:repeat(3,1fr)}
@@ -314,9 +314,53 @@
       font-size:10px;
       line-height:1.6;
     }
+    .lb-short{display:none}
+    .upload-button[hidden]{display:none!important}
+    .eb-more{display:none}
+    .edit-bar.is-compact .eb-more{display:inline-flex;align-items:center;height:32px;min-height:0;padding:0 10px;margin:0;border:1px dashed var(--line-strong);border-radius:8px;background:transparent;color:var(--teal-bright);font-size:12px;font-weight:800;white-space:nowrap}
+    .edit-bar.is-compact.extras-off .eb-extra{display:none}
+    .eb-break{display:none}
+    .edit-hint{display:none}
+    .edit-pop{position:fixed;z-index:60;width:452px;max-width:calc(100vw - 16px);padding:10px 12px 12px;border:1px solid var(--teal-bright);border-radius:12px;background:#0f1d27;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+    .edit-pop[hidden]{display:none}
+    .edit-pop-head{cursor:move;touch-action:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .edit-pop-head strong{font-size:13px;color:#F2B632}
+    .edit-pop-head small{font-size:10px;font-weight:400;color:var(--muted)}
+    .edit-pop-head button{height:28px;min-height:0;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+    .edit-pop .edit-bar.is-compact{padding:0;gap:8px 10px}
+    .edit-pop .eb-more,.edit-pop .eb-break{display:none!important}
+    .edit-pop .edit-bar.is-compact .eb-text{flex:1 1 250px}
+    .edit-pop .edit-bar.is-compact .eb-text textarea{height:52px}
+    .edit-pop .edit-bar.is-compact .eb-range{flex:1 1 180px}.edit-pop .edit-bar.is-compact .range-row{width:100%}
+    .edit-pop .edit-bar.is-compact .eb-bubble{flex-wrap:wrap;gap:8px 10px}
+    .edit-slot.is-compact{padding:6px 0!important;flex:0 1 auto}
+    .preview-toolbar .edit-slot.is-compact~.edit-hint{display:block;color:var(--muted);font-size:11px}
+    .edit-slot{flex:1 1 auto;min-width:0}
+    .edit-bar.is-compact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 0}
+    .edit-bar.is-compact .lb-long{display:none}.edit-bar.is-compact .lb-short{display:inline}
+    .edit-bar.is-compact .eb-break{display:block;flex-basis:100%;height:0}
+    .edit-bar.is-compact .eb-group{display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0}
+    .edit-bar.is-compact .eb-layers>label,.edit-bar.is-compact .eb-text>label,.edit-bar.is-compact .eb-hl>label,.edit-bar.is-compact .eb-font>label,.edit-bar.is-compact .eb-align>label,.edit-bar.is-compact .eb-shape>label{display:none}
+    .edit-bar.is-compact .eb-group[hidden],.edit-bar.is-compact .eb-bubble[hidden]{display:none}
+    .edit-bar.is-compact .eb-bubble{display:flex;gap:14px}
+    .edit-bar.is-compact label{margin:0;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+    .edit-bar.is-compact .segmented{display:flex;height:32px}
+    .edit-bar.is-compact .segmented button{height:32px;min-height:0;padding:0 9px;font-size:12px;white-space:nowrap;border-top:0;display:flex;align-items:center;gap:4px}
+    .edit-bar.is-compact .segmented button[hidden]{display:none}
+    .edit-bar.is-compact .sw-only .t{display:none}
+    .edit-bar.is-compact .sw-only .title-swatch{margin:0;width:16px;height:16px;border-radius:50%}
+    .edit-bar.is-compact .eb-text{flex:1 1 220px}
+    .edit-bar.is-compact .eb-text textarea{min-height:32px;height:32px;padding:5px 10px;line-height:1.4;resize:none;font-size:14px}
+    .edit-bar.is-compact .eb-hl{flex:0 0 120px}
+    .edit-bar.is-compact .eb-hl .field{min-height:32px;height:32px}
+    .edit-bar.is-compact .range-row{min-height:32px;height:32px;width:146px;grid-template-columns:auto 1fr 36px;gap:6px;padding:0 8px}
+    .edit-bar.is-compact .range-row::before{content:attr(data-k);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+    .edit-bar.is-compact .eb-range>label{display:none}
+    .edit-bar.is-compact .segmented.text-layers button.is-active{box-shadow:inset 0 -3px 0 #F2B632}
+    .preview-toolbar{justify-content:flex-start!important;gap:14px}
     .preview-panel{display:grid;grid-template-rows:auto minmax(430px,1fr) auto}
     .preview-toolbar{
-      min-height:58px;
+      min-height:0;
       display:flex;
       align-items:center;
       justify-content:space-between;
@@ -474,8 +518,24 @@
 
     <section class="workspace">
       <aside class="panel controls">
+        <div class="section" id="templateSection">
+          <div class="section-title"><strong>一鍵樣板</strong><span>先套一個再改字</span></div>
+          <label>一鍵樣板（整套字層位置＋樣式，已經打的字會保留，套完還能拖）</label>
+          <div class="segmented template-presets" role="group" aria-label="一鍵樣板">
+            <button type="button" data-template="quest">任務卡</button>
+            <button type="button" data-template="vs">對決 VS</button>
+            <button type="button" data-template="unbox">開箱</button>
+            <button type="button" data-template="travel">旅遊攻略</button>
+          </div>
+          <label>一鍵版型（只放大標＋小標題的起始位置，套完還能拖）</label>
+          <div class="segmented layout-presets" role="group" aria-label="一鍵版型">
+            <button type="button" data-layout-preset="row">橫向大標</button>
+            <button type="button" data-layout-preset="two">雙行大標</button>
+            <button type="button" data-layout-preset="center">中央爆點</button>
+          </div>
+        </div>
         <div class="section">
-          <div class="section-title"><strong>01｜底圖（選填）</strong><span>JPG／PNG／WEBP</span></div>
+          <div class="section-title"><strong>底圖（選填）</strong><span>JPG／PNG／WEBP</span></div>
           <div class="note">不放底圖時會輸出透明背景的品牌框；放入底圖時則輸出完整合成圖。框線與角標固定在最上層，不會被底圖蓋住。</div>
           <div id="dropZone" class="drop-zone">
             <strong>把底圖拖到這裡</strong>
@@ -485,59 +545,8 @@
           </div>
         </div>
 
-        <div class="section" id="projectSection">
-          <div class="section-title"><strong>原始檔與分層</strong><span>背景／主體／字／框</span></div>
-          <div class="note">「存原始檔」會把背景圖、主體圖、所有字和框的設定包成一個檔，下次打開接著改，不用重畫。「輸出分層 PNG」會各層各給一張透明圖，加一張合成圖。</div>
-          <div class="button-row project-row">
-            <button id="projectSave" class="button" type="button">💾 存原始檔</button>
-            <label class="button secondary project-open">📂 開原始檔<input id="projectInput" type="file" accept=".json,application/json" hidden></label>
-            <button id="layersBtn" class="button secondary" type="button">🗂 輸出分層 PNG</button>
-          </div>
-        </div>
-
-        <div class="section" id="activitySection">
-          <div class="section-title"><strong>活動層（選填）</strong><span>獎品圖＋抽獎角標</span></div>
-          <div class="note">抽獎集數用：放獎品的去背圖，加一個抽獎角標。整層可以一鍵關掉，不影響其他層。</div>
-          <div class="segmented" role="group" aria-label="活動層開關">
-            <button type="button" data-activity-on="1">顯示活動層</button>
-            <button class="is-active" type="button" data-activity-on="0">關掉</button>
-          </div>
-          <label class="upload-button">選擇獎品 PNG<input id="activityInput" type="file" accept="image/png,image/webp,image/jpeg"></label>
-          <div id="activityName" class="file-name">未放獎品圖</div>
-          <label for="activityBadgeText">角標文字（空白＝不顯示角標）</label>
-          <input id="activityBadgeText" class="field" maxlength="8" value="抽獎">
-          <label for="activityScale">獎品大小</label>
-          <div class="range-row"><input id="activityScale" type="range" min="5" max="150" step="1" value="40"><output id="activityScaleValue">40%</output></div>
-          <label for="activityX">左右</label>
-          <div class="range-row"><input id="activityX" type="range" min="0" max="1920" step="2" value="1560"><output id="activityXValue">1560</output></div>
-          <label for="activityY">上下</label>
-          <div class="range-row"><input id="activityY" type="range" min="0" max="1080" step="2" value="760"><output id="activityYValue">760</output></div>
-          <div class="button-row"><button id="removeActivity" class="button secondary" type="button">移除獎品圖</button></div>
-        </div>
-
-        <div class="section" id="subjectSection">
-          <div class="section-title"><strong>主體圖層（選填）</strong><span>去背 PNG</span></div>
-          <div class="note">把人物或貓咪的去背 PNG 放這層，跟背景分開。之後換字、換背景，主體都不會被重畫。</div>
-          <label class="upload-button">選擇主體 PNG<input id="subjectInput" type="file" accept="image/png,image/webp"></label>
-          <div id="subjectName" class="file-name">未放主體</div>
-          <div id="subjectControls" hidden>
-            <label for="subjectScale">主體大小</label>
-            <div class="range-row"><input id="subjectScale" type="range" min="10" max="250" step="1" value="100"><output id="subjectScaleValue">100%</output></div>
-            <label for="subjectX">主體左右</label>
-            <div class="range-row"><input id="subjectX" type="range" min="0" max="1920" step="2" value="1300"><output id="subjectXValue">1300</output></div>
-            <label for="subjectY">主體上下</label>
-            <div class="range-row"><input id="subjectY" type="range" min="0" max="1080" step="2" value="540"><output id="subjectYValue">540</output></div>
-            <label>主體放哪一層</label>
-            <div class="segmented" role="group" aria-label="主體放哪一層">
-              <button class="is-active" type="button" data-subject-order="back">在字下面</button>
-              <button type="button" data-subject-order="front">蓋在字上面</button>
-            </div>
-            <div class="button-row"><button id="removeSubject" class="button secondary" type="button">移除主體</button></div>
-          </div>
-        </div>
-
         <div class="section">
-          <div class="section-title"><strong>02｜底圖畫面調整</strong><span>不改變品牌框</span></div>
+          <div class="section-title"><strong>底圖畫面調整</strong><span>不改變品牌框</span></div>
           <label>底圖填滿方式</label>
           <div class="segmented" role="group" aria-label="底圖填滿方式">
             <button id="coverMode" class="is-active" type="button" data-mode="cover">裁切填滿</button>
@@ -569,8 +578,148 @@
           </div>
         </div>
 
+        <div class="section" id="subjectSection">
+          <div class="section-title"><strong>主體圖層（選填）</strong><span>去背 PNG，最多 3 個</span></div>
+          <div class="note">把人物或貓咪的去背 PNG 放這層，跟背景分開。兩個人就各放一格，各自調大小位置。之後換字、換背景，主體都不會被重畫。</div>
+          <label>要調哪一個主體</label>
+          <div class="segmented" role="group" aria-label="要調哪一個主體" style="grid-template-columns:repeat(3,1fr)">
+            <button class="is-active" type="button" data-subject-slot="0">主體 1</button>
+            <button type="button" data-subject-slot="1">主體 2</button>
+            <button type="button" data-subject-slot="2">主體 3</button>
+          </div>
+          <label class="upload-button" data-subject-pick="0">選擇主體 1 PNG<input id="subjectInput" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="1" hidden>選擇主體 2 PNG<input id="subjectInput2" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="2" hidden>選擇主體 3 PNG<input id="subjectInput3" type="file" accept="image/png,image/webp"></label>
+          <div id="subjectName" class="file-name">未放主體</div>
+          <div id="subjectControls" hidden>
+            <label for="subjectScale">主體大小</label>
+            <div class="range-row"><input id="subjectScale" type="range" min="10" max="250" step="1" value="100"><output id="subjectScaleValue">100%</output></div>
+            <label for="subjectX">主體左右</label>
+            <div class="range-row"><input id="subjectX" type="range" min="0" max="1920" step="2" value="1300"><output id="subjectXValue">1300</output></div>
+            <label for="subjectY">主體上下</label>
+            <div class="range-row"><input id="subjectY" type="range" min="0" max="1080" step="2" value="540"><output id="subjectYValue">540</output></div>
+            <label>主體放哪一層</label>
+            <div class="segmented" role="group" aria-label="主體放哪一層">
+              <button class="is-active" type="button" data-subject-order="back">在字下面</button>
+              <button type="button" data-subject-order="front">蓋在字上面</button>
+            </div>
+            <div class="button-row"><button id="removeSubject" class="button secondary" type="button">移除這個主體</button></div>
+          </div>
+        </div>
+
+        <div class="section" id="activitySection">
+          <div class="section-title"><strong>活動層（選填）</strong><span>獎品圖＋抽獎角標</span></div>
+          <div class="note">抽獎集數用：放獎品的去背圖，加一個抽獎角標。整層可以一鍵關掉，不影響其他層。</div>
+          <div class="segmented" role="group" aria-label="活動層開關">
+            <button type="button" data-activity-on="1">顯示活動層</button>
+            <button class="is-active" type="button" data-activity-on="0">關掉</button>
+          </div>
+          <label class="upload-button">選擇獎品 PNG<input id="activityInput" type="file" accept="image/png,image/webp,image/jpeg"></label>
+          <div id="activityName" class="file-name">未放獎品圖</div>
+          <label for="activityBadgeText">角標文字（空白＝不顯示角標）</label>
+          <input id="activityBadgeText" class="field" maxlength="8" value="抽獎">
+          <label for="activityScale">獎品大小</label>
+          <div class="range-row"><input id="activityScale" type="range" min="5" max="150" step="1" value="40"><output id="activityScaleValue">40%</output></div>
+          <label for="activityX">左右</label>
+          <div class="range-row"><input id="activityX" type="range" min="0" max="1920" step="2" value="1560"><output id="activityXValue">1560</output></div>
+          <label for="activityY">上下</label>
+          <div class="range-row"><input id="activityY" type="range" min="0" max="1080" step="2" value="760"><output id="activityYValue">760</output></div>
+          <div class="button-row"><button id="removeActivity" class="button secondary" type="button">移除獎品圖</button></div>
+        </div>
+
+        <div class="section" id="titleSection">
+          <div class="section-title"><strong>字的位置微調</strong><span>平常直接在圖上拖就好</span></div>
+          <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字（底圖確認後就不再重畫，只換字層）。每個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
+          <div id="editBarHome"><div id="editBar" class="edit-bar" role="toolbar" aria-label="字層編輯工具列">
+            <div class="eb-group eb-layers" title="改哪一層"><label><span class="lb-long">要編輯的字層</span><span class="lb-short">改哪一層</span></label><div class="segmented text-layers" role="group" aria-label="字層">
+              <button class="is-active" type="button" data-text-layer="title">大標題</button>
+              <button type="button" data-text-layer="subtitle">小標題</button>
+              <button type="button" data-text-layer="tag1">小標籤 1</button>
+              <button type="button" data-text-layer="tag2">小標籤 2</button>
+              <button type="button" data-text-layer="tag3">小標籤 3</button>
+              <button type="button" data-text-layer="bubble1">對話框 1</button>
+              <button type="button" data-text-layer="bubble2">對話框 2</button>
+            </div></div>
+            <div class="eb-group eb-text" title="文字（Enter 換第二行）"><label for="layerText"><span class="lb-long">文字（換行＝下一行，最多兩行）</span><span class="lb-short">文字（Enter 換第二行）</span></label><textarea id="layerText" class="field" maxlength="24" rows="2" placeholder="在這裡打這一層的字"></textarea></div>
+            <div class="eb-group eb-hl" id="layerHighlightRow" title="重點字"><label for="layerHighlight"><span class="lb-long">重點字（可空白）</span><span class="lb-short">重點字</span></label><input id="layerHighlight" class="field" type="text" maxlength="12" placeholder="要變色的字"></div>
+            <i class="eb-break" aria-hidden="true"></i>
+            <div class="eb-group eb-style" title="樣式"><label><span class="lb-long">樣式</span><span class="lb-short">樣式</span></label><div class="segmented text-styles sw-only" role="group" aria-label="字層樣式">
+              <button class="is-active" type="button" data-text-style="none" title="不顯示這層">不顯示</button>
+              <button type="button" data-text-style="A" title="A 金標"><i class="title-swatch" style="background:#F2B632"></i><span class="t">A 金標</span></button>
+              <button type="button" data-text-style="B" title="B 紅橘"><i class="title-swatch" style="background:#E0453A"></i><span class="t">B 紅橘</span></button>
+              <button type="button" data-text-style="C" title="C 青綠"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">C 青綠</span></button>
+            </div></div>
+            <div class="eb-group eb-font" title="字體"><label><span class="lb-long">字體</span><span class="lb-short">字體</span></label><div class="segmented text-fonts" role="group" aria-label="字體">
+              <button class="is-active" type="button" data-text-font="black" title="思源黑體"><span class="lb-long">思源黑體</span><span class="lb-short">黑體</span></button>
+              <button type="button" data-text-font="soft" title="思源柔黑"><span class="lb-long">思源柔黑</span><span class="lb-short">柔黑</span></button>
+              <button type="button" data-text-font="round" title="昭源圓體"><span class="lb-long">昭源圓體</span><span class="lb-short">圓體</span></button>
+            </div></div>
+            <div class="eb-group eb-range" id="weightRow" title="粗細"><label for="layerWeight"><span class="lb-long">字的粗細（200 細～900 最粗）</span><span class="lb-short">粗細</span></label><div class="range-row" data-k="粗細"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div></div>
+            <div class="eb-group eb-range" title="大小"><label for="layerSize"><span class="lb-long">字級</span><span class="lb-short">大小</span></label><div class="range-row" data-k="大小"><input id="layerSize" type="range" min="30" max="280" step="2" value="170"><output id="layerSizeValue">170px</output></div></div>
+            <div class="eb-group eb-align" title="對齊"><label><span class="lb-long">對齊（左右位置以哪一邊為準）</span><span class="lb-short">對齊</span></label><div class="segmented" role="group" aria-label="字層對齊" style="grid-template-columns:repeat(3,1fr)">
+              <button type="button" data-text-align="left">靠左</button>
+              <button type="button" data-text-align="center">置中</button>
+              <button type="button" data-text-align="right">靠右</button>
+            </div></div>
+            <button type="button" id="ebMore" class="eb-more" aria-expanded="true">收起 ▴</button>
+            <div class="eb-group eb-hot eb-extra" id="layerHotRow" title="重點字顏色"><label><span class="lb-long">重點字顏色（只限頻道色）</span><span class="lb-short">重點色</span></label><div class="segmented hot-colors sw-only" role="group" aria-label="重點字顏色">
+              <button type="button" data-hot-color="auto">預設</button>
+              <button type="button" data-hot-color="gold" title="金黃"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金黃</span></button>
+              <button type="button" data-hot-color="red" title="紅橘"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅橘</span></button>
+              <button type="button" data-hot-color="teal" title="青綠"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">青綠</span></button>
+              <button type="button" data-hot-color="cream" title="奶油白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">奶油白</span></button>
+            </div></div>
+            <div class="eb-group eb-boxc eb-extra" id="boxColorRow" title="框底色"><label><span class="lb-long">框底色（標籤／對話框可換）</span><span class="lb-short">框色</span></label><div class="segmented box-colors sw-only" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
+              <button type="button" data-box-color="auto">跟樣式</button>
+              <button type="button" data-box-color="red" title="紅"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅</span></button>
+              <button type="button" data-box-color="gold" title="金"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金</span></button>
+              <button type="button" data-box-color="teal" title="青"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">青</span></button>
+              <button type="button" data-box-color="brown" title="咖啡"><i class="title-swatch" style="background:#2A1F17;border-color:#F2B632"></i><span class="t">咖啡</span></button>
+              <button type="button" data-box-color="cream" title="米白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">米白</span></button>
+            </div></div>
+            <div class="eb-group eb-frame eb-extra" id="frameControls" title="外框開關"><label><span class="lb-long">框要不要（按一下開／關）</span><span class="lb-short">外框</span></label><div class="segmented frame-parts" role="group" aria-label="框要不要">
+              <button type="button" data-frame-part="inner">字邊咖啡</button>
+              <button type="button" data-frame-part="ring">彩色圈</button>
+              <button type="button" data-frame-part="outer">外圈咖啡</button>
+              <button type="button" data-frame-part="box">底框</button>
+            </div></div>
+            <div id="bubbleControls" class="eb-bubble eb-extra" hidden>
+            <div class="eb-group eb-shape" title="對話框外形"><label><span class="lb-long">對話框外形</span><span class="lb-short">對話框外形</span></label><div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
+                <button type="button" data-bubble-shape="talk">說話</button>
+                <button type="button" data-bubble-shape="think">內心話</button>
+                <button type="button" data-bubble-shape="shout">大喊</button>
+                <button type="button" data-bubble-shape="ribbon">警告條</button>
+              </div></div>
+            <div class="eb-group eb-tail" title="尾巴方向"><label><span class="lb-long">尾巴方向</span><span class="lb-short">尾巴</span></label><div class="segmented bubble-tails" role="group" aria-label="尾巴方向">
+                <button type="button" data-bubble-tail="bl">左下</button>
+                <button type="button" data-bubble-tail="br">右下</button>
+                <button type="button" data-bubble-tail="l">左</button>
+                <button type="button" data-bubble-tail="r">右</button>
+                <button type="button" data-bubble-tail="tl">左上</button>
+                <button type="button" data-bubble-tail="tr">右上</button>
+                <button type="button" data-bubble-tail="none">無</button>
+              </div></div>
+            </div>
+          </div></div>
+          <div id="textLayerControls">
+            <label for="layerX">左右座標（X）</label>
+            <div class="range-row"><input id="layerX" type="range" min="0" max="1920" step="2" value="110"><output id="layerXValue">110</output></div>
+            <label for="layerY">上下座標（Y，頂端）</label>
+            <div class="range-row"><input id="layerY" type="range" min="0" max="1080" step="2" value="100"><output id="layerYValue">100</output></div>
+            <label for="layerTilt">旋轉角度</label>
+            <div class="range-row"><input id="layerTilt" type="range" min="-45" max="45" step="0.5" value="0"><output id="layerTiltValue">0°</output></div>
+            <label for="layerSkew">斜體（字往右倒）</label>
+            <div class="range-row"><input id="layerSkew" type="range" min="-20" max="20" step="1" value="0"><output id="layerSkewValue">0°</output></div>
+          </div>
+          <div id="titleWarn" class="title-warn" hidden></div>
+          <div class="mini-previews" aria-label="手機小圖預覽">
+            <figure><canvas id="mini160" width="160" height="90"></canvas><figcaption>160×90 小圖：主副標要讀得到</figcaption></figure>
+            <figure><canvas id="mini120" width="120" height="68"></canvas><figcaption>120×68</figcaption></figure>
+            <figure><canvas id="mini80" width="80" height="45"></canvas><figcaption>80×45：至少認得大標</figcaption></figure>
+          </div>
+        </div>
         <details class="section one-advanced-section">
-          <summary><strong>03｜角標進階設定</strong><span>需要替換位置或內容時再展開</span></summary>
+          <summary><strong>角標進階設定</strong><span>需要替換位置或內容時再展開</span></summary>
           <div class="note">可保留 O-Ne Logo、改成文字、換成自己的透明圖片，或完全不顯示角標。角標內容會維持原比例並保留呼吸空間。</div>
 
           <label>角標內容</label>
@@ -623,125 +772,20 @@
           </div>
         </details>
 
-        <div class="section" id="titleSection">
-          <div class="section-title"><strong>04｜縮圖文字（固定樣式）</strong><span>趕時間換字用</span></div>
-          <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字（底圖確認後就不再重畫，只換字層）。每個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
-          <label>一鍵版型（只放大標＋小標題的起始位置，套完還能拖）</label>
-          <div class="segmented layout-presets" role="group" aria-label="一鍵版型">
-            <button type="button" data-layout-preset="row">橫向大標</button>
-            <button type="button" data-layout-preset="two">雙行大標</button>
-            <button type="button" data-layout-preset="center">中央爆點</button>
-          </div>
-          <label>要編輯的字層</label>
-          <div class="segmented text-layers" role="group" aria-label="字層">
-            <button class="is-active" type="button" data-text-layer="title">大標題</button>
-            <button type="button" data-text-layer="subtitle">小標題</button>
-            <button type="button" data-text-layer="tag1">小標籤 1</button>
-            <button type="button" data-text-layer="tag2">小標籤 2</button>
-            <button type="button" data-text-layer="tag3">小標籤 3</button>
-            <button type="button" data-text-layer="bubble1">對話框 1</button>
-            <button type="button" data-text-layer="bubble2">對話框 2</button>
-          </div>
-          <label>樣式</label>
-          <div class="segmented text-styles" role="group" aria-label="字層樣式">
-            <button class="is-active" type="button" data-text-style="none">不顯示</button>
-            <button type="button" data-text-style="A"><i class="title-swatch" style="background:#F2B632"></i>A 金標</button>
-            <button type="button" data-text-style="B"><i class="title-swatch" style="background:#E0453A"></i>B 紅橘</button>
-            <button type="button" data-text-style="C"><i class="title-swatch" style="background:#1FA59A"></i>C 青綠</button>
-          </div>
-          <label>字體</label>
-          <div class="segmented text-fonts" role="group" aria-label="字體">
-            <button class="is-active" type="button" data-text-font="black">思源黑體</button>
-            <button type="button" data-text-font="soft">思源柔黑</button>
-            <button type="button" data-text-font="round">昭源圓體</button>
-          </div>
-          <div id="weightRow">
-            <label for="layerWeight">字的粗細（200 細～900 最粗）</label>
-            <div class="range-row"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div>
-          </div>
-          <div id="textLayerControls">
-            <label for="layerText">文字（換行＝下一行，最多兩行）</label>
-            <textarea id="layerText" class="field" maxlength="24" placeholder="在這裡打這一層的字"></textarea>
-            <div id="layerHighlightRow">
-              <label for="layerHighlight">重點字（可空白）</label>
-              <input id="layerHighlight" class="field" type="text" maxlength="12">
-              <label>重點字顏色（只限頻道色）</label>
-              <div class="segmented hot-colors" role="group" aria-label="重點字顏色">
-                <button type="button" data-hot-color="auto">預設</button>
-                <button type="button" data-hot-color="gold"><i class="title-swatch" style="background:#F2B632"></i>金黃</button>
-                <button type="button" data-hot-color="red"><i class="title-swatch" style="background:#E0453A"></i>紅橘</button>
-                <button type="button" data-hot-color="teal"><i class="title-swatch" style="background:#1FA59A"></i>青綠</button>
-                <button type="button" data-hot-color="cream"><i class="title-swatch" style="background:#FFF6E3"></i>奶油白</button>
-              </div>
-            </div>
-            <div id="frameControls">
-              <label>框要不要（按一下開／關）</label>
-              <div class="segmented frame-parts" role="group" aria-label="框要不要">
-                <button type="button" data-frame-part="inner">字邊咖啡</button>
-                <button type="button" data-frame-part="ring">彩色圈</button>
-                <button type="button" data-frame-part="outer">外圈咖啡</button>
-                <button type="button" data-frame-part="box">底框</button>
-              </div>
-            </div>
-            <div id="boxColorRow">
-              <label>框底色（標籤／對話框可換）</label>
-              <div class="segmented box-colors" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
-                <button type="button" data-box-color="auto">跟樣式</button>
-                <button type="button" data-box-color="red"><i class="title-swatch" style="background:#E0453A"></i>紅</button>
-                <button type="button" data-box-color="gold"><i class="title-swatch" style="background:#F2B632"></i>金</button>
-                <button type="button" data-box-color="teal"><i class="title-swatch" style="background:#1FA59A"></i>青</button>
-                <button type="button" data-box-color="brown"><i class="title-swatch" style="background:#2A1F17;border-color:#F2B632"></i>咖啡</button>
-                <button type="button" data-box-color="cream"><i class="title-swatch" style="background:#FFF6E3"></i>米白</button>
-              </div>
-            </div>
-            <div id="bubbleControls" hidden>
-              <label>對話框外形</label>
-              <div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
-                <button type="button" data-bubble-shape="talk">說話</button>
-                <button type="button" data-bubble-shape="think">內心話</button>
-                <button type="button" data-bubble-shape="shout">大喊</button>
-                <button type="button" data-bubble-shape="ribbon">警告條</button>
-              </div>
-              <label>尾巴方向</label>
-              <div class="segmented bubble-tails" role="group" aria-label="尾巴方向">
-                <button type="button" data-bubble-tail="bl">左下</button>
-                <button type="button" data-bubble-tail="br">右下</button>
-                <button type="button" data-bubble-tail="l">左</button>
-                <button type="button" data-bubble-tail="r">右</button>
-                <button type="button" data-bubble-tail="none">無</button>
-              </div>
-            </div>
-            <label>對齊（左右位置以哪一邊為準）</label>
-            <div class="segmented" role="group" aria-label="字層對齊" style="grid-template-columns:repeat(3,1fr)">
-              <button type="button" data-text-align="left">靠左</button>
-              <button type="button" data-text-align="center">置中</button>
-              <button type="button" data-text-align="right">靠右</button>
-            </div>
-            <label for="layerSize">字級</label>
-            <div class="range-row"><input id="layerSize" type="range" min="30" max="280" step="2" value="170"><output id="layerSizeValue">170px</output></div>
-            <label for="layerX">左右座標（X）</label>
-            <div class="range-row"><input id="layerX" type="range" min="0" max="1920" step="2" value="110"><output id="layerXValue">110</output></div>
-            <label for="layerY">上下座標（Y，頂端）</label>
-            <div class="range-row"><input id="layerY" type="range" min="0" max="1080" step="2" value="100"><output id="layerYValue">100</output></div>
-            <label for="layerTilt">旋轉角度</label>
-            <div class="range-row"><input id="layerTilt" type="range" min="-45" max="45" step="0.5" value="0"><output id="layerTiltValue">0°</output></div>
-            <label for="layerSkew">斜體（字往右倒）</label>
-            <div class="range-row"><input id="layerSkew" type="range" min="-20" max="20" step="1" value="0"><output id="layerSkewValue">0°</output></div>
-          </div>
-          <div id="titleWarn" class="title-warn" hidden></div>
-          <div class="mini-previews" aria-label="手機小圖預覽">
-            <figure><canvas id="mini160" width="160" height="90"></canvas><figcaption>160×90 小圖：主副標要讀得到</figcaption></figure>
-            <figure><canvas id="mini120" width="120" height="68"></canvas><figcaption>120×68</figcaption></figure>
-            <figure><canvas id="mini80" width="80" height="45"></canvas><figcaption>80×45：至少認得大標</figcaption></figure>
+        <div class="section" id="projectSection">
+          <div class="section-title"><strong>原始檔與分層</strong><span>背景／主體／字／框</span></div>
+          <div class="note">「存原始檔」會把背景圖、主體圖、所有字和框的設定包成一個檔，下次打開接著改，不用重畫。「輸出分層 PNG」會各層各給一張透明圖，加一張合成圖。</div>
+          <div class="button-row project-row">
+            <button id="projectSave" class="button" type="button">💾 存原始檔</button>
+            <label class="button secondary project-open">📂 開原始檔<input id="projectInput" type="file" accept=".json,application/json" hidden></label>
+            <button id="layersBtn" class="button secondary" type="button">🗂 輸出分層 PNG</button>
           </div>
         </div>
+
       </aside>
 
       <section class="panel preview-panel">
-        <div class="preview-toolbar">
-          <strong>品牌框輸出預覽</strong>
-          <span>框線與角標永遠固定在最上層</span>
-        </div>
+        <div class="preview-toolbar"><div id="editBarSlot" class="edit-slot"></div><span class="edit-hint">點圖上的字，設定就會出現在它旁邊；還沒有的字先按左邊這排新增。</span></div>
         <div id="stage" class="stage">
           <canvas id="canvas" width="1920" height="1080" aria-label="縮圖品牌框預覽"></canvas>
           <div id="layerHandles" class="layer-handles" hidden><i class="lh-frame"></i><button type="button" class="lh lh-rot" data-handle="rot" aria-label="拖著旋轉">↻</button><button type="button" class="lh lh-skew" data-handle="skew" aria-label="左右拖著傾斜">⇆</button><button type="button" class="lh lh-size" data-handle="size" aria-label="拖著放大縮小">⤡</button></div>
@@ -756,6 +800,7 @@
       </section>
     </section>
   </main>
+  <div id="editPop" class="edit-pop" hidden role="dialog" aria-label="這層字的設定"><div class="edit-pop-head"><strong><span id="editPopName">大標題</span><small>　拖這裡可以移開</small></strong><button type="button" id="editPopClose" aria-label="關閉設定">完成 ✕</button></div><div id="editPopBody"></div></div>
   <div id="mobileDock" class="mobile-dock" aria-label="新增字">
     <button type="button" data-add="title">＋大標</button>
     <button type="button" data-add="subtitle">＋小標</button>
@@ -771,8 +816,13 @@
     <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="soft">柔黑</button><button type="button" data-sheet-font="round">圓體</button></div>
     <div class="sheet-row" id="sheetWeightRow"><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="字的粗細"><output id="sheetWeightValue">900</output></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
+    <div id="sheetBubbleRows" hidden>
+      <div class="sheet-row"><span>外形</span><button type="button" data-bubble-shape="talk">說話</button><button type="button" data-bubble-shape="think">內心話</button><button type="button" data-bubble-shape="shout">大喊</button><button type="button" data-bubble-shape="ribbon">警告條</button></div>
+      <div class="sheet-row"><span>尾巴</span><button type="button" data-bubble-tail="tl">左上</button><button type="button" data-bubble-tail="tr">右上</button><button type="button" data-bubble-tail="l">左</button><button type="button" data-bubble-tail="r">右</button></div>
+      <div class="sheet-row"><span></span><button type="button" data-bubble-tail="bl">左下</button><button type="button" data-bubble-tail="br">右下</button><button type="button" data-bubble-tail="none">無</button></div>
+    </div>
     <p class="sheet-tip">在圖上直接拖字移動。↻ 拉著轉彎、⇆ 左右拉變斜、⤡ 拉角落放大縮小；兩根手指也可以縮放和轉。</p>
-    <button type="button" id="sheetMore">更多設定（重點字、對話框外形、對齊…）</button>
+    <button type="button" id="sheetMore">更多設定（重點字、對齊、外框…）</button>
   </div>
 
   <script src="./edit-backup-v1.js?v=1312"></script>
@@ -806,7 +856,8 @@
       var cornerLogoImage=new Image();
       var memberPatchImage=new Image();
       var sourceImage=null,sourceBlob=null,cornerBlob=null;
-      var subjectImage=null,subjectBlob=null,subject={scale:100,x:1300,y:540,front:false};
+      var SUBJECT_X=[1300,620,960],subjects=[0,1,2].map(function(i){return {image:null,blob:null,name:"",scale:100,x:SUBJECT_X[i],y:540,front:false}}),sIdx=0;
+      function subjectState(sj){return {scale:sj.scale,x:sj.x,y:sj.y,front:sj.front}}
       var activityImage=null,activityBlob=null,activity={on:false,scale:40,x:1560,y:760,badge:"抽獎"};
       var sourceObjectUrl="";
       var cornerCustomImage=null;
@@ -897,7 +948,7 @@
         $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
         $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
         var isBubble=currentLayer.indexOf("bubble")===0;
-        $("layerHighlightRow").hidden=!(currentLayer==="title"||isBubble);
+        $("layerHighlightRow").hidden=$("layerHotRow").hidden=!(currentLayer==="title"||isBubble);
         $("bubbleControls").hidden=!isBubble;
         $("boxColorRow").hidden=currentLayer==="title";
         document.querySelectorAll("[data-box-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.boxColor===(BOX_COLORS[layer.boxColor]?layer.boxColor:"auto"))});
@@ -925,13 +976,57 @@
         }
         layer.size=Number($("layerSize").value);layer.x=Number($("layerX").value);layer.y=Number($("layerY").value);layer.tilt=Number($("layerTilt").value);layer.skew=Number($("layerSkew").value);
       }
-      function selectLayer(key){currentLayer=key;loadLayerFields()}
+      function selectLayer(key){currentLayer=key;loadLayerFields();updateHandles()}
       function setBubble(field,value){var layer=textLayers[currentLayer];if(currentLayer.indexOf("bubble")!==0)return;layer[field]=value;loadLayerFields();draw()}
       function layerFrame(key,layer){
         if(!layer.frame||typeof layer.frame!=="object")layer.frame=key==="title"?{inner:true,ring:true,outer:true}:{box:true};
         return layer.frame;
       }
       function toggleFramePart(part){var layer=textLayers[currentLayer],fr=layerFrame(currentLayer,layer);if(!(part in fr))return;fr[part]=!fr[part];loadLayerFields();draw()}
+      var TEMPLATES={
+        quest:{label:"任務卡",layers:{
+          title:{style:"A",text:"這裡放大標\n第二行",align:"left",size:140,x:110,y:150,tilt:-3,skew:6,weight:900},
+          subtitle:{style:"A",text:"副標放這裡",align:"left",size:62,x:120,y:500,tilt:-2,boxColor:"red",weight:500},
+          bubble1:{style:"A",text:"對話框",align:"left",size:54,x:1180,y:110,tilt:0,shape:"talk",tail:"bl",boxColor:"cream",weight:500}},
+          activity:{badge:"抽",x:640,y:96}},
+        vs:{label:"對決 VS",layers:{
+          title:{style:"A",text:"這裡放大標",align:"center",size:130,x:1380,y:600,tilt:-3,skew:6,weight:900},
+          subtitle:{style:"A",text:"副標放這裡",align:"center",size:58,x:1380,y:850,tilt:-2,boxColor:"red",weight:500},
+          tag1:{style:"A",text:"左邊標籤",align:"left",size:56,x:150,y:100,tilt:-3,boxColor:"gold",weight:500},
+          tag2:{style:"A",text:"右邊標籤",align:"left",size:56,x:1350,y:100,tilt:3,boxColor:"gold",weight:500},
+          bubble1:{style:"A",text:"VS",align:"center",size:110,x:960,y:300,tilt:-6,shape:"shout",tail:"none",boxColor:"red",weight:900},
+          bubble2:{style:"A",text:"對話框",align:"left",size:50,x:420,y:540,tilt:0,shape:"talk",tail:"bl",boxColor:"cream",weight:500}}},
+        unbox:{label:"開箱",layers:{
+          title:{style:"A",text:"這裡放大標\n第二行",align:"left",size:130,x:120,y:90,tilt:-3,skew:6,weight:900},
+          tag1:{style:"A",text:"標籤一",align:"left",size:50,x:1480,y:110,tilt:-2,boxColor:"gold",weight:500},
+          tag2:{style:"A",text:"標籤二",align:"left",size:50,x:1500,y:230,tilt:-2,boxColor:"gold",weight:500},
+          tag3:{style:"A",text:"標籤三",align:"left",size:50,x:1520,y:350,tilt:-2,boxColor:"gold",weight:500},
+          bubble1:{style:"A",text:"對話框",align:"left",size:52,x:120,y:600,tilt:0,shape:"talk",tail:"br",boxColor:"cream",weight:500}},
+          activity:{badge:"抽",x:1560,y:820}},
+        travel:{label:"旅遊攻略",layers:{
+          title:{style:"A",text:"這裡放大標\n第二行",align:"right",size:130,x:1800,y:300,tilt:-3,skew:6,weight:900},
+          subtitle:{style:"C",text:"副標放這裡",align:"right",size:58,x:1790,y:640,tilt:-2,boxColor:"teal",weight:500},
+          tag1:{style:"A",text:"地點標籤",align:"left",size:54,x:110,y:96,tilt:-2,boxColor:"gold",weight:500},
+          bubble1:{style:"A",text:"對話框",align:"left",size:52,x:260,y:420,tilt:0,shape:"talk",tail:"br",boxColor:"cream",weight:500}}}
+      };
+      var TEMPLATE_PLACEHOLDERS=["","輸入文字","這裡放大標\n第二行","這裡放大標","副標放這裡","左邊標籤","右邊標籤","標籤一","標籤二","標籤三","地點標籤","對話框","VS"];
+      function applyTemplate(name){
+        var t=TEMPLATES[name];if(!t)return;
+        LAYER_ORDER.forEach(function(key){
+          var l=textLayers[key],p=t.layers[key];
+          var keepText=String(l.text||"").trim()&&TEMPLATE_PLACEHOLDERS.indexOf(String(l.text))<0&&l.style!=="none";
+          if(!p){if(!keepText){l.style="none";l.text=""}return}
+          ["style","align","size","x","y","tilt","weight"].forEach(function(k){l[k]=p[k]});
+          l.skew=p.skew||0;l.font=l.font||"black";
+          if(p.boxColor)l.boxColor=p.boxColor;
+          if(p.shape){l.shape=p.shape;l.tail=p.tail}
+          if(!keepText)l.text=p.text;
+        });
+        if(t.activity&&!activity.on){activity.on=true;if(["","抽獎","抽"].indexOf(String(activity.badge).trim())>=0)activity.badge=t.activity.badge;if(!activityImage){activity.x=t.activity.x;activity.y=t.activity.y}}
+        syncActivityFields();
+        currentLayer="title";loadLayerFields();draw();
+        setStatus("已套用「"+t.label+"」樣板；直接改字、拖位置就好。",false);
+      }
       function applyLayoutPreset(name){
         var preset=LAYOUT_PRESETS[name];if(!preset)return;
         Object.keys(preset).forEach(function(key){var l=textLayers[key],p=preset[key];l.x=p.x;l.y=p.y;l.align=p.align;l.size=p.size;l.tilt=0;l.skew=0});
@@ -1093,20 +1188,27 @@
         }
         var r=Math.min(spec.shape==="think"?h/2:h*0.42,h/2,w/2);
         var tail=(spec.shape==="think")?"none":t;
+        var bw=Math.min(size*0.62,Math.max(0,w-r*2)),inset=Math.min(size*0.18,Math.max(0,(w-r*2-bw)/2));
+        var rx1=w-r-inset,rx0=rx1-bw,lx0=r+inset,lx1=lx0+bw,th=size*0.85,sb=Math.min(size*0.30,Math.max(0,w-r*2));
         c.beginPath();
-        c.moveTo(r,0);c.lineTo(w-r,0);c.quadraticCurveTo(w,0,w,r);
-        if(tail==="r"){c.lineTo(w,h*0.35);c.lineTo(w+tl,h*0.62);c.lineTo(w,h*0.68)}
-        c.lineTo(w,h-r);c.quadraticCurveTo(w,h,w-r,h);
-        if(tail==="br"){c.lineTo(w*0.82,h);c.lineTo(w*0.90,h+tl);c.lineTo(w*0.66,h)}
-        if(tail==="bl"){c.lineTo(w*0.34,h);c.lineTo(w*0.10,h+tl);c.lineTo(w*0.18,h)}
-        c.lineTo(r,h);c.quadraticCurveTo(0,h,0,h-r);
-        if(tail==="l"){c.lineTo(0,h*0.68);c.lineTo(-tl,h*0.62);c.lineTo(0,h*0.35)}
+        c.moveTo(r,0);
+        if(tail==="tl"){c.lineTo(lx0,0);c.quadraticCurveTo(lx0-size*0.04,-th*0.55,lx0-size*0.30,-th);c.quadraticCurveTo(lx0+bw*0.70,-th*0.60,lx1,0)}
+        if(tail==="tr"){c.lineTo(rx0,0);c.quadraticCurveTo(rx0+bw*0.30,-th*0.60,rx1+size*0.30,-th);c.quadraticCurveTo(rx1+size*0.04,-th*0.55,rx1,0)}
+        c.lineTo(w-r,0);c.quadraticCurveTo(w,0,w,r);
+        c.lineTo(w,h-r);
+        if(tail==="r"){c.quadraticCurveTo(w+size*0.02,h-r*0.05,w+th*0.72,h+size*0.34);c.quadraticCurveTo(w-r*0.35,h+size*0.16,w-r-sb,h)}
+        else c.quadraticCurveTo(w,h,w-r,h);
+        if(tail==="br"){c.lineTo(rx1,h);c.quadraticCurveTo(rx1+size*0.04,h+th*0.55,rx1+size*0.30,h+th);c.quadraticCurveTo(rx0+bw*0.30,h+th*0.60,rx0,h)}
+        if(tail==="bl"){c.lineTo(lx1,h);c.quadraticCurveTo(lx1-bw*0.30,h+th*0.60,lx0-size*0.30,h+th);c.quadraticCurveTo(lx0-size*0.04,h+th*0.55,lx0,h)}
+        c.lineTo(tail==="l"?r+sb:r,h);
+        if(tail==="l"){c.quadraticCurveTo(r*0.35,h+size*0.16,-th*0.72,h+size*0.34);c.quadraticCurveTo(-size*0.02,h-r*0.05,0,h-r)}
+        else c.quadraticCurveTo(0,h,0,h-r);
         c.lineTo(0,r);c.quadraticCurveTo(0,0,r,0);
         c.closePath();
       }
       function thinkDots(c,spec,w,h,size){
         var t=spec.tail;if(spec.shape!=="think"||t==="none")return [];
-        var pts=t==="bl"?[[w*0.16,h+size*0.30,size*0.20],[w*0.06,h+size*0.68,size*0.12]]:t==="br"?[[w*0.84,h+size*0.30,size*0.20],[w*0.94,h+size*0.68,size*0.12]]:t==="l"?[[-size*0.30,h*0.62,size*0.20],[-size*0.70,h*0.80,size*0.12]]:[[w+size*0.30,h*0.62,size*0.20],[w+size*0.70,h*0.80,size*0.12]];
+        var pts=t==="tl"?[[w*0.16,-size*0.30,size*0.20],[w*0.06,-size*0.68,size*0.12]]:t==="tr"?[[w*0.84,-size*0.30,size*0.20],[w*0.94,-size*0.68,size*0.12]]:t==="bl"?[[w*0.16,h+size*0.30,size*0.20],[w*0.06,h+size*0.68,size*0.12]]:t==="br"?[[w*0.84,h+size*0.30,size*0.20],[w*0.94,h+size*0.68,size*0.12]]:t==="l"?[[-size*0.30,h*0.62,size*0.20],[-size*0.70,h*0.80,size*0.12]]:[[w+size*0.30,h*0.62,size*0.20],[w+size*0.70,h*0.80,size*0.12]];
         return pts;
       }
       function pinPath(c,cx,cy,r){
@@ -1304,11 +1406,12 @@
         });
         roundGlyphJob=job;
       }
-      function drawSubject(c){
-        if(!subjectImage)return;
-        var base=HEIGHT/subjectImage.height,sc=base*subject.scale/100;
-        var w=subjectImage.width*sc,h=subjectImage.height*sc;
-        c.drawImage(subjectImage,subject.x-w/2,subject.y-h/2,w,h);
+      function drawSubject(c,front){
+        subjects.forEach(function(sj){
+          if(!sj.image||(front!==undefined&&sj.front!==front))return;
+          var sc=HEIGHT/sj.image.height*sj.scale/100,w=sj.image.width*sc,h=sj.image.height*sc;
+          c.drawImage(sj.image,sj.x-w/2,sj.y-h/2,w,h);
+        });
       }
       function drawActivity(c){
         if(!activity.on)return;
@@ -1334,10 +1437,10 @@
         loadRoundGlyphs();
         ctx.clearRect(0,0,WIDTH,HEIGHT);
         drawBackground(ctx);
-        if(!subject.front)drawSubject(ctx);
+        drawSubject(ctx,false);
         layerBoxes=drawTextLayers(ctx);
         checkTextBoxes(layerBoxes);
-        if(subject.front)drawSubject(ctx);
+        drawSubject(ctx,true);
         drawActivity(ctx);
         if(assetState.formal){
           drawFrameLayer();
@@ -1500,7 +1603,7 @@
             cornerTextColor:$("cornerTextColor").value
           },
           textLayers:JSON.parse(JSON.stringify(textLayers)),
-          subject:Object.assign({},subject),
+          subject:subjectState(subjects[0]),subjects:subjects.map(subjectState),
           activity:Object.assign({},activity)
         };
       }
@@ -1516,7 +1619,7 @@
           if(l.weight!==undefined&&(!Number.isFinite(Number(l.weight))||Number(l.weight)<200||Number(l.weight)>900))throw new Error(LAYER_NAMES[key]+"字的粗細要在 200～900。");
           if(l.boxColor&&l.boxColor!=="auto"&&!BOX_COLORS[l.boxColor])throw new Error(LAYER_NAMES[key]+"框底色只能選頻道色。");
           if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
-          if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
+          if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","tl","tr","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
           if(!Number.isFinite(size)||size<30||size>280||!Number.isFinite(x)||x<0||x>1920||!Number.isFinite(y)||y<0||y>1080||!Number.isFinite(tilt)||tilt<-45||tilt>45||!Number.isFinite(skew)||skew<-20||skew>20)throw new Error(LAYER_NAMES[key]+"字級或座標超出範圍。");
         });
         return layers;
@@ -1527,8 +1630,10 @@
         var zoom=Number(snapshot.fields.zoom),x=Number(snapshot.fields.positionX),y=Number(snapshot.fields.positionY);
         if(!Number.isFinite(zoom)||zoom<20||zoom>220||!Number.isFinite(x)||x<-100||x>100||!Number.isFinite(y)||y<-100||y>100)throw new Error("縮放或位置超出允許範圍。");
         validateTextLayers(snapshot.textLayers);
-        var sj=snapshot.subject;
-        if(sj&&(typeof sj!=="object"||!(Number(sj.scale)>=10&&Number(sj.scale)<=250)||!(Number(sj.x)>=0&&Number(sj.x)<=1920)||!(Number(sj.y)>=0&&Number(sj.y)<=1080)))throw new Error("主體大小或位置超出範圍。");
+        if(snapshot.subjects!==undefined&&(!Array.isArray(snapshot.subjects)||snapshot.subjects.length>3))throw new Error("主體設定格式不對。");
+        [snapshot.subject].concat(snapshot.subjects||[]).forEach(function(sj){
+          if(sj&&(typeof sj!=="object"||!(Number(sj.scale)>=10&&Number(sj.scale)<=250)||!(Number(sj.x)>=0&&Number(sj.x)<=1920)||!(Number(sj.y)>=0&&Number(sj.y)<=1080)))throw new Error("主體大小或位置超出範圍。");
+        });
         var av=snapshot.activity;
         if(av&&(typeof av!=="object"||!(Number(av.scale)>=5&&Number(av.scale)<=150)||!(Number(av.x)>=0&&Number(av.x)<=1920)||!(Number(av.y)>=0&&Number(av.y)<=1080)||(av.badge!==undefined&&(typeof av.badge!=="string"||av.badge.length>8))))throw new Error("活動層設定超出範圍。");
         return snapshot;
@@ -1550,7 +1655,7 @@
           });
           loadLayerFields();
         }
-        if(snapshot.subject){subject={scale:Number(snapshot.subject.scale),x:Number(snapshot.subject.x),y:Number(snapshot.subject.y),front:Boolean(snapshot.subject.front)};syncSubjectFields()}
+        (function(){var list=Array.isArray(snapshot.subjects)?snapshot.subjects:[snapshot.subject];subjects.forEach(function(sj,i){var v=list[i];if(v){sj.scale=Number(v.scale);sj.x=Number(v.x);sj.y=Number(v.y);sj.front=Boolean(v.front)}else if(snapshot.subject||snapshot.subjects){sj.scale=100;sj.x=SUBJECT_X[i];sj.y=540;sj.front=false}});if(typeof syncSubjectFields==="function")syncSubjectFields()})();
         if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge)};syncActivityFields()}
         else{activity={on:false,scale:40,x:1560,y:760,badge:"抽獎"};syncActivityFields()}
         updateLabels();updateCornerControls();syncDownloadState();draw();
@@ -1638,11 +1743,12 @@
         $("cornerTextPreset").value="";
         draw();
       });
-      document.querySelectorAll("[data-text-layer]").forEach(function(button){button.addEventListener("click",function(){selectLayer(button.dataset.textLayer)})});
+      document.querySelectorAll("[data-text-layer]").forEach(function(button){button.addEventListener("click",function(){if(!isMobileView())handlesOn=true;selectLayer(button.dataset.textLayer);if(!isMobileView()&&!layerBoxes[currentLayer]){var t=$("layerText");if(t)t.focus()}})});
       document.querySelectorAll("[data-text-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.textStyle)})});
       document.querySelectorAll("[data-text-align]").forEach(function(button){button.addEventListener("click",function(){setLayerAlign(button.dataset.textAlign)})});
       document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.addEventListener("click",function(){setBubble("shape",button.dataset.bubbleShape)})});
       document.querySelectorAll("[data-text-font]").forEach(function(button){button.addEventListener("click",function(){setLayerFont(button.dataset.textFont)})});
+      document.querySelectorAll("[data-template]").forEach(function(button){button.addEventListener("click",function(){applyTemplate(button.dataset.template)})});
       document.querySelectorAll("[data-layout-preset]").forEach(function(button){button.addEventListener("click",function(){applyLayoutPreset(button.dataset.layoutPreset)})});
       document.querySelectorAll("[data-frame-part]").forEach(function(button){button.addEventListener("click",function(){toggleFramePart(button.dataset.framePart)})});
       document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
@@ -1651,6 +1757,75 @@
         $(id).addEventListener("input",function(){readLayerFields(id==="layerText");updateLabels();draw()});
       });
       function isMobileView(){return window.matchMedia("(max-width:1120px)").matches}
+      function placeEditBar(){
+        var bar=$("editBar"),wide=!isMobileView(),layers=bar.parentNode.querySelector?document.querySelector(".eb-layers"):null;
+        if(wide){
+          if(layers.parentNode!==$("editBarSlot"))$("editBarSlot").appendChild(layers);
+          if(bar.parentNode!==$("editPopBody"))$("editPopBody").appendChild(bar);
+        }else{
+          if(layers.parentNode!==bar)bar.insertBefore(layers,bar.firstChild);
+          if(bar.parentNode!==$("editBarHome"))$("editBarHome").appendChild(bar);
+        }
+        bar.classList.toggle("is-compact",wide);
+        $("editBarSlot").classList.toggle("edit-bar",wide);$("editBarSlot").classList.toggle("is-compact",wide);
+        syncPop(true);
+      }
+      var popKey=null,popPinned=false,popDrag=null,popHadBox=false;
+      function syncPop(force){
+        var pop=$("editPop");if(!pop)return;
+        if(isMobileView()||!handlesOn){pop.hidden=true;popKey=null;return}
+        var was=pop.hidden;pop.hidden=false;
+        $("editPopName").textContent=LAYER_NAMES[currentLayer];
+        var has=Boolean(layerBoxes[currentLayer]);
+        if(was||popKey!==currentLayer){popKey=currentLayer;popPinned=false;placePop()}else if(!popPinned&&(force||(has&&!popHadBox)||popCovers()))placePop();
+        popHadBox=has;
+      }
+      function popCovers(){
+        if((typeof dragState!=="undefined"&&dragState)||(typeof handleDrag!=="undefined"&&handleDrag))return false;
+        var box=layerBoxes[currentLayer],c=$("canvas").getBoundingClientRect();if(!box||!c.width)return false;
+        var k=c.width/WIDTH,p=$("editPop").getBoundingClientRect();
+        return p.left<c.left+(box.cx+box.w/2)*k&&p.right>c.left+(box.cx-box.w/2)*k&&p.top<c.top+(box.cy+box.h/2)*k&&p.bottom>c.top+(box.cy-box.h/2)*k;
+      }
+      function placePop(){
+        var pop=$("editPop"),c=$("canvas").getBoundingClientRect(),box=layerBoxes[currentLayer],k=c.width/WIDTH,r;
+        if(box&&c.width)r={left:c.left+(box.cx-box.w/2)*k,right:c.left+(box.cx+box.w/2)*k,top:c.top+(box.cy-box.h/2)*k,bottom:c.top+(box.cy+box.h/2)*k};
+        else r={left:c.left+c.width/2,right:c.left+c.width/2,top:c.top+16,bottom:c.top+16};
+        var w=pop.offsetWidth,h=pop.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,g=26,x,y;
+        if(r.right+g+w<=vw-8){x=r.right+g;y=r.top}
+        else if(r.left-g-w>=8){x=r.left-g-w;y=r.top}
+        else{x=Math.min(Math.max(8,r.left),vw-w-8);y=(r.bottom+60+h<=vh-8)?r.bottom+60:r.top-60-h}
+        pop.style.left=Math.round(x)+"px";pop.style.top=Math.round(Math.min(Math.max(8,y),vh-h-8))+"px";
+      }
+      (function(){
+        var head=document.querySelector("#editPop .edit-pop-head"),pop=$("editPop");
+        head.addEventListener("pointerdown",function(event){
+          if(event.target.closest("button"))return;
+          var r=pop.getBoundingClientRect();popDrag={id:event.pointerId,dx:event.clientX-r.left,dy:event.clientY-r.top};
+          try{head.setPointerCapture(event.pointerId)}catch(e){}
+          event.preventDefault();
+        });
+        head.addEventListener("pointermove",function(event){
+          if(!popDrag||event.pointerId!==popDrag.id)return;
+          var w=pop.offsetWidth,h=pop.offsetHeight;
+          pop.style.left=Math.round(Math.min(Math.max(8,event.clientX-popDrag.dx),window.innerWidth-w-8))+"px";
+          pop.style.top=Math.round(Math.min(Math.max(8,event.clientY-popDrag.dy),window.innerHeight-h-8))+"px";
+          popPinned=true;
+        });
+        var end=function(event){if(popDrag&&event.pointerId===popDrag.id)popDrag=null};
+        head.addEventListener("pointerup",end);head.addEventListener("pointercancel",end);
+      })();
+      $("editPopClose").addEventListener("click",function(){handlesOn=false;updateHandles()});
+      window.addEventListener("pointerup",function(event){if(event.target&&event.target.closest&&event.target.closest("#editPop"))return;setTimeout(function(){syncPop(true)},0)});
+      window.addEventListener("resize",function(){popPinned=false;syncPop(true)});
+      window.addEventListener("scroll",function(){syncPop(true)},true);
+      function setEditExtras(open){
+        $("editBar").classList.toggle("extras-off",!open);
+        $("ebMore").setAttribute("aria-expanded",open?"true":"false");
+        $("ebMore").textContent=open?"收起 ▴":"更多 ▾";$("ebMore").title=open?"收起顏色、外框、對話框設定":"顏色、外框、對話框外形與尾巴";
+      }
+      $("ebMore").addEventListener("click",function(){setEditExtras($("editBar").classList.contains("extras-off"))});
+      setEditExtras(true);
+      placeEditBar();window.matchMedia("(max-width:1120px)").addEventListener("change",placeEditBar);
       function clampNum(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
       function pushLayerToFields(){
         var l=textLayers[currentLayer];
@@ -1658,6 +1833,7 @@
         updateLabels();syncSheet();
       }
       function updateHandles(){
+        syncPop();
         var ov=$("layerHandles");if(!ov)return;
         var box=handlesOn?layerBoxes[currentLayer]:null,c=$("canvas");
         c.classList.toggle("is-editing",Boolean(box));
@@ -1773,6 +1949,7 @@
         document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===fontKey(l))});
         document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(BOX_COLORS[l.boxColor]?l.boxColor:"auto"))});
         $("sheetBoxRow").hidden=currentLayer==="title";
+        $("sheetBubbleRows").hidden=currentLayer.indexOf("bubble")!==0;
         $("sheetSize").value=String(l.size);$("sheetSizeValue").textContent=String(l.size);
         $("sheetWeight").value=String(l.weight||900);$("sheetWeightValue").textContent=String(l.weight||900);
       }
@@ -1871,21 +2048,26 @@
       updateCornerControls();
       draw();
       function syncSubjectFields(){
+        var subject=subjects[sIdx];
         $("subjectScale").value=String(subject.scale);$("subjectX").value=String(subject.x);$("subjectY").value=String(subject.y);
         $("subjectScaleValue").textContent=subject.scale+"%";$("subjectXValue").textContent=String(subject.x);$("subjectYValue").textContent=String(subject.y);
         document.querySelectorAll("[data-subject-order]").forEach(function(b){b.classList.toggle("is-active",b.dataset.subjectOrder===(subject.front?"front":"back"))});
-        $("subjectControls").hidden=!subjectImage;
+        document.querySelectorAll("[data-subject-slot]").forEach(function(b){var i=Number(b.dataset.subjectSlot);b.classList.toggle("is-active",i===sIdx);b.textContent="主體 "+(i+1)+(subjects[i].image?" ●":"")});
+        document.querySelectorAll("[data-subject-pick]").forEach(function(l){l.hidden=Number(l.dataset.subjectPick)!==sIdx});
+        $("subjectName").textContent=subject.image?subject.name:"主體 "+(sIdx+1)+" 還沒放圖";
+        $("subjectControls").hidden=!subject.image;
       }
       function blobToImage(blob){
         return new Promise(function(resolve,reject){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){resolve(im)};im.onerror=function(){URL.revokeObjectURL(u);reject(new Error("圖片讀取失敗"))};im.src=u});
       }
-      function loadSubject(file){
+      function loadSubject(file,idx){
         if(!file||!/^image\/(png|webp)$/.test(file.type)){setStatus("主體請用去背的 PNG 或 WEBP。",true);return}
-        blobToImage(file).then(function(im){subjectImage=im;subjectBlob=file;$("subjectName").textContent=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false)}).catch(function(e){setStatus(e.message,true)});
+        var slot=subjects[idx===undefined?sIdx:idx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false)}).catch(function(e){setStatus(e.message,true)});
       }
-      $("subjectInput").addEventListener("change",function(e){loadSubject(e.target.files[0]);e.target.value=""});
-      ["subjectScale","subjectX","subjectY"].forEach(function(id){$(id).addEventListener("input",function(){subject.scale=Number($("subjectScale").value);subject.x=Number($("subjectX").value);subject.y=Number($("subjectY").value);syncSubjectFields();draw()})});
-      document.querySelectorAll("[data-subject-order]").forEach(function(b){b.addEventListener("click",function(){subject.front=b.dataset.subjectOrder==="front";syncSubjectFields();draw()})});
+      ["subjectInput","subjectInput2","subjectInput3"].forEach(function(id,i){$(id).addEventListener("change",function(e){loadSubject(e.target.files[0],i);e.target.value=""})});
+      ["subjectScale","subjectX","subjectY"].forEach(function(id){$(id).addEventListener("input",function(){var subject=subjects[sIdx];subject.scale=Number($("subjectScale").value);subject.x=Number($("subjectX").value);subject.y=Number($("subjectY").value);syncSubjectFields();draw()})});
+      document.querySelectorAll("[data-subject-slot]").forEach(function(b){b.addEventListener("click",function(){sIdx=Number(b.dataset.subjectSlot);syncSubjectFields()})});
+      document.querySelectorAll("[data-subject-order]").forEach(function(b){b.addEventListener("click",function(){subjects[sIdx].front=b.dataset.subjectOrder==="front";syncSubjectFields();draw()})});
       function syncActivityFields(){
         $("activityScale").value=String(activity.scale);$("activityX").value=String(activity.x);$("activityY").value=String(activity.y);
         $("activityScaleValue").textContent=activity.scale+"%";$("activityXValue").textContent=String(activity.x);$("activityYValue").textContent=String(activity.y);
@@ -1901,7 +2083,7 @@
       $("activityBadgeText").addEventListener("input",function(){activity.badge=this.value.slice(0,8);draw()});
       document.querySelectorAll("[data-activity-on]").forEach(function(b){b.addEventListener("click",function(){activity.on=b.dataset.activityOn==="1";syncActivityFields();draw()})});
       $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;$("activityName").textContent="未放獎品圖";syncActivityFields();draw()});
-      $("removeSubject").addEventListener("click",function(){subjectImage=null;subjectBlob=null;$("subjectName").textContent="未放主體";syncSubjectFields();draw()});
+      $("removeSubject").addEventListener("click",function(){subjects[sIdx].image=null;subjects[sIdx].blob=null;subjects[sIdx].name="";syncSubjectFields();draw()});
       function blobToDataUrl(blob){
         return new Promise(function(resolve,reject){if(!blob){resolve(null);return}var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error("圖片打包失敗"))};r.readAsDataURL(blob)});
       }
@@ -1910,8 +2092,8 @@
       }
       function fileStamp(){var d=new Date();return String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"_"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")}
       function saveProject(){
-        Promise.all([blobToDataUrl(sourceBlob),blobToDataUrl(subjectBlob),blobToDataUrl(cornerBlob),blobToDataUrl(activityBlob)]).then(function(r){
-          var payload={schema:"o-ne.thumbnail-project.v1",component_id:"THUMBNAIL-FRAME",saved_at:new Date().toISOString(),snapshot:thumbnailSnapshot(),images:{background:r[0],subject:r[1],corner:r[2],activity:r[3]}};
+        Promise.all([blobToDataUrl(sourceBlob),blobToDataUrl(subjects[0].blob),blobToDataUrl(cornerBlob),blobToDataUrl(activityBlob),blobToDataUrl(subjects[1].blob),blobToDataUrl(subjects[2].blob)]).then(function(r){
+          var payload={schema:"o-ne.thumbnail-project.v1",component_id:"THUMBNAIL-FRAME",saved_at:new Date().toISOString(),snapshot:thumbnailSnapshot(),images:{background:r[0],subject:r[1],subjects:[r[1],r[4],r[5]],corner:r[2],activity:r[3]}};
           saveDownload(new Blob([JSON.stringify(payload)],{type:"application/json"}),"O-Ne縮圖原始檔_"+fileStamp()+".json");
           setStatus("已存原始檔：背景、主體、字、框設定都在裡面，下次用「開原始檔」接著改。",false);
         }).catch(function(e){setStatus(e.message,true)});
@@ -1925,14 +2107,15 @@
           if(!p||p.schema!=="o-ne.thumbnail-project.v1"||!p.snapshot||!p.images)throw new Error("這不是 O-Ne 縮圖原始檔。");
           validateThumbnailSnapshot(p.snapshot);
           var ok=function(u){return u===null||u===undefined||(typeof u==="string"&&/^data:image\/(png|jpeg|webp);base64,/.test(u))};
-          if(!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner)||!ok(p.images.activity))throw new Error("原始檔裡的圖片格式不對。");
+          var sImgs=p.images.subjects===undefined?[p.images.subject]:p.images.subjects;
+          if(!Array.isArray(sImgs)||sImgs.length>3||!sImgs.every(ok)||!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner)||!ok(p.images.activity))throw new Error("原始檔裡的圖片格式不對。");
           var get=function(u){return u?dataUrlToBlob(u).then(function(b){return blobToImage(b).then(function(im){return {blob:b,image:im}})}):Promise.resolve(null)};
-          return Promise.all([get(p.images.background),get(p.images.subject),get(p.images.corner),get(p.images.activity)]).then(function(r){
+          return Promise.all([get(p.images.background),get(sImgs[0]),get(p.images.corner),get(p.images.activity),get(sImgs[1]),get(sImgs[2])]).then(function(r){
             releaseSource();
             sourceImage=r[0]?r[0].image:null;sourceBlob=r[0]?r[0].blob:null;
             $("fileName").textContent=sourceImage?"原始檔底圖｜"+sourceImage.naturalWidth+"×"+sourceImage.naturalHeight:"未選擇底圖｜將輸出透明背景";
-            subjectImage=r[1]?r[1].image:null;subjectBlob=r[1]?r[1].blob:null;
-            $("subjectName").textContent=subjectImage?"原始檔主體｜"+subjectImage.naturalWidth+"×"+subjectImage.naturalHeight:"未放主體";
+            [r[1],r[4],r[5]].forEach(function(v,i){subjects[i].image=v?v.image:null;subjects[i].blob=v?v.blob:null;subjects[i].name=v?"原始檔主體｜"+v.image.naturalWidth+"×"+v.image.naturalHeight:""});
+            sIdx=0;
             cornerCustomImage=r[2]?r[2].image:null;cornerBlob=r[2]?r[2].blob:null;if(cornerCustomImage)$("cornerImageName").textContent="原始檔角標圖｜"+cornerCustomImage.naturalWidth+"×"+cornerCustomImage.naturalHeight;
             activityImage=r[3]?r[3].image:null;activityBlob=r[3]?r[3].blob:null;
             $("activityName").textContent=activityImage?"原始檔獎品圖｜"+activityImage.naturalWidth+"×"+activityImage.naturalHeight:"未放獎品圖";
@@ -1948,7 +2131,7 @@
         var mk=function(fn){var c=document.createElement("canvas");c.width=WIDTH;c.height=HEIGHT;fn(c.getContext("2d"));return c};
         var parts=[];
         if(sourceImage)parts.push(["1背景",mk(function(c){drawBackground(c)})]);
-        if(subjectImage)parts.push(["2主體",mk(function(c){drawSubject(c)})]);
+        if(subjects.some(function(sj){return sj.image}))parts.push(["2主體",mk(function(c){drawSubject(c)})]);
         parts.push(["3字",mk(function(c){drawTextLayers(c)})]);
         if(activity.on&&(activityImage||String(activity.badge).trim()))parts.push(["4活動",mk(function(c){drawActivity(c)})]);
         if(assetState.formal)parts.push(["5框",mk(function(c){c.drawImage(frameCanvas,0,0,WIDTH,HEIGHT)})]);
