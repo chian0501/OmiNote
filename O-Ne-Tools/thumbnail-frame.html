@@ -1961,6 +1961,8 @@
       function histRestore(st){
         histBusy=true;
         try{
+          // 圖片被退回時清空對應的選檔欄，之後再選同一張圖才會重新載入
+          [["fileInput",sourceImage,st.src],["subjectInput",subjects[0].image,st.subj[0].image],["subjectInput2",subjects[1].image,st.subj[1].image],["subjectInput3",subjects[2].image,st.subj[2].image],["activityInput",activityImage,st.act],["cornerImageInput",cornerCustomImage,st.corner]].forEach(function(r){var el=$(r[0]);if(el&&r[1]!==r[2])try{el.value=""}catch(e){}});
           sourceImage=st.src;sourceBlob=st.srcBlob;$("fileName").textContent=st.srcName;
           st.subj.forEach(function(v,i){subjects[i].image=v.image;subjects[i].blob=v.blob;subjects[i].name=v.name});
           activityImage=st.act;activityBlob=st.actBlob;$("activityName").textContent=st.actName;
