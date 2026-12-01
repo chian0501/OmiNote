@@ -398,7 +398,9 @@
     }
   </style>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@900&family=Huninn&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&family=Huninn&display=swap">
 <link rel="stylesheet" href="./card-workspace-v1.css?v=1700">
 <script src="./card-direct-edit-v1.js?v=1400"></script>
 <script src="./card-workspace-v1.js?v=1700" defer></script>
@@ -595,6 +597,10 @@
             <button class="is-active" type="button" data-text-font="black">黑體</button>
             <button type="button" data-text-font="round">圓體</button>
           </div>
+          <div id="weightRow" hidden>
+            <label for="layerWeight">圓體粗細（200 細～900 最粗）</label>
+            <div class="range-row"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div>
+          </div>
           <div id="textLayerControls">
             <label for="layerText">文字（換行＝下一行，最多兩行）</label>
             <textarea id="layerText" class="field" maxlength="24" placeholder="在這裡打這一層的字"></textarea>
@@ -705,6 +711,7 @@
     <div class="sheet-row"><span>樣式</span><button type="button" data-sheet-style="A">A 金</button><button type="button" data-sheet-style="B">B 紅</button><button type="button" data-sheet-style="C">C 青</button></div>
     <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button></div>
     <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="round">圓體</button></div>
+    <div class="sheet-row" id="sheetWeightRow" hidden><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="圓體粗細"><output id="sheetWeightValue">900</output></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
     <p class="sheet-tip">在圖上直接拖字移動。↻ 拉著轉彎、⇆ 左右拉變斜、⤡ 拉角落放大縮小；兩根手指也可以縮放和轉。</p>
     <button type="button" id="sheetMore">更多設定（重點字、對話框外形、對齊…）</button>
@@ -823,6 +830,7 @@
         document.querySelectorAll("[data-text-style]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textStyle===layer.style)});
         document.querySelectorAll("[data-text-font]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textFont===(layer.font==="round"?"round":"black"))});
         document.querySelectorAll("[data-text-align]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textAlign===layer.align)});
+        $("weightRow").hidden=layer.font!=="round";$("layerWeight").value=String(layer.weight||900);$("layerWeightValue").textContent=String(layer.weight||900);
         $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
         $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
         var isBubble=currentLayer.indexOf("bubble")===0;
@@ -1079,7 +1087,7 @@
         if(!lines.length)return null;
         var size=layer.size,spec=layerSpec(key,layer);
         target.save();
-        target.font="900 "+size+"px "+(layer.font==="round"?ROUND_FONT:TITLE_FONT);
+        target.font=(layer.font==="round"?(layer.weight||900):900)+" "+size+"px "+(layer.font==="round"?ROUND_FONT:TITLE_FONT);
         target.textBaseline="alphabetic";target.textAlign="left";target.lineJoin="round";target.miterLimit=2;
         var widths=lines.map(function(line){return target.measureText(line).width});
         var textW=Math.max.apply(null,widths),textH=spec.lineHeight*lines.length;
@@ -1407,6 +1415,7 @@
           var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt),skew=Number(l.skew||0);
           if(l.frame&&(typeof l.frame!=="object"||Object.keys(l.frame).some(function(k){return !["inner","ring","outer","box"].includes(k)||typeof l.frame[k]!=="boolean"})))throw new Error(LAYER_NAMES[key]+"框設定不正確。");
           if(l.font!==undefined&&!["black","round"].includes(l.font))throw new Error(LAYER_NAMES[key]+"字體只能選黑體或圓體。");
+          if(l.weight!==undefined&&(!Number.isFinite(Number(l.weight))||Number(l.weight)<200||Number(l.weight)>900))throw new Error(LAYER_NAMES[key]+"圓體粗細要在 200～900。");
           if(l.boxColor&&l.boxColor!=="auto"&&!BOX_COLORS[l.boxColor])throw new Error(LAYER_NAMES[key]+"框底色只能選頻道色。");
           if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
           if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
@@ -1433,7 +1442,7 @@
         if(snapshot.textLayers){
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
-            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:l.font==="round"?"round":"black",boxColor:BOX_COLORS[l.boxColor]?l.boxColor:""};if(l.font==="round")ensureRoundFont();
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:l.font==="round"?"round":"black",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:""};if(l.font==="round")ensureRoundFont();
             if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
@@ -1660,6 +1669,7 @@
         document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(BOX_COLORS[l.boxColor]?l.boxColor:"auto"))});
         $("sheetBoxRow").hidden=currentLayer==="title";
         $("sheetSize").value=String(l.size);$("sheetSizeValue").textContent=String(l.size);
+        $("sheetWeightRow").hidden=l.font!=="round";$("sheetWeight").value=String(l.weight||900);$("sheetWeightValue").textContent=String(l.weight||900);
       }
       function openSheet(){
         if(!isMobileView())return;
@@ -1686,6 +1696,12 @@
         $("layerText").value=this.value;
         $("layerText").dispatchEvent(new Event("input"));
         syncSheet();
+      });
+      $("layerWeight").addEventListener("input",function(){
+        textLayers[currentLayer].weight=Number(this.value);$("layerWeightValue").textContent=this.value;syncSheet();draw();
+      });
+      $("sheetWeight").addEventListener("input",function(){
+        $("layerWeight").value=this.value;$("layerWeight").dispatchEvent(new Event("input"));
       });
       $("sheetSize").addEventListener("input",function(){
         $("layerSize").value=this.value;
