@@ -19,6 +19,10 @@
       --yellow:#ffbe37;
       --danger:#ff7770;
     }
+    @font-face{font-family:"O-Ne Soft";src:url("./assets/GenJyuu-Regular-O-Ne.woff2") format("woff2");font-weight:100 449;font-display:block}
+    @font-face{font-family:"O-Ne Soft";src:url("./assets/GenJyuu-Medium-O-Ne.woff2") format("woff2");font-weight:450 649;font-display:block}
+    @font-face{font-family:"O-Ne Soft";src:url("./assets/GenJyuu-Bold-O-Ne.woff2") format("woff2");font-weight:650 849;font-display:block}
+    @font-face{font-family:"O-Ne Soft";src:url("./assets/GenJyuu-Heavy-O-Ne.woff2") format("woff2");font-weight:850 900;font-display:block}
     @font-face{font-family:"O-Ne Title";src:url("./assets/NotoSansTC-O-Ne.woff?v=130") format("woff");font-style:normal;font-weight:100 900;font-display:block}
     .segmented.text-fonts{grid-template-columns:repeat(2,1fr)}
     .segmented.text-styles{grid-template-columns:repeat(4,1fr)}
@@ -361,6 +365,8 @@
       text-align:center;
       pointer-events:none;
     }
+    .project-open{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+    .project-row{flex-wrap:wrap}
     .export-bar{
       display:flex;
       align-items:center;
@@ -398,7 +404,9 @@
     }
   </style>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@900&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&family=Huninn&display=swap">
 <link rel="stylesheet" href="./card-workspace-v1.css?v=1700">
 <script src="./card-direct-edit-v1.js?v=1400"></script>
 <script src="./card-workspace-v1.js?v=1700" defer></script>
@@ -474,6 +482,37 @@
             <label class="upload-button">選擇底圖<input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp"></label>
             <small>底圖可不選；輸出固定為 16:9、1920×1080 PNG。</small>
             <div id="fileName" class="file-name">未選擇底圖｜將輸出透明背景</div>
+          </div>
+        </div>
+
+        <div class="section" id="projectSection">
+          <div class="section-title"><strong>原始檔與分層</strong><span>背景／主體／字／框</span></div>
+          <div class="note">「存原始檔」會把背景圖、主體圖、所有字和框的設定包成一個檔，下次打開接著改，不用重畫。「輸出分層 PNG」會各層各給一張透明圖，加一張合成圖。</div>
+          <div class="button-row project-row">
+            <button id="projectSave" class="button" type="button">💾 存原始檔</button>
+            <label class="button secondary project-open">📂 開原始檔<input id="projectInput" type="file" accept=".json,application/json" hidden></label>
+            <button id="layersBtn" class="button secondary" type="button">🗂 輸出分層 PNG</button>
+          </div>
+        </div>
+
+        <div class="section" id="subjectSection">
+          <div class="section-title"><strong>主體圖層（選填）</strong><span>去背 PNG</span></div>
+          <div class="note">把人物或貓咪的去背 PNG 放這層，跟背景分開。之後換字、換背景，主體都不會被重畫。</div>
+          <label class="upload-button">選擇主體 PNG<input id="subjectInput" type="file" accept="image/png,image/webp"></label>
+          <div id="subjectName" class="file-name">未放主體</div>
+          <div id="subjectControls" hidden>
+            <label for="subjectScale">主體大小</label>
+            <div class="range-row"><input id="subjectScale" type="range" min="10" max="250" step="1" value="100"><output id="subjectScaleValue">100%</output></div>
+            <label for="subjectX">主體左右</label>
+            <div class="range-row"><input id="subjectX" type="range" min="0" max="1920" step="2" value="1300"><output id="subjectXValue">1300</output></div>
+            <label for="subjectY">主體上下</label>
+            <div class="range-row"><input id="subjectY" type="range" min="0" max="1080" step="2" value="540"><output id="subjectYValue">540</output></div>
+            <label>主體放哪一層</label>
+            <div class="segmented" role="group" aria-label="主體放哪一層">
+              <button class="is-active" type="button" data-subject-order="back">在字下面</button>
+              <button type="button" data-subject-order="front">蓋在字上面</button>
+            </div>
+            <div class="button-row"><button id="removeSubject" class="button secondary" type="button">移除主體</button></div>
           </div>
         </div>
 
@@ -592,8 +631,13 @@
           </div>
           <label>字體</label>
           <div class="segmented text-fonts" role="group" aria-label="字體">
-            <button class="is-active" type="button" data-text-font="black">黑體</button>
-            <button type="button" data-text-font="round">圓體</button>
+            <button class="is-active" type="button" data-text-font="black">思源黑體</button>
+            <button type="button" data-text-font="soft">思源柔黑</button>
+            <button type="button" data-text-font="round">昭源圓體</button>
+          </div>
+          <div id="weightRow">
+            <label for="layerWeight">字的粗細（200 細～900 最粗）</label>
+            <div class="range-row"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div>
           </div>
           <div id="textLayerControls">
             <label for="layerText">文字（換行＝下一行，最多兩行）</label>
@@ -704,7 +748,8 @@
     <textarea id="sheetText" maxlength="24" rows="2" placeholder="在這裡打字（換行＝第二行）"></textarea>
     <div class="sheet-row"><span>樣式</span><button type="button" data-sheet-style="A">A 金</button><button type="button" data-sheet-style="B">B 紅</button><button type="button" data-sheet-style="C">C 青</button></div>
     <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button></div>
-    <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="round">圓體</button></div>
+    <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="soft">柔黑</button><button type="button" data-sheet-font="round">圓體</button></div>
+    <div class="sheet-row" id="sheetWeightRow"><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="字的粗細"><output id="sheetWeightValue">900</output></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
     <p class="sheet-tip">在圖上直接拖字移動。↻ 拉著轉彎、⇆ 左右拉變斜、⤡ 拉角落放大縮小；兩根手指也可以縮放和轉。</p>
     <button type="button" id="sheetMore">更多設定（重點字、對話框外形、對齊…）</button>
@@ -740,7 +785,8 @@
       var cornerPanelImage=new Image();
       var cornerLogoImage=new Image();
       var memberPatchImage=new Image();
-      var sourceImage=null;
+      var sourceImage=null,sourceBlob=null,cornerBlob=null;
+      var subjectImage=null,subjectBlob=null,subject={scale:100,x:1300,y:540,front:false};
       var sourceObjectUrl="";
       var cornerCustomImage=null;
       var cornerImageObjectUrl="";
@@ -751,12 +797,16 @@
 
       var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
-      var ROUND_FONT='"Zen Maru Gothic","O-Ne Title","Noto Sans TC",sans-serif';
-      function ensureRoundFont(){if(document.fonts&&document.fonts.load)document.fonts.load('900 100px "Zen Maru Gothic"',"圓體三妹颱風").then(function(){draw()}).catch(function(){})}
+      var SOFT_FONT='"O-Ne Soft","O-Ne Title","Noto Sans TC",sans-serif';
+      var FONT_KEYS=["black","soft","round"];
+      function fontKey(l){return FONT_KEYS.includes(l&&l.font)?l.font:"black"}
+      var ROUND_FONT='"Chiron GoRound TC",Huninn,"O-Ne Title","Noto Sans TC",sans-serif';
+      if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){if(typeof draw==="function")draw()});
+      function ensureRoundFont(){if(document.fonts&&document.fonts.load)Promise.allSettled([document.fonts.load('900 100px "Chiron GoRound TC"',"圓體三妹颱風"),document.fonts.load('400 100px Huninn',"她癱瘓")]).then(function(){draw()}).catch(function(){})}
       function boldFill(target,text,x,y,layer,size){
         target.fillText(text,x,y);
       }
-      function setLayerFont(value){if(!["black","round"].includes(value))return;textLayers[currentLayer].font=value;if(value==="round")ensureRoundFont();loadLayerFields();draw()}
+      function setLayerFont(value){if(!FONT_KEYS.includes(value))return;textLayers[currentLayer].font=value;if(value==="round")ensureRoundFont();loadLayerFields();draw()}
       var TITLE_STYLES={
         A:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_GOLD,0.28],[C_BROWN,0.14]]},
         B:{fill:C_CREAM,passes:[[C_BROWN,0.32],[C_RED,0.28],[C_BROWN,0.14]]},
@@ -820,8 +870,9 @@
         var layer=textLayers[currentLayer];
         document.querySelectorAll("[data-text-layer]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textLayer===currentLayer)});
         document.querySelectorAll("[data-text-style]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textStyle===layer.style)});
-        document.querySelectorAll("[data-text-font]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textFont===(layer.font==="round"?"round":"black"))});
+        document.querySelectorAll("[data-text-font]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textFont===fontKey(layer))});
         document.querySelectorAll("[data-text-align]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textAlign===layer.align)});
+        $("layerWeight").value=String(layer.weight||900);$("layerWeightValue").textContent=String(layer.weight||900);
         $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
         $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
         var isBubble=currentLayer.indexOf("bubble")===0;
@@ -1078,7 +1129,7 @@
         if(!lines.length)return null;
         var size=layer.size,spec=layerSpec(key,layer);
         target.save();
-        target.font="900 "+size+"px "+(layer.font==="round"?ROUND_FONT:TITLE_FONT);
+        target.font=(layer.weight||900)+" "+size+"px "+({black:TITLE_FONT,soft:SOFT_FONT,round:ROUND_FONT})[fontKey(layer)];
         target.textBaseline="alphabetic";target.textAlign="left";target.lineJoin="round";target.miterLimit=2;
         var widths=lines.map(function(line){return target.measureText(line).width});
         var textW=Math.max.apply(null,widths),textH=spec.lineHeight*lines.length;
@@ -1216,8 +1267,45 @@
           drawContainedImage(cornerCustomImage,box,8);
         }
       }
+      var roundTextLoaded={},roundGlyphJob=null;
+      function loadRoundGlyphs(){
+        if(!document.fonts||!document.fonts.load)return;
+        var chars="";
+        Object.keys(textLayers).forEach(function(k){var l=textLayers[k];if(l&&l.font==="round")chars+=String(l.text||"")+String(l.highlight||"");
+          if(l&&l.font==="soft"){var sk="soft"+(l.weight||900);if(!roundTextLoaded[sk]){roundTextLoaded[sk]=1;document.fonts.load((l.weight||900)+' 100px "O-Ne Soft"',"柔").then(function(){draw()},function(){delete roundTextLoaded[sk]})}}});
+        var need="";
+        Array.from(chars).forEach(function(c){if(c.trim()&&!roundTextLoaded[c]){roundTextLoaded[c]=1;need+=c}});
+        if(!need)return;
+        var job=Promise.allSettled([document.fonts.load('900 100px "Chiron GoRound TC"',need),document.fonts.load('400 100px Huninn',need)]).then(function(r){
+          if(roundGlyphJob===job)roundGlyphJob=null;
+          if(r.every(function(x){return x.status==="rejected"})){Array.from(need).forEach(function(c){delete roundTextLoaded[c]});return}
+          draw();
+        });
+        roundGlyphJob=job;
+      }
+      function drawSubject(c){
+        if(!subjectImage)return;
+        var base=HEIGHT/subjectImage.height,sc=base*subject.scale/100;
+        var w=subjectImage.width*sc,h=subjectImage.height*sc;
+        c.drawImage(subjectImage,subject.x-w/2,subject.y-h/2,w,h);
+      }
       function draw(){
+        loadRoundGlyphs();
         ctx.clearRect(0,0,WIDTH,HEIGHT);
+        drawBackground(ctx);
+        if(!subject.front)drawSubject(ctx);
+        layerBoxes=drawTextLayers(ctx);
+        checkTextBoxes(layerBoxes);
+        if(subject.front)drawSubject(ctx);
+        if(assetState.formal){
+          drawFrameLayer();
+          ctx.drawImage(frameCanvas,0,0,WIDTH,HEIGHT);
+        }
+        $("emptyHint").hidden=Boolean(sourceImage);
+        drawMiniPreviews();
+        updateHandles();
+      }
+      function drawBackground(ctx){
         if(sourceImage){
           ctx.fillStyle=$("backgroundColor").value;
           ctx.fillRect(0,0,WIDTH,HEIGHT);
@@ -1233,15 +1321,6 @@
           var y=(HEIGHT-drawHeight)/2-(Number($("positionY").value)/100)*(deltaY/2);
           ctx.drawImage(sourceImage,x,y,drawWidth,drawHeight);
         }
-        layerBoxes=drawTextLayers(ctx);
-        checkTextBoxes(layerBoxes);
-        if(assetState.formal){
-          drawFrameLayer();
-          ctx.drawImage(frameCanvas,0,0,WIDTH,HEIGHT);
-        }
-        $("emptyHint").hidden=Boolean(sourceImage);
-        drawMiniPreviews();
-        updateHandles();
       }
       function resetAdjustments(){
         $("zoom").value="100";
@@ -1293,7 +1372,7 @@
       }
       function removeImage(){
         releaseSource();
-        sourceImage=null;
+        sourceImage=null;sourceBlob=null;
         $("fileInput").value="";
         $("fileName").textContent="未選擇底圖｜將輸出透明背景";
         syncDownloadState();
@@ -1309,7 +1388,7 @@
         sourceObjectUrl=URL.createObjectURL(file);
         var image=new Image();
         image.onload=function(){
-          sourceImage=image;
+          sourceImage=image;sourceBlob=file;
           $("fileName").textContent=file.name+"｜"+image.naturalWidth+"×"+image.naturalHeight;
           syncDownloadState();
           resetAdjustments();
@@ -1330,14 +1409,14 @@
         cornerImageObjectUrl=URL.createObjectURL(file);
         var image=new Image();
         image.onload=function(){
-          cornerCustomImage=image;
+          cornerCustomImage=image;cornerBlob=file;
           $("cornerImageName").textContent=file.name+"｜"+image.naturalWidth+"×"+image.naturalHeight;
           draw();
           setStatus("角標圖片已載入；會依角標空間等比例縮放。",false);
         };
         image.onerror=function(){
           releaseCornerImage();
-          cornerCustomImage=null;
+          cornerCustomImage=null;cornerBlob=null;
           setStatus("角標圖片讀取失敗，請換一個檔案再試。",true);
         };
         image.src=cornerImageObjectUrl;
@@ -1345,6 +1424,7 @@
       function download(){
         if(!frameAssetsReady())return;
         draw();
+        if(roundGlyphJob){var wait=roundGlyphJob;setStatus("圓體字載入中，載完自動輸出…");wait.then(function(){download()});return}
         canvas.toBlob(function(blob){
           if(!blob){
             setStatus("PNG 產生失敗，請重新整理後再試。",true);
@@ -1377,7 +1457,8 @@
             cornerText:$("cornerText").value,
             cornerTextColor:$("cornerTextColor").value
           },
-          textLayers:JSON.parse(JSON.stringify(textLayers))
+          textLayers:JSON.parse(JSON.stringify(textLayers)),
+          subject:Object.assign({},subject)
         };
       }
       function validateTextLayers(layers){
@@ -1388,7 +1469,8 @@
           if(!["none","A","B","C"].includes(l.style)||!["left","center","right"].includes(l.align)||typeof l.text!=="string")throw new Error(LAYER_NAMES[key]+"設定不正確。");
           var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt),skew=Number(l.skew||0);
           if(l.frame&&(typeof l.frame!=="object"||Object.keys(l.frame).some(function(k){return !["inner","ring","outer","box"].includes(k)||typeof l.frame[k]!=="boolean"})))throw new Error(LAYER_NAMES[key]+"框設定不正確。");
-          if(l.font!==undefined&&!["black","round"].includes(l.font))throw new Error(LAYER_NAMES[key]+"字體只能選黑體或圓體。");
+          if(l.font!==undefined&&!FONT_KEYS.includes(l.font))throw new Error(LAYER_NAMES[key]+"字體只能選思源黑體、思源柔黑或昭源圓體。");
+          if(l.weight!==undefined&&(!Number.isFinite(Number(l.weight))||Number(l.weight)<200||Number(l.weight)>900))throw new Error(LAYER_NAMES[key]+"字的粗細要在 200～900。");
           if(l.boxColor&&l.boxColor!=="auto"&&!BOX_COLORS[l.boxColor])throw new Error(LAYER_NAMES[key]+"框底色只能選頻道色。");
           if(l.hotColor&&l.hotColor!=="auto"&&!HOT_COLORS[l.hotColor])throw new Error(LAYER_NAMES[key]+"重點字顏色只能選頻道色。");
           if(key.indexOf("bubble")===0&&((l.shape&&!["talk","think","shout","ribbon"].includes(l.shape))||(l.tail&&!["bl","br","l","r","none"].includes(l.tail))))throw new Error(LAYER_NAMES[key]+"外形設定不正確。");
@@ -1402,6 +1484,8 @@
         var zoom=Number(snapshot.fields.zoom),x=Number(snapshot.fields.positionX),y=Number(snapshot.fields.positionY);
         if(!Number.isFinite(zoom)||zoom<20||zoom>220||!Number.isFinite(x)||x<-100||x>100||!Number.isFinite(y)||y<-100||y>100)throw new Error("縮放或位置超出允許範圍。");
         validateTextLayers(snapshot.textLayers);
+        var sj=snapshot.subject;
+        if(sj&&(typeof sj!=="object"||!(Number(sj.scale)>=10&&Number(sj.scale)<=250)||!(Number(sj.x)>=0&&Number(sj.x)<=1920)||!(Number(sj.y)>=0&&Number(sj.y)<=1080)))throw new Error("主體大小或位置超出範圍。");
         return snapshot;
       }
       function applyThumbnailSnapshot(snapshot){
@@ -1415,12 +1499,13 @@
         if(snapshot.textLayers){
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
-            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:l.font==="round"?"round":"black",boxColor:BOX_COLORS[l.boxColor]?l.boxColor:""};if(l.font==="round")ensureRoundFont();
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:FONT_KEYS.includes(l.font)?l.font:"black",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:""};if(l.font==="round")ensureRoundFont();
             if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
           loadLayerFields();
         }
+        if(snapshot.subject){subject={scale:Number(snapshot.subject.scale),x:Number(snapshot.subject.x),y:Number(snapshot.subject.y),front:Boolean(snapshot.subject.front)};syncSubjectFields()}
         updateLabels();updateCornerControls();syncDownloadState();draw();
       }
       function importThumbnail(payload){
@@ -1638,10 +1723,11 @@
         if(document.activeElement!==$("sheetText")||syncSheet.layer!==currentLayer)$("sheetText").value=l.text;
         syncSheet.layer=currentLayer;
         document.querySelectorAll("[data-sheet-style]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetStyle===l.style)});
-        document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===(l.font==="round"?"round":"black"))});
+        document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===fontKey(l))});
         document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(BOX_COLORS[l.boxColor]?l.boxColor:"auto"))});
         $("sheetBoxRow").hidden=currentLayer==="title";
         $("sheetSize").value=String(l.size);$("sheetSizeValue").textContent=String(l.size);
+        $("sheetWeight").value=String(l.weight||900);$("sheetWeightValue").textContent=String(l.weight||900);
       }
       function openSheet(){
         if(!isMobileView())return;
@@ -1668,6 +1754,12 @@
         $("layerText").value=this.value;
         $("layerText").dispatchEvent(new Event("input"));
         syncSheet();
+      });
+      $("layerWeight").addEventListener("input",function(){
+        textLayers[currentLayer].weight=Number(this.value);$("layerWeightValue").textContent=this.value;syncSheet();draw();
+      });
+      $("sheetWeight").addEventListener("input",function(){
+        $("layerWeight").value=this.value;$("layerWeight").dispatchEvent(new Event("input"));
       });
       $("sheetSize").addEventListener("input",function(){
         $("layerSize").value=this.value;
@@ -1731,6 +1823,81 @@
       updateLabels();
       updateCornerControls();
       draw();
+      function syncSubjectFields(){
+        $("subjectScale").value=String(subject.scale);$("subjectX").value=String(subject.x);$("subjectY").value=String(subject.y);
+        $("subjectScaleValue").textContent=subject.scale+"%";$("subjectXValue").textContent=String(subject.x);$("subjectYValue").textContent=String(subject.y);
+        document.querySelectorAll("[data-subject-order]").forEach(function(b){b.classList.toggle("is-active",b.dataset.subjectOrder===(subject.front?"front":"back"))});
+        $("subjectControls").hidden=!subjectImage;
+      }
+      function blobToImage(blob){
+        return new Promise(function(resolve,reject){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){resolve(im)};im.onerror=function(){URL.revokeObjectURL(u);reject(new Error("圖片讀取失敗"))};im.src=u});
+      }
+      function loadSubject(file){
+        if(!file||!/^image\/(png|webp)$/.test(file.type)){setStatus("主體請用去背的 PNG 或 WEBP。",true);return}
+        blobToImage(file).then(function(im){subjectImage=im;subjectBlob=file;$("subjectName").textContent=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false)}).catch(function(e){setStatus(e.message,true)});
+      }
+      $("subjectInput").addEventListener("change",function(e){loadSubject(e.target.files[0]);e.target.value=""});
+      ["subjectScale","subjectX","subjectY"].forEach(function(id){$(id).addEventListener("input",function(){subject.scale=Number($("subjectScale").value);subject.x=Number($("subjectX").value);subject.y=Number($("subjectY").value);syncSubjectFields();draw()})});
+      document.querySelectorAll("[data-subject-order]").forEach(function(b){b.addEventListener("click",function(){subject.front=b.dataset.subjectOrder==="front";syncSubjectFields();draw()})});
+      $("removeSubject").addEventListener("click",function(){subjectImage=null;subjectBlob=null;$("subjectName").textContent="未放主體";syncSubjectFields();draw()});
+      function blobToDataUrl(blob){
+        return new Promise(function(resolve,reject){if(!blob){resolve(null);return}var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error("圖片打包失敗"))};r.readAsDataURL(blob)});
+      }
+      function saveDownload(blob,name){
+        var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
+      }
+      function fileStamp(){var d=new Date();return String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"_"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")}
+      function saveProject(){
+        Promise.all([blobToDataUrl(sourceBlob),blobToDataUrl(subjectBlob),blobToDataUrl(cornerBlob)]).then(function(r){
+          var payload={schema:"o-ne.thumbnail-project.v1",component_id:"THUMBNAIL-FRAME",saved_at:new Date().toISOString(),snapshot:thumbnailSnapshot(),images:{background:r[0],subject:r[1],corner:r[2]}};
+          saveDownload(new Blob([JSON.stringify(payload)],{type:"application/json"}),"O-Ne縮圖原始檔_"+fileStamp()+".json");
+          setStatus("已存原始檔：背景、主體、字、框設定都在裡面，下次用「開原始檔」接著改。",false);
+        }).catch(function(e){setStatus(e.message,true)});
+      }
+      function dataUrlToBlob(u){return fetch(u).then(function(res){return res.blob()})}
+      function openProject(file){
+        if(!file)return;
+        if(file.size>80*1024*1024){setStatus("原始檔太大（超過 80MB），請確認選對檔案。",true);return}
+        file.text().then(function(t){
+          var p=JSON.parse(t);
+          if(!p||p.schema!=="o-ne.thumbnail-project.v1"||!p.snapshot||!p.images)throw new Error("這不是 O-Ne 縮圖原始檔。");
+          validateThumbnailSnapshot(p.snapshot);
+          var ok=function(u){return u===null||u===undefined||(typeof u==="string"&&/^data:image\/(png|jpeg|webp);base64,/.test(u))};
+          if(!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner))throw new Error("原始檔裡的圖片格式不對。");
+          var get=function(u){return u?dataUrlToBlob(u).then(function(b){return blobToImage(b).then(function(im){return {blob:b,image:im}})}):Promise.resolve(null)};
+          return Promise.all([get(p.images.background),get(p.images.subject),get(p.images.corner)]).then(function(r){
+            releaseSource();
+            sourceImage=r[0]?r[0].image:null;sourceBlob=r[0]?r[0].blob:null;
+            $("fileName").textContent=sourceImage?"原始檔底圖｜"+sourceImage.naturalWidth+"×"+sourceImage.naturalHeight:"未選擇底圖｜將輸出透明背景";
+            subjectImage=r[1]?r[1].image:null;subjectBlob=r[1]?r[1].blob:null;
+            $("subjectName").textContent=subjectImage?"原始檔主體｜"+subjectImage.naturalWidth+"×"+subjectImage.naturalHeight:"未放主體";
+            cornerCustomImage=r[2]?r[2].image:null;cornerBlob=r[2]?r[2].blob:null;if(cornerCustomImage)$("cornerImageName").textContent="原始檔角標圖｜"+cornerCustomImage.naturalWidth+"×"+cornerCustomImage.naturalHeight;
+            applyThumbnailSnapshot(p.snapshot);syncSubjectFields();draw();
+            setStatus("原始檔已打開，可以接著改。",false);
+          });
+        }).catch(function(e){setStatus("開原始檔失敗："+e.message,true)});
+      }
+      function canvasBlob(c){return new Promise(function(resolve){c.toBlob(resolve,"image/png")})}
+      function exportLayers(){
+        if(!frameAssetsReady())return;
+        draw();
+        var mk=function(fn){var c=document.createElement("canvas");c.width=WIDTH;c.height=HEIGHT;fn(c.getContext("2d"));return c};
+        var parts=[];
+        if(sourceImage)parts.push(["1背景",mk(function(c){drawBackground(c)})]);
+        if(subjectImage)parts.push(["2主體",mk(function(c){drawSubject(c)})]);
+        parts.push(["3字",mk(function(c){drawTextLayers(c)})]);
+        if(assetState.formal)parts.push(["4框",mk(function(c){c.drawImage(frameCanvas,0,0,WIDTH,HEIGHT)})]);
+        parts.push(["0合成",canvas]);
+        var stamp=fileStamp(),i=0;
+        (function next(){
+          if(i>=parts.length){setStatus("分層 PNG 已輸出 "+parts.length+" 張（背景／主體／字／框／合成）。",false);return}
+          var part=parts[i++];
+          canvasBlob(part[1]).then(function(b){if(b)saveDownload(b,"O-Ne縮圖_"+stamp+"_"+part[0]+".png");setTimeout(next,450)});
+        })();
+      }
+      $("projectSave").addEventListener("click",saveProject);
+      $("projectInput").addEventListener("change",function(e){openProject(e.target.files[0]);e.target.value=""});
+      $("layersBtn").addEventListener("click",exportLayers);
       ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.4.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail});
     })();
   </script>
