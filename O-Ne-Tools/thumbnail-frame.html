@@ -495,6 +495,26 @@
           </div>
         </div>
 
+        <div class="section" id="activitySection">
+          <div class="section-title"><strong>活動層（選填）</strong><span>獎品圖＋抽獎角標</span></div>
+          <div class="note">抽獎集數用：放獎品的去背圖，加一個抽獎角標。整層可以一鍵關掉，不影響其他層。</div>
+          <div class="segmented" role="group" aria-label="活動層開關">
+            <button type="button" data-activity-on="1">顯示活動層</button>
+            <button class="is-active" type="button" data-activity-on="0">關掉</button>
+          </div>
+          <label class="upload-button">選擇獎品 PNG<input id="activityInput" type="file" accept="image/png,image/webp,image/jpeg"></label>
+          <div id="activityName" class="file-name">未放獎品圖</div>
+          <label for="activityBadgeText">角標文字（空白＝不顯示角標）</label>
+          <input id="activityBadgeText" class="field" maxlength="8" value="抽獎">
+          <label for="activityScale">獎品大小</label>
+          <div class="range-row"><input id="activityScale" type="range" min="5" max="150" step="1" value="40"><output id="activityScaleValue">40%</output></div>
+          <label for="activityX">左右</label>
+          <div class="range-row"><input id="activityX" type="range" min="0" max="1920" step="2" value="1560"><output id="activityXValue">1560</output></div>
+          <label for="activityY">上下</label>
+          <div class="range-row"><input id="activityY" type="range" min="0" max="1080" step="2" value="760"><output id="activityYValue">760</output></div>
+          <div class="button-row"><button id="removeActivity" class="button secondary" type="button">移除獎品圖</button></div>
+        </div>
+
         <div class="section" id="subjectSection">
           <div class="section-title"><strong>主體圖層（選填）</strong><span>去背 PNG</span></div>
           <div class="note">把人物或貓咪的去背 PNG 放這層，跟背景分開。之後換字、換背景，主體都不會被重畫。</div>
@@ -787,6 +807,7 @@
       var memberPatchImage=new Image();
       var sourceImage=null,sourceBlob=null,cornerBlob=null;
       var subjectImage=null,subjectBlob=null,subject={scale:100,x:1300,y:540,front:false};
+      var activityImage=null,activityBlob=null,activity={on:false,scale:40,x:1560,y:760,badge:"抽獎"};
       var sourceObjectUrl="";
       var cornerCustomImage=null;
       var cornerImageObjectUrl="";
@@ -1289,6 +1310,26 @@
         var w=subjectImage.width*sc,h=subjectImage.height*sc;
         c.drawImage(subjectImage,subject.x-w/2,subject.y-h/2,w,h);
       }
+      function drawActivity(c){
+        if(!activity.on)return;
+        var w=0,h=0;
+        if(activityImage){
+          var sc=HEIGHT*activity.scale/100/activityImage.height;w=activityImage.width*sc;h=activityImage.height*sc;
+          c.drawImage(activityImage,activity.x-w/2,activity.y-h/2,w,h);
+        }
+        var txt=String(activity.badge||"").trim();if(!txt)return;
+        var fs=56;c.save();
+        c.font="900 "+fs+"px "+TITLE_FONT;
+        var tw=c.measureText(txt).width,bw=tw+fs*0.9,bh=fs*1.45;
+        var bx=activityImage?activity.x-w/2+bw*0.35:activity.x,by=activityImage?activity.y-h/2+bh*0.3:activity.y;
+        c.translate(bx,by);c.rotate(-8*Math.PI/180);
+        c.fillStyle="#2B1D16";roundRectPath(c,-bw/2+5,-bh/2+7,bw,bh,bh*0.42);c.fill();
+        c.fillStyle="#E0453A";roundRectPath(c,-bw/2,-bh/2,bw,bh,bh*0.42);c.fill();
+        c.lineWidth=6;c.strokeStyle="#FFF6E5";c.stroke();
+        c.fillStyle="#FFF6E5";c.textAlign="center";c.textBaseline="middle";c.fillText(txt,0,fs*0.04);
+        c.restore();
+      }
+      function roundRectPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
       function draw(){
         loadRoundGlyphs();
         ctx.clearRect(0,0,WIDTH,HEIGHT);
@@ -1297,6 +1338,7 @@
         layerBoxes=drawTextLayers(ctx);
         checkTextBoxes(layerBoxes);
         if(subject.front)drawSubject(ctx);
+        drawActivity(ctx);
         if(assetState.formal){
           drawFrameLayer();
           ctx.drawImage(frameCanvas,0,0,WIDTH,HEIGHT);
@@ -1458,7 +1500,8 @@
             cornerTextColor:$("cornerTextColor").value
           },
           textLayers:JSON.parse(JSON.stringify(textLayers)),
-          subject:Object.assign({},subject)
+          subject:Object.assign({},subject),
+          activity:Object.assign({},activity)
         };
       }
       function validateTextLayers(layers){
@@ -1486,6 +1529,8 @@
         validateTextLayers(snapshot.textLayers);
         var sj=snapshot.subject;
         if(sj&&(typeof sj!=="object"||!(Number(sj.scale)>=10&&Number(sj.scale)<=250)||!(Number(sj.x)>=0&&Number(sj.x)<=1920)||!(Number(sj.y)>=0&&Number(sj.y)<=1080)))throw new Error("主體大小或位置超出範圍。");
+        var av=snapshot.activity;
+        if(av&&(typeof av!=="object"||!(Number(av.scale)>=5&&Number(av.scale)<=150)||!(Number(av.x)>=0&&Number(av.x)<=1920)||!(Number(av.y)>=0&&Number(av.y)<=1080)||(av.badge!==undefined&&(typeof av.badge!=="string"||av.badge.length>8))))throw new Error("活動層設定超出範圍。");
         return snapshot;
       }
       function applyThumbnailSnapshot(snapshot){
@@ -1506,6 +1551,8 @@
           loadLayerFields();
         }
         if(snapshot.subject){subject={scale:Number(snapshot.subject.scale),x:Number(snapshot.subject.x),y:Number(snapshot.subject.y),front:Boolean(snapshot.subject.front)};syncSubjectFields()}
+        if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge)};syncActivityFields()}
+        else{activity={on:false,scale:40,x:1560,y:760,badge:"抽獎"};syncActivityFields()}
         updateLabels();updateCornerControls();syncDownloadState();draw();
       }
       function importThumbnail(payload){
@@ -1839,6 +1886,21 @@
       $("subjectInput").addEventListener("change",function(e){loadSubject(e.target.files[0]);e.target.value=""});
       ["subjectScale","subjectX","subjectY"].forEach(function(id){$(id).addEventListener("input",function(){subject.scale=Number($("subjectScale").value);subject.x=Number($("subjectX").value);subject.y=Number($("subjectY").value);syncSubjectFields();draw()})});
       document.querySelectorAll("[data-subject-order]").forEach(function(b){b.addEventListener("click",function(){subject.front=b.dataset.subjectOrder==="front";syncSubjectFields();draw()})});
+      function syncActivityFields(){
+        $("activityScale").value=String(activity.scale);$("activityX").value=String(activity.x);$("activityY").value=String(activity.y);
+        $("activityScaleValue").textContent=activity.scale+"%";$("activityXValue").textContent=String(activity.x);$("activityYValue").textContent=String(activity.y);
+        if(document.activeElement!==$("activityBadgeText"))$("activityBadgeText").value=activity.badge;
+        document.querySelectorAll("[data-activity-on]").forEach(function(b){b.classList.toggle("is-active",b.dataset.activityOn===(activity.on?"1":"0"))});
+      }
+      $("activityInput").addEventListener("change",function(e){
+        var file=e.target.files[0];e.target.value="";
+        if(!file||!/^image\/(png|webp|jpeg)$/.test(file.type)){setStatus("獎品圖請用 PNG、WEBP 或 JPG。",true);return}
+        blobToImage(file).then(function(im){activityImage=im;activityBlob=file;activity.on=true;$("activityName").textContent=(file.name||"獎品")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncActivityFields();draw();setStatus("獎品圖已放進活動層。",false)}).catch(function(err){setStatus(err.message,true)});
+      });
+      ["activityScale","activityX","activityY"].forEach(function(id){$(id).addEventListener("input",function(){activity.scale=Number($("activityScale").value);activity.x=Number($("activityX").value);activity.y=Number($("activityY").value);syncActivityFields();draw()})});
+      $("activityBadgeText").addEventListener("input",function(){activity.badge=this.value.slice(0,8);draw()});
+      document.querySelectorAll("[data-activity-on]").forEach(function(b){b.addEventListener("click",function(){activity.on=b.dataset.activityOn==="1";syncActivityFields();draw()})});
+      $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;$("activityName").textContent="未放獎品圖";syncActivityFields();draw()});
       $("removeSubject").addEventListener("click",function(){subjectImage=null;subjectBlob=null;$("subjectName").textContent="未放主體";syncSubjectFields();draw()});
       function blobToDataUrl(blob){
         return new Promise(function(resolve,reject){if(!blob){resolve(null);return}var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error("圖片打包失敗"))};r.readAsDataURL(blob)});
@@ -1848,8 +1910,8 @@
       }
       function fileStamp(){var d=new Date();return String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"_"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")}
       function saveProject(){
-        Promise.all([blobToDataUrl(sourceBlob),blobToDataUrl(subjectBlob),blobToDataUrl(cornerBlob)]).then(function(r){
-          var payload={schema:"o-ne.thumbnail-project.v1",component_id:"THUMBNAIL-FRAME",saved_at:new Date().toISOString(),snapshot:thumbnailSnapshot(),images:{background:r[0],subject:r[1],corner:r[2]}};
+        Promise.all([blobToDataUrl(sourceBlob),blobToDataUrl(subjectBlob),blobToDataUrl(cornerBlob),blobToDataUrl(activityBlob)]).then(function(r){
+          var payload={schema:"o-ne.thumbnail-project.v1",component_id:"THUMBNAIL-FRAME",saved_at:new Date().toISOString(),snapshot:thumbnailSnapshot(),images:{background:r[0],subject:r[1],corner:r[2],activity:r[3]}};
           saveDownload(new Blob([JSON.stringify(payload)],{type:"application/json"}),"O-Ne縮圖原始檔_"+fileStamp()+".json");
           setStatus("已存原始檔：背景、主體、字、框設定都在裡面，下次用「開原始檔」接著改。",false);
         }).catch(function(e){setStatus(e.message,true)});
@@ -1863,16 +1925,18 @@
           if(!p||p.schema!=="o-ne.thumbnail-project.v1"||!p.snapshot||!p.images)throw new Error("這不是 O-Ne 縮圖原始檔。");
           validateThumbnailSnapshot(p.snapshot);
           var ok=function(u){return u===null||u===undefined||(typeof u==="string"&&/^data:image\/(png|jpeg|webp);base64,/.test(u))};
-          if(!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner))throw new Error("原始檔裡的圖片格式不對。");
+          if(!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner)||!ok(p.images.activity))throw new Error("原始檔裡的圖片格式不對。");
           var get=function(u){return u?dataUrlToBlob(u).then(function(b){return blobToImage(b).then(function(im){return {blob:b,image:im}})}):Promise.resolve(null)};
-          return Promise.all([get(p.images.background),get(p.images.subject),get(p.images.corner)]).then(function(r){
+          return Promise.all([get(p.images.background),get(p.images.subject),get(p.images.corner),get(p.images.activity)]).then(function(r){
             releaseSource();
             sourceImage=r[0]?r[0].image:null;sourceBlob=r[0]?r[0].blob:null;
             $("fileName").textContent=sourceImage?"原始檔底圖｜"+sourceImage.naturalWidth+"×"+sourceImage.naturalHeight:"未選擇底圖｜將輸出透明背景";
             subjectImage=r[1]?r[1].image:null;subjectBlob=r[1]?r[1].blob:null;
             $("subjectName").textContent=subjectImage?"原始檔主體｜"+subjectImage.naturalWidth+"×"+subjectImage.naturalHeight:"未放主體";
             cornerCustomImage=r[2]?r[2].image:null;cornerBlob=r[2]?r[2].blob:null;if(cornerCustomImage)$("cornerImageName").textContent="原始檔角標圖｜"+cornerCustomImage.naturalWidth+"×"+cornerCustomImage.naturalHeight;
-            applyThumbnailSnapshot(p.snapshot);syncSubjectFields();draw();
+            activityImage=r[3]?r[3].image:null;activityBlob=r[3]?r[3].blob:null;
+            $("activityName").textContent=activityImage?"原始檔獎品圖｜"+activityImage.naturalWidth+"×"+activityImage.naturalHeight:"未放獎品圖";
+            applyThumbnailSnapshot(p.snapshot);syncSubjectFields();syncActivityFields();draw();
             setStatus("原始檔已打開，可以接著改。",false);
           });
         }).catch(function(e){setStatus("開原始檔失敗："+e.message,true)});
@@ -1886,11 +1950,12 @@
         if(sourceImage)parts.push(["1背景",mk(function(c){drawBackground(c)})]);
         if(subjectImage)parts.push(["2主體",mk(function(c){drawSubject(c)})]);
         parts.push(["3字",mk(function(c){drawTextLayers(c)})]);
-        if(assetState.formal)parts.push(["4框",mk(function(c){c.drawImage(frameCanvas,0,0,WIDTH,HEIGHT)})]);
+        if(activity.on&&(activityImage||String(activity.badge).trim()))parts.push(["4活動",mk(function(c){drawActivity(c)})]);
+        if(assetState.formal)parts.push(["5框",mk(function(c){c.drawImage(frameCanvas,0,0,WIDTH,HEIGHT)})]);
         parts.push(["0合成",canvas]);
         var stamp=fileStamp(),i=0;
         (function next(){
-          if(i>=parts.length){setStatus("分層 PNG 已輸出 "+parts.length+" 張（背景／主體／字／框／合成）。",false);return}
+          if(i>=parts.length){setStatus("分層 PNG 已輸出 "+parts.length+" 張（背景／主體／字／活動／框／合成）。",false);return}
           var part=parts[i++];
           canvasBlob(part[1]).then(function(b){if(b)saveDownload(b,"O-Ne縮圖_"+stamp+"_"+part[0]+".png");setTimeout(next,450)});
         })();
