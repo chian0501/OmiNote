@@ -578,8 +578,14 @@
         </div>
 
         <div class="section" id="subjectSection">
-          <div class="section-title"><strong>主體圖層（選填）</strong><span>去背 PNG</span></div>
-          <div class="note">把人物或貓咪的去背 PNG 放這層，跟背景分開。之後換字、換背景，主體都不會被重畫。</div>
+          <div class="section-title"><strong>主體圖層（選填）</strong><span>去背 PNG，最多 3 個</span></div>
+          <div class="note">把人物或貓咪的去背 PNG 放這層，跟背景分開。兩個人就各放一格，各自調大小位置。之後換字、換背景，主體都不會被重畫。</div>
+          <label>要調哪一個主體</label>
+          <div class="segmented" role="group" aria-label="要調哪一個主體" style="grid-template-columns:repeat(3,1fr)">
+            <button class="is-active" type="button" data-subject-slot="0">主體 1</button>
+            <button type="button" data-subject-slot="1">主體 2</button>
+            <button type="button" data-subject-slot="2">主體 3</button>
+          </div>
           <label class="upload-button">選擇主體 PNG<input id="subjectInput" type="file" accept="image/png,image/webp"></label>
           <div id="subjectName" class="file-name">未放主體</div>
           <div id="subjectControls" hidden>
@@ -594,7 +600,7 @@
               <button class="is-active" type="button" data-subject-order="back">在字下面</button>
               <button type="button" data-subject-order="front">蓋在字上面</button>
             </div>
-            <div class="button-row"><button id="removeSubject" class="button secondary" type="button">移除主體</button></div>
+            <div class="button-row"><button id="removeSubject" class="button secondary" type="button">移除這個主體</button></div>
           </div>
         </div>
 
@@ -847,7 +853,8 @@
       var cornerLogoImage=new Image();
       var memberPatchImage=new Image();
       var sourceImage=null,sourceBlob=null,cornerBlob=null;
-      var subjectImage=null,subjectBlob=null,subject={scale:100,x:1300,y:540,front:false};
+      var SUBJECT_X=[1300,620,960],subjects=[0,1,2].map(function(i){return {image:null,blob:null,name:"",scale:100,x:SUBJECT_X[i],y:540,front:false}}),sIdx=0;
+      function subjectState(sj){return {scale:sj.scale,x:sj.x,y:sj.y,front:sj.front}}
       var activityImage=null,activityBlob=null,activity={on:false,scale:40,x:1560,y:760,badge:"抽獎"};
       var sourceObjectUrl="";
       var cornerCustomImage=null;
@@ -1396,11 +1403,12 @@
         });
         roundGlyphJob=job;
       }
-      function drawSubject(c){
-        if(!subjectImage)return;
-        var base=HEIGHT/subjectImage.height,sc=base*subject.scale/100;
-        var w=subjectImage.width*sc,h=subjectImage.height*sc;
-        c.drawImage(subjectImage,subject.x-w/2,subject.y-h/2,w,h);
+      function drawSubject(c,front){
+        subjects.forEach(function(sj){
+          if(!sj.image||(front!==undefined&&sj.front!==front))return;
+          var sc=HEIGHT/sj.image.height*sj.scale/100,w=sj.image.width*sc,h=sj.image.height*sc;
+          c.drawImage(sj.image,sj.x-w/2,sj.y-h/2,w,h);
+        });
       }
       function drawActivity(c){
         if(!activity.on)return;
@@ -1426,10 +1434,10 @@
         loadRoundGlyphs();
         ctx.clearRect(0,0,WIDTH,HEIGHT);
         drawBackground(ctx);
-        if(!subject.front)drawSubject(ctx);
+        drawSubject(ctx,false);
         layerBoxes=drawTextLayers(ctx);
         checkTextBoxes(layerBoxes);
-        if(subject.front)drawSubject(ctx);
+        drawSubject(ctx,true);
         drawActivity(ctx);
         if(assetState.formal){
           drawFrameLayer();
@@ -1592,7 +1600,7 @@
             cornerTextColor:$("cornerTextColor").value
           },
           textLayers:JSON.parse(JSON.stringify(textLayers)),
-          subject:Object.assign({},subject),
+          subject:subjectState(subjects[0]),subjects:subjects.map(subjectState),
           activity:Object.assign({},activity)
         };
       }
@@ -1619,8 +1627,10 @@
         var zoom=Number(snapshot.fields.zoom),x=Number(snapshot.fields.positionX),y=Number(snapshot.fields.positionY);
         if(!Number.isFinite(zoom)||zoom<20||zoom>220||!Number.isFinite(x)||x<-100||x>100||!Number.isFinite(y)||y<-100||y>100)throw new Error("縮放或位置超出允許範圍。");
         validateTextLayers(snapshot.textLayers);
-        var sj=snapshot.subject;
-        if(sj&&(typeof sj!=="object"||!(Number(sj.scale)>=10&&Number(sj.scale)<=250)||!(Number(sj.x)>=0&&Number(sj.x)<=1920)||!(Number(sj.y)>=0&&Number(sj.y)<=1080)))throw new Error("主體大小或位置超出範圍。");
+        if(snapshot.subjects!==undefined&&(!Array.isArray(snapshot.subjects)||snapshot.subjects.length>3))throw new Error("主體設定格式不對。");
+        [snapshot.subject].concat(snapshot.subjects||[]).forEach(function(sj){
+          if(sj&&(typeof sj!=="object"||!(Number(sj.scale)>=10&&Number(sj.scale)<=250)||!(Number(sj.x)>=0&&Number(sj.x)<=1920)||!(Number(sj.y)>=0&&Number(sj.y)<=1080)))throw new Error("主體大小或位置超出範圍。");
+        });
         var av=snapshot.activity;
         if(av&&(typeof av!=="object"||!(Number(av.scale)>=5&&Number(av.scale)<=150)||!(Number(av.x)>=0&&Number(av.x)<=1920)||!(Number(av.y)>=0&&Number(av.y)<=1080)||(av.badge!==undefined&&(typeof av.badge!=="string"||av.badge.length>8))))throw new Error("活動層設定超出範圍。");
         return snapshot;
@@ -1642,7 +1652,7 @@
           });
           loadLayerFields();
         }
-        if(snapshot.subject){subject={scale:Number(snapshot.subject.scale),x:Number(snapshot.subject.x),y:Number(snapshot.subject.y),front:Boolean(snapshot.subject.front)};syncSubjectFields()}
+        (function(){var list=Array.isArray(snapshot.subjects)?snapshot.subjects:[snapshot.subject];subjects.forEach(function(sj,i){var v=list[i];if(v){sj.scale=Number(v.scale);sj.x=Number(v.x);sj.y=Number(v.y);sj.front=Boolean(v.front)}else if(snapshot.subject||snapshot.subjects){sj.scale=100;sj.x=SUBJECT_X[i];sj.y=540;sj.front=false}});if(typeof syncSubjectFields==="function")syncSubjectFields()})();
         if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge)};syncActivityFields()}
         else{activity={on:false,scale:40,x:1560,y:760,badge:"抽獎"};syncActivityFields()}
         updateLabels();updateCornerControls();syncDownloadState();draw();
@@ -2026,21 +2036,25 @@
       updateCornerControls();
       draw();
       function syncSubjectFields(){
+        var subject=subjects[sIdx];
         $("subjectScale").value=String(subject.scale);$("subjectX").value=String(subject.x);$("subjectY").value=String(subject.y);
         $("subjectScaleValue").textContent=subject.scale+"%";$("subjectXValue").textContent=String(subject.x);$("subjectYValue").textContent=String(subject.y);
         document.querySelectorAll("[data-subject-order]").forEach(function(b){b.classList.toggle("is-active",b.dataset.subjectOrder===(subject.front?"front":"back"))});
-        $("subjectControls").hidden=!subjectImage;
+        document.querySelectorAll("[data-subject-slot]").forEach(function(b){var i=Number(b.dataset.subjectSlot);b.classList.toggle("is-active",i===sIdx);b.textContent="主體 "+(i+1)+(subjects[i].image?" ●":"")});
+        $("subjectName").textContent=subject.image?subject.name:"主體 "+(sIdx+1)+" 還沒放圖";
+        $("subjectControls").hidden=!subject.image;
       }
       function blobToImage(blob){
         return new Promise(function(resolve,reject){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){resolve(im)};im.onerror=function(){URL.revokeObjectURL(u);reject(new Error("圖片讀取失敗"))};im.src=u});
       }
       function loadSubject(file){
         if(!file||!/^image\/(png|webp)$/.test(file.type)){setStatus("主體請用去背的 PNG 或 WEBP。",true);return}
-        blobToImage(file).then(function(im){subjectImage=im;subjectBlob=file;$("subjectName").textContent=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false)}).catch(function(e){setStatus(e.message,true)});
+        var slot=subjects[sIdx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false)}).catch(function(e){setStatus(e.message,true)});
       }
       $("subjectInput").addEventListener("change",function(e){loadSubject(e.target.files[0]);e.target.value=""});
-      ["subjectScale","subjectX","subjectY"].forEach(function(id){$(id).addEventListener("input",function(){subject.scale=Number($("subjectScale").value);subject.x=Number($("subjectX").value);subject.y=Number($("subjectY").value);syncSubjectFields();draw()})});
-      document.querySelectorAll("[data-subject-order]").forEach(function(b){b.addEventListener("click",function(){subject.front=b.dataset.subjectOrder==="front";syncSubjectFields();draw()})});
+      ["subjectScale","subjectX","subjectY"].forEach(function(id){$(id).addEventListener("input",function(){var subject=subjects[sIdx];subject.scale=Number($("subjectScale").value);subject.x=Number($("subjectX").value);subject.y=Number($("subjectY").value);syncSubjectFields();draw()})});
+      document.querySelectorAll("[data-subject-slot]").forEach(function(b){b.addEventListener("click",function(){sIdx=Number(b.dataset.subjectSlot);syncSubjectFields()})});
+      document.querySelectorAll("[data-subject-order]").forEach(function(b){b.addEventListener("click",function(){subjects[sIdx].front=b.dataset.subjectOrder==="front";syncSubjectFields();draw()})});
       function syncActivityFields(){
         $("activityScale").value=String(activity.scale);$("activityX").value=String(activity.x);$("activityY").value=String(activity.y);
         $("activityScaleValue").textContent=activity.scale+"%";$("activityXValue").textContent=String(activity.x);$("activityYValue").textContent=String(activity.y);
@@ -2056,7 +2070,7 @@
       $("activityBadgeText").addEventListener("input",function(){activity.badge=this.value.slice(0,8);draw()});
       document.querySelectorAll("[data-activity-on]").forEach(function(b){b.addEventListener("click",function(){activity.on=b.dataset.activityOn==="1";syncActivityFields();draw()})});
       $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;$("activityName").textContent="未放獎品圖";syncActivityFields();draw()});
-      $("removeSubject").addEventListener("click",function(){subjectImage=null;subjectBlob=null;$("subjectName").textContent="未放主體";syncSubjectFields();draw()});
+      $("removeSubject").addEventListener("click",function(){subjects[sIdx].image=null;subjects[sIdx].blob=null;subjects[sIdx].name="";syncSubjectFields();draw()});
       function blobToDataUrl(blob){
         return new Promise(function(resolve,reject){if(!blob){resolve(null);return}var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error("圖片打包失敗"))};r.readAsDataURL(blob)});
       }
@@ -2065,8 +2079,8 @@
       }
       function fileStamp(){var d=new Date();return String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"_"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")}
       function saveProject(){
-        Promise.all([blobToDataUrl(sourceBlob),blobToDataUrl(subjectBlob),blobToDataUrl(cornerBlob),blobToDataUrl(activityBlob)]).then(function(r){
-          var payload={schema:"o-ne.thumbnail-project.v1",component_id:"THUMBNAIL-FRAME",saved_at:new Date().toISOString(),snapshot:thumbnailSnapshot(),images:{background:r[0],subject:r[1],corner:r[2],activity:r[3]}};
+        Promise.all([blobToDataUrl(sourceBlob),blobToDataUrl(subjects[0].blob),blobToDataUrl(cornerBlob),blobToDataUrl(activityBlob),blobToDataUrl(subjects[1].blob),blobToDataUrl(subjects[2].blob)]).then(function(r){
+          var payload={schema:"o-ne.thumbnail-project.v1",component_id:"THUMBNAIL-FRAME",saved_at:new Date().toISOString(),snapshot:thumbnailSnapshot(),images:{background:r[0],subject:r[1],subjects:[r[1],r[4],r[5]],corner:r[2],activity:r[3]}};
           saveDownload(new Blob([JSON.stringify(payload)],{type:"application/json"}),"O-Ne縮圖原始檔_"+fileStamp()+".json");
           setStatus("已存原始檔：背景、主體、字、框設定都在裡面，下次用「開原始檔」接著改。",false);
         }).catch(function(e){setStatus(e.message,true)});
@@ -2080,14 +2094,15 @@
           if(!p||p.schema!=="o-ne.thumbnail-project.v1"||!p.snapshot||!p.images)throw new Error("這不是 O-Ne 縮圖原始檔。");
           validateThumbnailSnapshot(p.snapshot);
           var ok=function(u){return u===null||u===undefined||(typeof u==="string"&&/^data:image\/(png|jpeg|webp);base64,/.test(u))};
-          if(!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner)||!ok(p.images.activity))throw new Error("原始檔裡的圖片格式不對。");
+          var sImgs=p.images.subjects===undefined?[p.images.subject]:p.images.subjects;
+          if(!Array.isArray(sImgs)||sImgs.length>3||!sImgs.every(ok)||!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner)||!ok(p.images.activity))throw new Error("原始檔裡的圖片格式不對。");
           var get=function(u){return u?dataUrlToBlob(u).then(function(b){return blobToImage(b).then(function(im){return {blob:b,image:im}})}):Promise.resolve(null)};
-          return Promise.all([get(p.images.background),get(p.images.subject),get(p.images.corner),get(p.images.activity)]).then(function(r){
+          return Promise.all([get(p.images.background),get(sImgs[0]),get(p.images.corner),get(p.images.activity),get(sImgs[1]),get(sImgs[2])]).then(function(r){
             releaseSource();
             sourceImage=r[0]?r[0].image:null;sourceBlob=r[0]?r[0].blob:null;
             $("fileName").textContent=sourceImage?"原始檔底圖｜"+sourceImage.naturalWidth+"×"+sourceImage.naturalHeight:"未選擇底圖｜將輸出透明背景";
-            subjectImage=r[1]?r[1].image:null;subjectBlob=r[1]?r[1].blob:null;
-            $("subjectName").textContent=subjectImage?"原始檔主體｜"+subjectImage.naturalWidth+"×"+subjectImage.naturalHeight:"未放主體";
+            [r[1],r[4],r[5]].forEach(function(v,i){subjects[i].image=v?v.image:null;subjects[i].blob=v?v.blob:null;subjects[i].name=v?"原始檔主體｜"+v.image.naturalWidth+"×"+v.image.naturalHeight:""});
+            sIdx=0;
             cornerCustomImage=r[2]?r[2].image:null;cornerBlob=r[2]?r[2].blob:null;if(cornerCustomImage)$("cornerImageName").textContent="原始檔角標圖｜"+cornerCustomImage.naturalWidth+"×"+cornerCustomImage.naturalHeight;
             activityImage=r[3]?r[3].image:null;activityBlob=r[3]?r[3].blob:null;
             $("activityName").textContent=activityImage?"原始檔獎品圖｜"+activityImage.naturalWidth+"×"+activityImage.naturalHeight:"未放獎品圖";
@@ -2103,7 +2118,7 @@
         var mk=function(fn){var c=document.createElement("canvas");c.width=WIDTH;c.height=HEIGHT;fn(c.getContext("2d"));return c};
         var parts=[];
         if(sourceImage)parts.push(["1背景",mk(function(c){drawBackground(c)})]);
-        if(subjectImage)parts.push(["2主體",mk(function(c){drawSubject(c)})]);
+        if(subjects.some(function(sj){return sj.image}))parts.push(["2主體",mk(function(c){drawSubject(c)})]);
         parts.push(["3字",mk(function(c){drawTextLayers(c)})]);
         if(activity.on&&(activityImage||String(activity.badge).trim()))parts.push(["4活動",mk(function(c){drawActivity(c)})]);
         if(assetState.formal)parts.push(["5框",mk(function(c){c.drawImage(frameCanvas,0,0,WIDTH,HEIGHT)})]);
