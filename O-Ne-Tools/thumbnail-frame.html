@@ -1781,7 +1781,7 @@
           loadLayerFields();
         }
         (function(){var list=Array.isArray(snapshot.subjects)?snapshot.subjects:[snapshot.subject];subjects.forEach(function(sj,i){var v=list[i];if(v){sj.scale=Number(v.scale);sj.x=Number(v.x);sj.y=Number(v.y);sj.front=Boolean(v.front);sj.rot=clampNum(Number(v.rot)||0,-180,180);sj.flip=Boolean(v.flip);sj.outline=clampNum(Number(v.outline)||0,0,40)}else if(snapshot.subject||snapshot.subjects){sj.scale=100;sj.x=SUBJECT_X[i];sj.y=540;sj.front=false;sj.rot=0;sj.flip=false;sj.outline=0}});if(typeof syncSubjectFields==="function")syncSubjectFields()})();
-        if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge),rot:clampNum(Number(snapshot.activity.rot)||0,-180,180),flip:Boolean(snapshot.activity.flip),outline:clampNum(Number(snapshot.activity.outline)||0,0,40),bdx:clampNum(Number(snapshot.activity.bdx)||0,-1920,1920),bdy:clampNum(Number(snapshot.activity.bdy)||0,-1080,1080),bscale:clampNum(Number(snapshot.activity.bscale)||100,30,250),brot:snapshot.activity.brot===undefined?-8:clampNum(Number(snapshot.activity.brot)||0,-180,180)};syncActivityFields()}
+        if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge),rot:clampNum(Number(snapshot.activity.rot)||0,-180,180),flip:Boolean(snapshot.activity.flip),outline:clampNum(Number(snapshot.activity.outline)||0,0,40),bdx:clampNum(Number(snapshot.activity.bdx)||0,-8000,8000),bdy:clampNum(Number(snapshot.activity.bdy)||0,-8000,8000),bscale:clampNum(Number(snapshot.activity.bscale)||100,30,250),brot:snapshot.activity.brot===undefined?-8:clampNum(Number(snapshot.activity.brot)||0,-180,180)};syncActivityFields()}
         else{activity={on:false,scale:40,x:1560,y:760,badge:"抽獎",rot:0,flip:false,outline:0,bdx:0,bdy:0,bscale:100,brot:-8};syncActivityFields()}
         updateLabels();updateCornerControls();syncDownloadState();draw();
       }
@@ -2150,7 +2150,7 @@
         dragState={key:key,startX:p.x,startY:p.y,origX:textLayers[key].x,origY:textLayers[key].y,id:event.pointerId};
         try{$("canvas").setPointerCapture(event.pointerId)}catch(e){}
       });
-      $("canvas").addEventListener("dblclick",function(event){var b=hitImageLayer(canvasPoint(event),true);if(b&&b.kind==="badge"){var f=$("activityBadgeText");if(f)setTimeout(function(){var d=f.closest("details");if(d)d.open=true;f.scrollIntoView({block:"center"});f.focus();f.select()},60)}});
+      $("canvas").addEventListener("dblclick",function(event){var b=hitImageLayer(canvasPoint(event),true);if(b&&b.kind==="badge"){var f=$("activityBadgeText");if(f){if(document.body.classList.contains("one-workspace-sidebar-hidden")){var tg=document.querySelector("[aria-controls='one-workspace-editor']");if(tg)tg.click()}}if(f)setTimeout(function(){var d=f.closest("details");if(d)d.open=true;f.scrollIntoView({block:"center"});f.focus();f.select()},60)}});
       $("canvas").addEventListener("pointermove",function(event){
         if(touchPts[event.pointerId])touchPts[event.pointerId]={x:event.clientX,y:event.clientY};
         if(pinch){
