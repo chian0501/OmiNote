@@ -680,6 +680,7 @@
             </div></div>
             <div class="eb-group eb-text" title="文字（Enter 換第二行）"><label for="layerText"><span class="lb-long">文字（換行＝下一行，最多兩行）</span><span class="lb-short">文字（Enter 換第二行）</span></label><textarea id="layerText" class="field" maxlength="24" rows="2" placeholder="在這裡打這一層的字"></textarea></div>
             <div class="eb-group eb-hl" id="layerHighlightRow" title="重點字"><label for="layerHighlight"><span class="lb-long">重點字（可空白）</span><span class="lb-short">重點字</span></label><input id="layerHighlight" class="field" type="text" maxlength="12" placeholder="要變色的字"></div>
+            <div class="eb-group eb-range" id="layerHotSizeRow" title="重點字大小"><label for="layerHotSize"><span class="lb-long">重點字大小</span><span class="lb-short">重點字</span></label><div class="range-row" data-k="重點字"><input id="layerHotSize" type="range" min="50" max="200" step="5" value="100"><output id="layerHotSizeValue">100%</output></div></div>
             <i class="eb-break" aria-hidden="true"></i>
             <div class="eb-group eb-style" title="樣式"><label><span class="lb-long">樣式</span><span class="lb-short">樣式</span></label><div class="segmented text-styles sw-only" role="group" aria-label="字層樣式">
               <button class="is-active" type="button" data-text-style="none" title="不顯示這層">不顯示</button>
@@ -855,6 +856,7 @@
     <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="soft">柔黑</button><button type="button" data-sheet-font="round">圓體</button></div>
     <div class="sheet-row" id="sheetWeightRow"><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="字的粗細"><output id="sheetWeightValue">900</output></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
+    <div class="sheet-row" id="sheetHotSizeRow"><span>重點字</span><input id="sheetHotSize" type="range" min="50" max="200" step="5" value="100" aria-label="重點字大小"><output id="sheetHotSizeValue">100%</output></div>
     <div id="sheetBubbleRows" hidden>
       <div class="sheet-row"><span>外形</span><button type="button" data-bubble-shape="talk">說話</button><button type="button" data-bubble-shape="think">內心話</button><button type="button" data-bubble-shape="shout">大喊</button><button type="button" data-bubble-shape="ribbon">警告條</button></div>
       <div class="sheet-row"><span>尾巴</span><button type="button" data-bubble-tail="tl">左上</button><button type="button" data-bubble-tail="tr">右上</button><button type="button" data-bubble-tail="l">左</button><button type="button" data-bubble-tail="r">右</button></div>
@@ -992,6 +994,7 @@
       var ROUND_FONT='"Chiron GoRound TC",Huninn,"O-Ne Title","Noto Sans TC",sans-serif';
       if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){if(typeof draw==="function")draw()});
       function ensureRoundFont(){if(document.fonts&&document.fonts.load)Promise.allSettled([document.fonts.load('900 100px "Chiron GoRound TC"',"圓體三妹颱風"),document.fonts.load('400 100px Huninn',"她癱瘓")]).then(function(){draw()}).catch(function(){})}
+      function hotScale(layer){var v=Number(layer&&layer.hotSize);return (isFinite(v)&&v>0)?Math.max(50,Math.min(200,v))/100:1}
       function boldFill(target,text,x,y,layer,size){
         target.fillText(text,x,y);
       }
@@ -1052,7 +1055,7 @@
         $("positionYValue").textContent=formatPosition($("positionY").value);
         $("backgroundColorValue").textContent=$("backgroundColor").value.toUpperCase();
         $("cornerTextColorValue").textContent=$("cornerTextColor").value.toUpperCase();
-        $("layerSizeValue").textContent=$("layerSize").value+"px";
+        $("layerSizeValue").textContent=$("layerSize").value+"px";$("layerHotSizeValue").textContent=$("layerHotSize").value+"%";
         $("layerXValue").textContent=$("layerX").value;
         $("layerYValue").textContent=$("layerY").value;
         $("layerTiltValue").textContent=$("layerTilt").value+"°";$("layerSkewValue").textContent=$("layerSkew").value+"°";
@@ -1064,10 +1067,10 @@
         document.querySelectorAll("[data-text-font]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textFont===fontKey(layer))});
         document.querySelectorAll("[data-text-align]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textAlign===layer.align)});
         $("layerWeight").value=String(layer.weight||900);$("layerWeightValue").textContent=String(layer.weight||900);
-        $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;
+        $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;$("layerHotSize").value=String(Math.round(hotScale(layer)*100));
         $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
         var isBubble=currentLayer.indexOf("bubble")===0;
-        $("layerHighlightRow").hidden=$("layerHotRow").hidden=!(currentLayer==="title"||isBubble||currentLayer.indexOf("tag")===0);
+        $("layerHighlightRow").hidden=$("layerHotRow").hidden=$("layerHotSizeRow").hidden=!(currentLayer==="title"||isBubble||currentLayer.indexOf("tag")===0);
         $("bubbleControls").hidden=!isBubble;
         $("boxColorRow").hidden=currentLayer==="title";
         document.querySelectorAll("[data-box-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.boxColor===(BOX_COLORS[layer.boxColor]?layer.boxColor:"auto"))});
@@ -1087,7 +1090,7 @@
       }
       function readLayerFields(fromText){
         var layer=textLayers[currentLayer];
-        layer.text=$("layerText").value;layer.highlight=$("layerHighlight").value;
+        layer.text=$("layerText").value;layer.highlight=$("layerHighlight").value;layer.hotSize=Number($("layerHotSize").value);
         if(fromText&&layer.style==="none"&&layer.text.trim()){
           var used=LAYER_ORDER.map(function(k){return textLayers[k].style}).filter(function(v){return v!=="none"});
           layer.style=used[0]||"A";
@@ -1397,8 +1400,14 @@
         target.save();
         target.font=(layer.weight||900)+" "+size+"px "+({black:TITLE_FONT,soft:SOFT_FONT,round:ROUND_FONT})[fontKey(layer)];
         target.textBaseline="alphabetic";target.textAlign="left";target.lineJoin="round";target.miterLimit=2;
-        var widths=lines.map(function(line){return target.measureText(line).width});
-        var textW=Math.max.apply(null,widths),textH=spec.lineHeight*lines.length;
+        var hs=hotScale(layer),hlRaw=String(layer.highlight||"").trim();
+        var ehl=(key==="title"||spec.kind==="bubble")?hlRaw:(spec.kind==="plain"?((key.indexOf("bubble")===0||key.indexOf("tag")===0)?hlRaw:""):(spec.hot?hlRaw:""));
+        var baseFont=target.font,hotFont=baseFont.replace(size+"px",(size*hs)+"px");
+        var withSeg=function(seg,fn){var big=seg.hot&&hs!==1;if(big)target.font=hotFont;var sz=big?size*hs:size;fn(sz);var w=target.measureText(seg.text).width;if(big)target.font=baseFont;return w};
+        var widths=lines.map(function(line){if(hs===1||!ehl)return target.measureText(line).width;return textSegments(line,ehl).reduce(function(sum,seg){return sum+withSeg(seg,function(){})},0)});
+        var lineScale=lines.map(function(line){return (hs>1&&ehl&&line.indexOf(ehl)>=0)?hs:1}),lineTop=[],accH=0;
+        lineScale.forEach(function(sc,i){lineTop[i]=accH;accH+=spec.lineHeight*sc});
+        var textW=Math.max.apply(null,widths),textH=accH;
         var boxW=textW+spec.padX*2+spec.lead,boxH=textH+spec.padY*2;
         var anchorX=layer.align==="left"?layer.x:(layer.align==="center"?layer.x-boxW/2:layer.x-boxW);
         target.translate(anchorX+boxW/2,layer.y+boxH/2);
@@ -1416,11 +1425,12 @@
           style.passes.concat([[null,0]]).forEach(function(pass){
             lines.forEach(function(line,i){
               var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
-              var baseline=spec.lineHeight*i+size*0.92;
+              var baseline=lineTop[i]+size*0.92*lineScale[i];
               textSegments(line,hl).forEach(function(seg){
-                if(pass[0]===null){target.fillStyle=seg.hot?((!HOT_COLORS[layer.hotColor]||layer.hotColor==="gold")?C_TITLE_HOT:HOT_COLORS[layer.hotColor]):style.fill;boldFill(target,seg.text,lx,baseline,layer,size)}
-                else{var off=pass[2]==="shadow"?1:0;target.strokeStyle=pass[0];target.lineWidth=size*pass[1];target.strokeText(seg.text,lx+size*0.05*off,baseline+size*0.06*off)}
-                lx+=target.measureText(seg.text).width;
+                lx+=withSeg(seg,function(sz){
+                  if(pass[0]===null){target.fillStyle=seg.hot?((!HOT_COLORS[layer.hotColor]||layer.hotColor==="gold")?C_TITLE_HOT:HOT_COLORS[layer.hotColor]):style.fill;boldFill(target,seg.text,lx,baseline,layer,sz)}
+                  else{var off=pass[2]==="shadow"?1:0;target.strokeStyle=pass[0];target.lineWidth=sz*pass[1];target.strokeText(seg.text,lx+sz*0.05*off,baseline+sz*0.06*off)}
+                });
               });
             });
           });
@@ -1431,11 +1441,12 @@
           [0,1].forEach(function(pass){
             lines.forEach(function(line,i){
               var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
-              var by=spec.lineHeight*i+size*0.98;
+              var by=lineTop[i]+size*0.98*lineScale[i];
               textSegments(line,phl).forEach(function(seg){
-                if(pass===0){target.lineWidth=size*0.22;target.strokeStyle=C_BROWN;target.strokeText(seg.text,lx,by)}
-                else{target.fillStyle=seg.hot?pickHot:spec.text;boldFill(target,seg.text,lx,by,layer,size)}
-                lx+=target.measureText(seg.text).width;
+                lx+=withSeg(seg,function(sz){
+                  if(pass===0){target.lineWidth=sz*0.22;target.strokeStyle=C_BROWN;target.strokeText(seg.text,lx,by)}
+                  else{target.fillStyle=seg.hot?pickHot:spec.text;boldFill(target,seg.text,lx,by,layer,sz)}
+                });
               });
             });
           });
@@ -1455,8 +1466,8 @@
           paint(0,0,spec.fill,true);
           lines.forEach(function(line,i){
             var lx=spec.padX+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
-            var by=spec.padY+spec.lineHeight*i+size*0.98;
-            textSegments(line,bhl).forEach(function(seg){if(seg.hot&&spec.hotStroke){target.lineWidth=size*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;boldFill(target,seg.text,lx,by,layer,size);lx+=target.measureText(seg.text).width});
+            var by=spec.padY+lineTop[i]+size*0.98*lineScale[i];
+            textSegments(line,bhl).forEach(function(seg){lx+=withSeg(seg,function(sz){if(seg.hot&&spec.hotStroke){target.lineWidth=sz*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;boldFill(target,seg.text,lx,by,layer,sz)})});
           });
         }else{
           hitPad=spec.strokeW;
@@ -1476,8 +1487,8 @@
           var thl=spec.hot?String(layer.highlight||"").trim():"";
           lines.forEach(function(line,i){
             var lx=spec.padX+spec.lead+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
-            var by=spec.padY+spec.lineHeight*i+size*0.98;
-            textSegments(line,thl).forEach(function(seg){if(seg.hot&&spec.hotStroke){target.lineWidth=size*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;boldFill(target,seg.text,lx,by,layer,size);lx+=target.measureText(seg.text).width});
+            var by=spec.padY+lineTop[i]+size*0.98*lineScale[i];
+            textSegments(line,thl).forEach(function(seg){lx+=withSeg(seg,function(sz){if(seg.hot&&spec.hotStroke){target.lineWidth=sz*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;boldFill(target,seg.text,lx,by,layer,sz)})});
           });
         }
         target.restore();
@@ -1815,7 +1826,7 @@
         if(snapshot.textLayers){
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
-            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:FONT_KEYS.includes(l.font)?l.font:"black",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:""};if(l.font==="round")ensureRoundFont();
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:FONT_KEYS.includes(l.font)?l.font:"black",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:"",hotSize:Math.round(hotScale(l)*100)};if(l.font==="round")ensureRoundFont();
             if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
@@ -1919,7 +1930,7 @@
       document.querySelectorAll("[data-frame-part]").forEach(function(button){button.addEventListener("click",function(){toggleFramePart(button.dataset.framePart)})});
       document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
       document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.addEventListener("click",function(){setBubble("tail",button.dataset.bubbleTail)})});
-      ["layerText","layerHighlight","layerSize","layerX","layerY","layerTilt","layerSkew"].forEach(function(id){
+      ["layerText","layerHighlight","layerHotSize","layerSize","layerX","layerY","layerTilt","layerSkew"].forEach(function(id){
         $(id).addEventListener("input",function(){readLayerFields(id==="layerText");updateLabels();draw()});
       });
       function isMobileView(){return window.matchMedia("(max-width:1120px)").matches}
@@ -2244,6 +2255,8 @@
         $("sheetBoxRow").hidden=currentLayer==="title";
         $("sheetBubbleRows").hidden=currentLayer.indexOf("bubble")!==0;
         $("sheetSize").value=String(l.size);$("sheetSizeValue").textContent=String(l.size);
+        var hsv=String(Math.round(hotScale(l)*100));$("sheetHotSize").value=hsv;$("sheetHotSizeValue").textContent=hsv+"%";
+        $("sheetHotSizeRow").hidden=!(String(l.highlight||"").trim()&&(currentLayer==="title"||currentLayer.indexOf("bubble")===0||currentLayer.indexOf("tag")===0));
         $("sheetWeight").value=String(l.weight||900);$("sheetWeightValue").textContent=String(l.weight||900);
       }
       function openSheet(){
@@ -2277,6 +2290,11 @@
       });
       $("sheetWeight").addEventListener("input",function(){
         $("layerWeight").value=this.value;$("layerWeight").dispatchEvent(new Event("input"));
+      });
+      $("sheetHotSize").addEventListener("input",function(){
+        $("layerHotSize").value=this.value;
+        $("layerHotSize").dispatchEvent(new Event("input"));
+        $("sheetHotSizeValue").textContent=this.value+"%";
       });
       $("sheetSize").addEventListener("input",function(){
         $("layerSize").value=this.value;
