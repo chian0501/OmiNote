@@ -1538,8 +1538,8 @@
           hitPad=size*0.30;
           var phl=(key.indexOf("bubble")===0||key.indexOf("tag")===0)?String(layer.highlight||"").trim():"";
           var pickHot=HOT_COLORS[layer.hotColor]||spec.hot||C_GOLD;
-          // 無框的字也要有淺色外圈，不然紅字、咖啡字壓在照片上對比不夠（Omi 2026-12-07）；框邊色可換圈色，選「無邊」才回到只有咖啡描邊
-          var pek=edgeKey(layer),pring=pek==="none"?null:(EDGE_COLORS[pek]||C_CREAM);
+          // 無框的字一律有淺色外圈，不然紅字、咖啡字壓在照片上對比不夠（Omi 2026-12-07「沒看到淺色的字框」）；框邊色可換圈色，咖啡或無邊時用奶油白
+          var pek=edgeKey(layer),pring=(pek==="none"||pek==="brown"||!EDGE_COLORS[pek])?C_CREAM:EDGE_COLORS[pek];
           target.lineJoin="round";target.lineCap="round";
           (pring?[0,1,2,3]:[2,3]).forEach(function(pass){
             lines.forEach(function(line,i){
