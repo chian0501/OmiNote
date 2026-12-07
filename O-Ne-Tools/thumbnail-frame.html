@@ -500,6 +500,8 @@
     .layer-handles .lh[hidden]{display:none}
     .lib-sub{font-size:12px;color:#a7b2bc;margin-top:6px}
     .lib-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+    .lib-grid-emo{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .lib-grid-emo .lib-item img{padding:4px}
     .lib-item{position:relative;aspect-ratio:1;border-radius:8px;border:1px solid #315260;background:repeating-conic-gradient(#26323f 0 25%,#1b2530 0 50%) 0 0/14px 14px;cursor:pointer;overflow:hidden;padding:0}
     .lib-item img{width:100%;height:100%;object-fit:contain;display:block}
     .lib-item:hover{border-color:#F2B632}
@@ -648,24 +650,40 @@
         </div>
 
         <div class="section" id="subjectSection">
-          <div class="section-title"><strong>主體圖層（選填）</strong><span>去背 PNG，最多 3 個</span></div>
-          <div class="note">把人物或貓咪的去背 PNG 放這層，跟背景分開。兩個人就各放一格，各自調大小位置。之後換字、換背景，主體都不會被重畫。</div>
-          <label>要調哪一個主體</label>
-          <div class="segmented" role="group" aria-label="要調哪一個主體" style="grid-template-columns:repeat(3,1fr)">
-            <button class="is-active" type="button" data-subject-slot="0">主體 1</button>
-            <button type="button" data-subject-slot="1">主體 2</button>
-            <button type="button" data-subject-slot="2">主體 3</button>
+          <div class="section-title"><strong>主體與小圖案（選填）</strong><span>去背 PNG 或內建圖案，共 10 格</span></div>
+          <div class="note">人物、貓咪的去背 PNG 和汗滴、三條線這類小圖案都放這裡，各佔一格、各自調。點下面的內建圖案會自動放進下一個空格，可以一直疊。</div>
+          <label>要調哪一格（● 是已經放了圖）</label>
+          <div class="segmented subject-slots" role="group" aria-label="要調哪一格" style="grid-template-columns:repeat(5,1fr)">
+            <button class="is-active" type="button" data-subject-slot="0">1</button>
+            <button type="button" data-subject-slot="1">2</button>
+            <button type="button" data-subject-slot="2">3</button>
+            <button type="button" data-subject-slot="3">4</button>
+            <button type="button" data-subject-slot="4">5</button>
+            <button type="button" data-subject-slot="5">6</button>
+            <button type="button" data-subject-slot="6">7</button>
+            <button type="button" data-subject-slot="7">8</button>
+            <button type="button" data-subject-slot="8">9</button>
+            <button type="button" data-subject-slot="9">10</button>
           </div>
-          <label class="upload-button" data-subject-pick="0">選擇主體 1 PNG<input id="subjectInput" type="file" accept="image/png,image/webp"></label>
-          <label class="upload-button" data-subject-pick="1" hidden>選擇主體 2 PNG<input id="subjectInput2" type="file" accept="image/png,image/webp"></label>
-          <label class="upload-button" data-subject-pick="2" hidden>選擇主體 3 PNG<input id="subjectInput3" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="0">選擇第 1 格的去背 PNG<input id="subjectInput" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="1" hidden>選擇第 2 格的去背 PNG<input id="subjectInput2" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="2" hidden>選擇第 3 格的去背 PNG<input id="subjectInput3" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="3" hidden>選擇第 4 格的去背 PNG<input id="subjectInput4" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="4" hidden>選擇第 5 格的去背 PNG<input id="subjectInput5" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="5" hidden>選擇第 6 格的去背 PNG<input id="subjectInput6" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="6" hidden>選擇第 7 格的去背 PNG<input id="subjectInput7" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="7" hidden>選擇第 8 格的去背 PNG<input id="subjectInput8" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="8" hidden>選擇第 9 格的去背 PNG<input id="subjectInput9" type="file" accept="image/png,image/webp"></label>
+          <label class="upload-button" data-subject-pick="9" hidden>選擇第 10 格的去背 PNG<input id="subjectInput10" type="file" accept="image/png,image/webp"></label>
           <div id="subjectName" class="file-name">未放主體</div>
-          <div class="note img-pop-hint">放好之後，在圖上點那個人或貓，大小、白邊、放字上或字下這些設定會出現在旁邊。</div>
+          <div class="note img-pop-hint">放好之後，在圖上點那個人、貓或小圖案，大小、白邊、放字上或字下這些設定會出現在旁邊。</div>
           <div class="lib-box" id="subjectLibrary">
-            <label>去背素材庫（點一張放進目前的主體；只存在這台電腦的瀏覽器）</label>
-            <div class="lib-sub">內建圖案（頻道色貼紙，點了放進目前主體，可旋轉鏡射）</div>
+            <label>素材（點一下就放進畫面）</label>
+            <div class="lib-sub">情緒小圖案（點了放進下一個空格，可疊很多個、旋轉鏡射）</div>
+            <div id="libEmotion" class="lib-grid lib-grid-emo"></div>
+            <div class="lib-sub">頻道貼紙</div>
             <div id="libBuiltin" class="lib-grid"></div>
-            <div class="lib-sub">我的去背照片</div>
+            <div class="lib-sub">我的去背照片（放進目前選的那格；只存在這台電腦的瀏覽器）</div>
             <div id="libGrid" class="lib-grid"></div>
             <div id="libEmpty" class="note">還沒有素材。放進主體的去背圖會自動收進來，也可以一次加很多張。</div>
             <label class="upload-button">＋ 加去背圖到素材庫（可多選）<input id="libAdd" type="file" accept="image/png,image/webp" multiple></label>
@@ -963,8 +981,13 @@
       var cornerLogoImage=new Image();
       var memberPatchImage=new Image();
       var sourceImage=null,sourceBlob=null,cornerBlob=null;
-      var SUBJECT_X=[1300,620,960],subjects=[0,1,2].map(function(i){return {image:null,blob:null,name:"",scale:100,x:SUBJECT_X[i],y:540,front:false,rot:0,flip:false,outline:0}}),sIdx=0;
-      function subjectState(sj){return {scale:sj.scale,x:sj.x,y:sj.y,front:sj.front,rot:sj.rot||0,flip:Boolean(sj.flip),outline:sj.outline||0}}
+      var SUBJECT_MAX=10,SUBJECT_X=[1300,620,960,760,1160,560,1360,860,1060,960],subjects=SUBJECT_X.map(function(x){return {image:null,blob:null,name:"",scale:100,x:x,y:540,front:false,rot:0,flip:false,outline:0,sticker:""}}),sIdx=0;
+      var LIB_BUILTIN=[["cp-check","高CP值"],["quest-bar","QUEST 進度條"],["hp-bar","HP 行程完成度"],["gift-lottery","抽好禮"]];
+      // 情緒小圖案（12-07 Omi：汗水、三條線、煩惱圈圈…可以疊加）：頻道色向量畫的，放大不糊
+      var LIB_EMOTION=[["emo-sweat","汗滴",20],["emo-sweat-fly","飛汗",20],["emo-gloom","三條線",22],["emo-worry","煩惱圈圈",22],["emo-anger","生氣青筋",18],["emo-shock","驚嚇線",20],["emo-exclaim","驚嘆號",22],["emo-question","問號",22],["emo-sparkle","閃亮",22],["emo-heart","愛心",18],["emo-cloud","烏雲",24],["emo-idea","靈光燈泡",22],["emo-music","音符",20]];
+      var STICKERS={};LIB_BUILTIN.forEach(function(it){STICKERS[it[0]]={name:it[1],scale:0}});LIB_EMOTION.forEach(function(it){STICKERS[it[0]]={name:it[1],scale:it[2]}});
+      function subjInputId(i){return i?"subjectInput"+(i+1):"subjectInput"}
+      function subjectState(sj){var o={scale:sj.scale,x:sj.x,y:sj.y,front:sj.front,rot:sj.rot||0,flip:Boolean(sj.flip),outline:sj.outline||0};if(sj.sticker&&sj.image)o.sticker=sj.sticker;return o}
       var imgSel=null;// 選中的圖片圖層：{kind:"subject",i} 或 {kind:"activity"}
       var outlineCache=new WeakMap(),maskCache=new WeakMap();
       function outlinedImage(img,w,h,r){
@@ -1027,8 +1050,8 @@
       }
       function hitImageLayer(point,front){
         var list=[];
-        if(front){list.push({kind:"badge"});list.push({kind:"activity"});for(var i=2;i>=0;i--)if(subjects[i].front)list.push({kind:"subject",i:i})}
-        else for(var j=2;j>=0;j--)if(!subjects[j].front)list.push({kind:"subject",i:j});
+        if(front){list.push({kind:"badge"});list.push({kind:"activity"});for(var i=subjects.length-1;i>=0;i--)if(subjects[i].front)list.push({kind:"subject",i:i})}
+        else for(var j=subjects.length-1;j>=0;j--)if(!subjects[j].front)list.push({kind:"subject",i:j});
         for(var n=0;n<list.length;n++){
           var b=imgLayerBox(list[n]);if(!b)continue;
           var t=-b.rot*Math.PI/180,dx=point.x-b.cx,dy=point.y-b.cy,lx=dx*Math.cos(t)-dy*Math.sin(t),ly=dx*Math.sin(t)+dy*Math.cos(t);
@@ -1887,8 +1910,9 @@
         var zoom=Number(snapshot.fields.zoom),x=Number(snapshot.fields.positionX),y=Number(snapshot.fields.positionY);
         if(!Number.isFinite(zoom)||zoom<20||zoom>220||!Number.isFinite(x)||x<-100||x>100||!Number.isFinite(y)||y<-100||y>100)throw new Error("縮放或位置超出允許範圍。");
         validateTextLayers(snapshot.textLayers);
-        if(snapshot.subjects!==undefined&&(!Array.isArray(snapshot.subjects)||snapshot.subjects.length>3))throw new Error("主體設定格式不對。");
+        if(snapshot.subjects!==undefined&&(!Array.isArray(snapshot.subjects)||snapshot.subjects.length>SUBJECT_MAX))throw new Error("主體最多 "+SUBJECT_MAX+" 格。");
         [snapshot.subject].concat(snapshot.subjects||[]).forEach(function(sj){
+          if(sj&&sj.sticker!==undefined&&!STICKERS[sj.sticker])throw new Error("沒有這個內建圖案："+sj.sticker);
           if(sj&&(typeof sj!=="object"||!(Number(sj.scale)>=10&&Number(sj.scale)<=250)||!(Number(sj.x)>=0&&Number(sj.x)<=1920)||!(Number(sj.y)>=0&&Number(sj.y)<=1080)))throw new Error("主體大小或位置超出範圍。");
         });
         var av=snapshot.activity;
@@ -1912,7 +1936,7 @@
           });
           loadLayerFields();
         }
-        (function(){var list=Array.isArray(snapshot.subjects)?snapshot.subjects:[snapshot.subject];subjects.forEach(function(sj,i){var v=list[i];if(v){sj.scale=Number(v.scale);sj.x=Number(v.x);sj.y=Number(v.y);sj.front=Boolean(v.front);sj.rot=clampNum(Number(v.rot)||0,-180,180);sj.flip=Boolean(v.flip);sj.outline=clampNum(Number(v.outline)||0,0,40)}else if(snapshot.subject||snapshot.subjects){sj.scale=100;sj.x=SUBJECT_X[i];sj.y=540;sj.front=false;sj.rot=0;sj.flip=false;sj.outline=0}});if(typeof syncSubjectFields==="function")syncSubjectFields()})();
+        (function(){var list=Array.isArray(snapshot.subjects)?snapshot.subjects:[snapshot.subject];subjects.forEach(function(sj,i){var v=list[i];if(v){sj.scale=Number(v.scale);sj.x=Number(v.x);sj.y=Number(v.y);sj.front=Boolean(v.front);sj.rot=clampNum(Number(v.rot)||0,-180,180);sj.flip=Boolean(v.flip);sj.outline=clampNum(Number(v.outline)||0,0,40);if(v.sticker&&STICKERS[v.sticker]){if(sj.sticker!==v.sticker||!sj.image)loadStickerInto(i,v.sticker);}}else if(snapshot.subject||snapshot.subjects){sj.scale=100;sj.x=SUBJECT_X[i];sj.y=540;sj.front=false;sj.rot=0;sj.flip=false;sj.outline=0}});if(typeof syncSubjectFields==="function")syncSubjectFields()})();
         if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge),rot:clampNum(Number(snapshot.activity.rot)||0,-180,180),flip:Boolean(snapshot.activity.flip),outline:clampNum(Number(snapshot.activity.outline)||0,0,40),bdx:clampNum(Number(snapshot.activity.bdx)||0,-8000,8000),bdy:clampNum(Number(snapshot.activity.bdy)||0,-8000,8000),bscale:clampNum(Number(snapshot.activity.bscale)||100,30,250),brot:snapshot.activity.brot===undefined?-8:clampNum(Number(snapshot.activity.brot)||0,-180,180),circle:Boolean(snapshot.activity.circle)};syncActivityFields()}
         else syncActivityFields();
         updateLabels();updateCornerControls();syncDownloadState();draw();
@@ -1925,6 +1949,10 @@
       }
       function importThumbnail(payload){
         if(!payload||payload.component_id!=="THUMBNAIL-FRAME"||typeof payload.schema!=="string"||payload.schema.indexOf("o-ne.thumbnail-frame.ready.")!==0)throw new Error("這不是縮圖品牌框設定 JSON。");
+        // AI 常常只寫字層：沒寫底圖擺放或角標，就沿用畫面現在的設定，不報錯（12-07 稽核）
+        var cur=thumbnailSnapshot(),si=Object.assign({mode:cur.mode,zoom_percent:Number(cur.fields.zoom),position_x:Number(cur.fields.positionX),position_y:Number(cur.fields.positionY),background_color:cur.fields.backgroundColor},payload.source_image||{}),
+          co=Object.assign({content:cur.cornerContent,position:cur.cornerPosition,text:cur.fields.cornerText,text_color:cur.fields.cornerTextColor},payload.corner||{});
+        payload=Object.assign({},payload,{source_image:si,corner:co});
         return validateThumbnailSnapshot({
           mode:payload.source_image&&payload.source_image.mode,
           cornerContent:payload.corner&&payload.corner.content,
@@ -1938,7 +1966,7 @@
             cornerTextColor:payload.corner&&payload.corner.text_color
           },
           textLayers:fillLayerDefaults(payload.text_layers),
-          subjects:Array.isArray(payload.subjects)?payload.subjects:undefined,
+          subjects:Array.isArray(payload.subjects)?payload.subjects.map(function(v,i){return v&&typeof v==="object"?Object.assign({scale:100,x:SUBJECT_X[i]||960,y:540},v):v}):undefined,
           activity:payload.activity&&typeof payload.activity==="object"?payload.activity:undefined
         });
       }
@@ -2090,7 +2118,7 @@
       function histState(){
         return {snap:JSON.parse(JSON.stringify(thumbnailSnapshot())),layer:currentLayer,
           src:sourceImage,srcBlob:sourceBlob,srcName:$("fileName").textContent,
-          subj:subjects.map(function(sj){return {image:sj.image,blob:sj.blob,name:sj.name}}),
+          subj:subjects.map(function(sj){return {image:sj.image,blob:sj.blob,name:sj.name,sticker:sj.sticker}}),
           act:activityImage,actBlob:activityBlob,actName:$("activityName").textContent,
           corner:cornerCustomImage,cornerBlob:cornerBlob,cornerName:$("cornerImageName").textContent};
       }
@@ -2119,9 +2147,9 @@
         histBusy=true;
         try{
           // 圖片被退回時清空對應的選檔欄，之後再選同一張圖才會重新載入
-          [["fileInput",sourceImage,st.src],["subjectInput",subjects[0].image,st.subj[0].image],["subjectInput2",subjects[1].image,st.subj[1].image],["subjectInput3",subjects[2].image,st.subj[2].image],["activityInput",activityImage,st.act],["cornerImageInput",cornerCustomImage,st.corner]].forEach(function(r){var el=$(r[0]);if(el&&r[1]!==r[2])try{el.value=""}catch(e){}});
+          [["fileInput",sourceImage,st.src],["activityInput",activityImage,st.act],["cornerImageInput",cornerCustomImage,st.corner]].concat(subjects.map(function(sj,i){return [subjInputId(i),sj.image,st.subj[i].image]})).forEach(function(r){var el=$(r[0]);if(el&&r[1]!==r[2])try{el.value=""}catch(e){}});
           sourceImage=st.src;sourceBlob=st.srcBlob;$("fileName").textContent=st.srcName;
-          st.subj.forEach(function(v,i){subjects[i].image=v.image;subjects[i].blob=v.blob;subjects[i].name=v.name});
+          st.subj.forEach(function(v,i){subjects[i].image=v.image;subjects[i].blob=v.blob;subjects[i].name=v.name;subjects[i].sticker=v.sticker||""});
           activityImage=st.act;activityBlob=st.actBlob;$("activityName").textContent=st.actName;
           cornerCustomImage=st.corner;cornerBlob=st.cornerBlob;$("cornerImageName").textContent=st.cornerName;
           applyThumbnailSnapshot(JSON.parse(JSON.stringify(st.snap)));
@@ -2222,20 +2250,34 @@
         ["subjectControls","activityControls"].forEach(function(id){var el=$(id),h=imgCtrlHome[id];if(el!==want&&el.parentNode===body)h.parent.insertBefore(el,h.next)});
         if(!want){if(!pop.hidden){pop.hidden=true;imgPopKey=null;if(isMobileView()&&$("layerSheet").hidden)document.body.classList.remove("sheet-open")}return}
         if(want.parentNode!==body)body.appendChild(want);
-        $("imgPopName").textContent=imgSel.kind==="subject"?"主體 "+(imgSel.i+1):(imgSel.kind==="badge"?"活動層（抽獎角標）":"活動層（獎品圖）");
+        $("imgPopName").textContent=imgSel.kind==="subject"?("第 "+(imgSel.i+1)+" 格"+(subjects[imgSel.i].sticker&&STICKERS[subjects[imgSel.i].sticker]?"｜"+STICKERS[subjects[imgSel.i].sticker].name:"")):(imgSel.kind==="badge"?"活動層（抽獎角標）":"活動層（獎品圖）");
         if(isMobileView()){if(typeof closeSheet==="function"&&!$("layerSheet").hidden)closeSheet();document.body.classList.add("sheet-open")}
         var key=imgSel.kind+(imgSel.i===undefined?"":imgSel.i),was=pop.hidden;pop.hidden=false;
         if(was||imgPopKey!==key){imgPopKey=key;imgPopPinned=false;placeImgPop();if(was&&isMobileView()){var cv=$("canvas");if(cv&&cv.scrollIntoView)cv.scrollIntoView({block:"start",behavior:"smooth"})}}
       }
+      // 圖片設定窗：先放畫布外面；放不下才放圖旁邊，挑最不會蓋到字和那張圖的位置（12-07 稽核：桌機蓋住大標點不到）
       function placeImgPop(){
         if(isMobileView()||imgPopPinned)return;
         var pop=$("imgPop"),c=$("canvas").getBoundingClientRect(),b=imgLayerBox(imgSel),k=c.width/WIDTH;if(!b||!c.width)return;
         var hw=(b.w/2+b.pad)*k,hh=(b.h/2+b.pad)*k,cx=c.left+b.cx*k,cy=c.top+b.cy*k;
         var r={left:Math.max(c.left,cx-hw),right:Math.min(c.right,cx+hw),top:Math.max(c.top,cy-hh),bottom:Math.min(c.bottom,cy+hh)};
-        var w=pop.offsetWidth,h=pop.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,g=26,x,y;
-        if(r.right+g+w<=vw-8){x=r.right+g;y=r.top}else if(r.left-g-w>=8){x=r.left-g-w;y=r.top}
-        else{x=Math.min(Math.max(8,r.left),vw-w-8);y=r.bottom+20}
-        pop.style.left=Math.round(x)+"px";pop.style.top=Math.round(Math.min(Math.max(8,y),vh-h-8))+"px";
+        var w=pop.offsetWidth,h=pop.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,g=18;
+        var fitY=function(y){return Math.min(Math.max(8,y),vh-h-8)},fitX=function(x){return Math.min(Math.max(8,x),vw-w-8)};
+        var pick=null;
+        if(c.right+g+w<=vw-8)pick={x:c.right+g,y:fitY(r.top)};
+        else if(c.left-g-w>=8)pick={x:c.left-g-w,y:fitY(r.top)};
+        else{
+          var avoid=[r];LAYER_ORDER.forEach(function(key){var bx=layerBoxes[key];if(bx)avoid.push({left:c.left+bx.left*k,right:c.left+bx.right*k,top:c.top+bx.top*k,bottom:c.top+bx.bottom*k})});
+          var cands=[{x:r.right+g,y:r.top},{x:r.left-g-w,y:r.top},{x:r.left,y:r.bottom+g},{x:r.left,y:r.top-g-h},{x:c.right-w-8,y:c.bottom-h-8},{x:c.left+8,y:c.bottom-h-8},{x:c.right-w-8,y:c.top+8},{x:c.left+8,y:c.top+8}];
+          var best=Infinity;
+          cands.forEach(function(p,i){
+            var x=fitX(p.x),y=fitY(p.y),cost=0;
+            avoid.forEach(function(a,j){var ox=Math.max(0,Math.min(x+w,a.right)-Math.max(x,a.left)),oy=Math.max(0,Math.min(y+h,a.bottom)-Math.max(y,a.top));cost+=ox*oy*(j===0?3:1)});
+            cost+=i;// 同分時照順序
+            if(cost<best){best=cost;pick={x:x,y:y}}
+          });
+        }
+        pop.style.left=Math.round(fitX(pick.x))+"px";pop.style.top=Math.round(fitY(pick.y))+"px";
       }
       (function(){
         var head=document.querySelector("#imgPop .edit-pop-head"),pop=$("imgPop"),drag=null;
@@ -2524,9 +2566,9 @@
         $("subjectScaleValue").textContent=subject.scale+"%";$("subjectXValue").textContent=String(subject.x);$("subjectYValue").textContent=String(subject.y);
         $("subjectRot").value=String(subject.rot||0);$("subjectRotValue").textContent=(subject.rot||0)+"°";$("subjectOutline").value=String(subject.outline||0);$("subjectOutlineValue").textContent=String(subject.outline||0);$("subjectFlip").classList.toggle("is-active",Boolean(subject.flip));
         document.querySelectorAll("[data-subject-order]").forEach(function(b){b.classList.toggle("is-active",b.dataset.subjectOrder===(subject.front?"front":"back"))});
-        document.querySelectorAll("[data-subject-slot]").forEach(function(b){var i=Number(b.dataset.subjectSlot);b.classList.toggle("is-active",i===sIdx);b.textContent="主體 "+(i+1)+(subjects[i].image?" ●":"")});
+        document.querySelectorAll("[data-subject-slot]").forEach(function(b){var i=Number(b.dataset.subjectSlot);b.classList.toggle("is-active",i===sIdx);b.textContent=(i+1)+(subjects[i].image?" ●":"")});
         document.querySelectorAll("[data-subject-pick]").forEach(function(l){l.hidden=Number(l.dataset.subjectPick)!==sIdx});
-        $("subjectName").textContent=subject.image?subject.name:"主體 "+(sIdx+1)+" 還沒放圖";
+        $("subjectName").textContent=subject.image?subject.name:"第 "+(sIdx+1)+" 格還沒放圖";
         $("subjectControls").hidden=!subject.image;
       }
       function blobToImage(blob){
@@ -2544,8 +2586,19 @@
           return libTx("readwrite",function(st){st.add({name:file.name||"去背圖",size:file.size,type:file.type,blob:file,added:Date.now()})}).then(function(){return true});
         });
       }
-      var LIB_BUILTIN=[["cp-check","高CP值"],["quest-bar","QUEST 進度條"],["hp-bar","HP 行程完成度"],["gift-lottery","抽好禮"]];
-      (function(){var g=$("libBuiltin");LIB_BUILTIN.forEach(function(it){var url="./assets/thumbnail-stickers/"+it[0]+".png",b=document.createElement("button");b.type="button";b.className="lib-item";b.title=it[1];var im=document.createElement("img");im.src=url;im.alt=it[1];b.appendChild(im);b.addEventListener("click",function(){fetch(url).then(function(r){if(!r.ok)throw new Error("圖案讀取失敗");return r.blob()}).then(function(bl){loadSubject(new File([bl],it[1]+".png",{type:"image/png"}),sIdx,{builtin:true})}).catch(function(e){setStatus(e.message,true)})});g.appendChild(b)})})();
+      function stickerUrl(id){return "./assets/thumbnail-stickers/"+id+".png"}
+      function fetchSticker(id){return fetch(stickerUrl(id)).then(function(r){if(!r.ok)throw new Error("圖案讀取失敗");return r.blob()}).then(function(bl){return new File([bl],STICKERS[id].name+".png",{type:"image/png"})})}
+      // AI 或專案只寫 sticker 代號時，自動把內建圖案載進那一格（位置大小照設定，不改）
+      function loadStickerInto(i,id){
+        var sj=subjects[i];sj.sticker=id;
+        fetchSticker(id).then(function(file){return blobToImage(file).then(function(im){if(sj.sticker!==id)return;sj.image=im;sj.blob=file;sj.name=STICKERS[id].name+"（內建）";syncSubjectFields();draw()})}).catch(function(e){setStatus(e.message,true)});
+      }
+      function nextFreeSlot(){if(!subjects[sIdx].image)return sIdx;for(var i=0;i<subjects.length;i++)if(!subjects[i].image)return i;return -1}
+      function placeSticker(id){
+        var i=nextFreeSlot();if(i<0){setStatus(SUBJECT_MAX+" 格都放滿了，先刪掉一格（點圖→刪除）再放。",true);return}
+        fetchSticker(id).then(function(file){sIdx=i;loadSubject(file,i,{builtin:id})}).catch(function(e){setStatus(e.message,true)});
+      }
+      [["libEmotion",LIB_EMOTION],["libBuiltin",LIB_BUILTIN]].forEach(function(grp){var g=$(grp[0]);grp[1].forEach(function(it){var b=document.createElement("button");b.type="button";b.className="lib-item";b.title=it[1];var im=document.createElement("img");im.src=stickerUrl(it[0]);im.alt=it[1];b.appendChild(im);b.addEventListener("click",function(){placeSticker(it[0])});g.appendChild(b)})});
       function libRender(){
         libAll().then(function(list){
           libUrls.forEach(function(u){URL.revokeObjectURL(u)});libUrls=[];
@@ -2566,14 +2619,14 @@
       $("libAdd").addEventListener("change",function(e){var fs=Array.prototype.slice.call(e.target.files||[]);e.target.value="";Promise.all(fs.map(libAdd)).then(function(r){var n=r.filter(Boolean).length;setStatus(n?"已加 "+n+" 張到素材庫。":"這些圖素材庫裡已經有了。",false);libRender()}).catch(function(err){setStatus(err.message,true)})});
       function loadSubject(file,idx,fromLib){
         if(!file||!/^image\/(png|webp)$/.test(file.type)){setStatus("主體請用去背的 PNG 或 WEBP。",true);return}
-        var slot=subjects[idx===undefined?sIdx:idx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;if(fromLib&&fromLib.builtin){slot.scale=clampNum(Math.round(im.naturalHeight/HEIGHT*100*1.3),10,250);slot.rot=0;slot.flip=false;slot.outline=0}slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();selectImage({kind:"subject",i:subjects.indexOf(slot)});setStatus("主體已放進自己的圖層，設定在圖旁邊。",false);if(!fromLib)libAdd(file).then(function(added){if(added)libRender()}).catch(function(){})}).catch(function(e){setStatus(e.message,true)});
+        var slot=subjects[idx===undefined?sIdx:idx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;var sid=fromLib&&fromLib.builtin;slot.sticker=typeof sid==="string"?sid:"";if(sid){var st0=STICKERS[sid]&&STICKERS[sid].scale;slot.scale=st0||clampNum(Math.round(im.naturalHeight/HEIGHT*100*1.3),10,250);slot.rot=0;slot.flip=false;slot.outline=0;if(st0){var k=subjects.indexOf(slot);slot.x=[780,1140,960,640,1280,860,1060,720,1200,960][k];slot.y=[300,300,240,420,420,360,360,520,520,300][k];slot.front=true}}slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();selectImage({kind:"subject",i:subjects.indexOf(slot)});setStatus((sid?"圖案":"主體")+"已放進第 "+(subjects.indexOf(slot)+1)+" 格，拖曳移動，設定在圖旁邊。",false);if(!fromLib)libAdd(file).then(function(added){if(added)libRender()}).catch(function(){})}).catch(function(e){setStatus(e.message,true)});
       }
       libRender();
-      ["subjectInput","subjectInput2","subjectInput3"].forEach(function(id,i){$(id).addEventListener("change",function(e){loadSubject(e.target.files[0],i);e.target.value=""})});
+      subjects.forEach(function(_,i){$(subjInputId(i)).addEventListener("change",function(e){loadSubject(e.target.files[0],i);e.target.value=""})});
       ["subjectScale","subjectX","subjectY","subjectRot","subjectOutline"].forEach(function(id){$(id).addEventListener("input",function(){var subject=subjects[sIdx];subject.scale=Number($("subjectScale").value);subject.x=Number($("subjectX").value);subject.y=Number($("subjectY").value);subject.rot=Number($("subjectRot").value);subject.outline=Number($("subjectOutline").value);syncSubjectFields();draw()})});
       $("subjectFlip").addEventListener("click",function(){subjects[sIdx].flip=!subjects[sIdx].flip;syncSubjectFields();draw()});
       document.querySelectorAll("[data-subject-slot]").forEach(function(b){b.addEventListener("click",function(){sIdx=Number(b.dataset.subjectSlot);syncSubjectFields();if(subjects[sIdx].image)selectImage({kind:"subject",i:sIdx})})});
-      $("subjectReplace").addEventListener("click",function(){$(["subjectInput","subjectInput2","subjectInput3"][sIdx]).click()});
+      $("subjectReplace").addEventListener("click",function(){$(subjInputId(sIdx)).click()});
       $("activityReplace").addEventListener("click",function(){$("activityInput").click()});
       document.querySelectorAll("[data-subject-order]").forEach(function(b){b.addEventListener("click",function(){subjects[sIdx].front=b.dataset.subjectOrder==="front";syncSubjectFields();draw()})});
       function syncActivityFields(){
@@ -2595,7 +2648,7 @@
       $("activityBadgeText").addEventListener("input",function(){activity.badge=this.value.slice(0,8);draw()});
       document.querySelectorAll("[data-activity-on]").forEach(function(b){b.addEventListener("click",function(){activity.on=b.dataset.activityOn==="1";syncActivityFields();draw();if(activity.on){if(!selectImage({kind:"activity"}))selectImage({kind:"badge"})}else if(imgSel&&imgSel.kind!=="subject"){imgSel=null;updateHandles()}})});
       $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;activity.circle=false;$("activityName").textContent="未放獎品圖";imgSel=null;syncActivityFields();draw();updateHandles()});
-      $("removeSubject").addEventListener("click",function(){subjects[sIdx].image=null;subjects[sIdx].blob=null;subjects[sIdx].name="";imgSel=null;syncSubjectFields();draw();updateHandles()});
+      $("removeSubject").addEventListener("click",function(){subjects[sIdx].image=null;subjects[sIdx].blob=null;subjects[sIdx].name="";subjects[sIdx].sticker="";imgSel=null;syncSubjectFields();draw();updateHandles()});
       function blobToDataUrl(blob){
         return new Promise(function(resolve,reject){if(!blob){resolve(null);return}var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error("圖片打包失敗"))};r.readAsDataURL(blob)});
       }
@@ -2603,25 +2656,18 @@
         var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
       }
       function fileStamp(){var d=new Date();return String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"_"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")}
-      function saveProject(){
-        Promise.all([blobToDataUrl(sourceBlob),blobToDataUrl(subjects[0].blob),blobToDataUrl(cornerBlob),blobToDataUrl(activityBlob),blobToDataUrl(subjects[1].blob),blobToDataUrl(subjects[2].blob)]).then(function(r){
-          var payload={schema:"o-ne.thumbnail-project.v1",component_id:"THUMBNAIL-FRAME",saved_at:new Date().toISOString(),snapshot:thumbnailSnapshot(),images:{background:r[0],subject:r[1],subjects:[r[1],r[4],r[5]],corner:r[2],activity:r[3]}};
-          saveDownload(new Blob([JSON.stringify(payload)],{type:"application/json"}),"O-Ne縮圖原始檔_"+fileStamp()+".json");
-          setStatus("已存原始檔：背景、主體、字、框設定都在裡面，下次用「開原始檔」接著改。",false);
-        }).catch(function(e){setStatus(e.message,true)});
-      }
       function dataUrlToBlob(u){return fetch(u).then(function(res){return res.blob()})}
       // 開檔一律先清掉畫面上所有圖，再放進這份專案的圖：不會跟上一個專案混在一起（12-07 整體檢查）
       function setProjectImages(imgs){
         var get=function(b){return b?blobToImage(b).then(function(im){return {blob:b,image:im}}):Promise.resolve(null)};
         var sl=imgs.subjects||[];
-        return Promise.all([get(imgs.background),get(sl[0]),get(imgs.corner),get(imgs.activity),get(sl[1]),get(sl[2])]).then(function(r){
+        return Promise.all([get(imgs.background),null,get(imgs.corner),get(imgs.activity)].concat(subjects.map(function(_,i){return get(sl[i])}))).then(function(r){
           releaseSource();releaseCornerImage();
-          ["fileInput","subjectInput","subjectInput2","subjectInput3","activityInput","cornerImageInput"].forEach(function(id){try{$(id).value=""}catch(e){}});
+          ["fileInput","activityInput","cornerImageInput"].concat(subjects.map(function(_,i){return subjInputId(i)})).forEach(function(id){try{$(id).value=""}catch(e){}});
           var nm=function(v,fallback){return v?((v.blob.name||fallback)+"｜"+v.image.naturalWidth+"×"+v.image.naturalHeight):""};
           sourceImage=r[0]?r[0].image:null;sourceBlob=r[0]?r[0].blob:null;
           $("fileName").textContent=sourceImage?nm(r[0],"底圖"):"未選擇底圖｜將輸出透明背景";
-          [r[1],r[4],r[5]].forEach(function(v,i){subjects[i].image=v?v.image:null;subjects[i].blob=v?v.blob:null;subjects[i].name=nm(v,"主體 "+(i+1))});
+          r.slice(4).forEach(function(v,i){subjects[i].image=v?v.image:null;subjects[i].blob=v?v.blob:null;subjects[i].sticker="";subjects[i].name=nm(v,"第 "+(i+1)+" 格")});
           sIdx=0;imgSel=null;
           activity={on:false,scale:40,x:1560,y:760,badge:"抽獎",rot:0,flip:false,outline:0,bdx:0,bdy:0,bscale:100,brot:-8,circle:false};
           cornerCustomImage=r[2]?r[2].image:null;cornerBlob=r[2]?r[2].blob:null;
@@ -2642,13 +2688,13 @@
         validateThumbnailSnapshot(p.snapshot);
         var ok=function(u){return u===null||u===undefined||(typeof u==="string"&&/^data:image\/(png|jpeg|webp);base64,/.test(u))};
         var sImgs=p.images.subjects===undefined?[p.images.subject]:p.images.subjects;
-        if(!Array.isArray(sImgs)||sImgs.length>3||!sImgs.every(ok)||!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner)||!ok(p.images.activity))throw new Error("原始檔裡的圖片格式不對。");
+        if(!Array.isArray(sImgs)||sImgs.length>SUBJECT_MAX||!sImgs.every(ok)||!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner)||!ok(p.images.activity))throw new Error("原始檔裡的圖片格式不對。");
         var b=function(u,name){return u?dataUrlToBlob(u).then(function(x){return asFile(x,name)}):Promise.resolve(null)};
-        return Promise.all([b(p.images.background,"底圖"),b(sImgs[0],"主體1"),b(sImgs[1],"主體2"),b(sImgs[2],"主體3"),b(p.images.corner,"角標圖"),b(p.images.activity,"獎品")]).then(function(r){
-          return setProjectImages({background:r[0],subjects:[r[1],r[2],r[3]],corner:r[4],activity:r[5]});
+        return Promise.all([b(p.images.background,"底圖"),b(p.images.corner,"角標圖"),b(p.images.activity,"獎品")].concat(sImgs.map(function(u,i){return b(u,"主體"+(i+1))}))).then(function(r){
+          return setProjectImages({background:r[0],subjects:r.slice(3),corner:r[1],activity:r[2]});
         }).then(function(){return finishOpen(p.snapshot,"舊原始檔已打開，可以接著改；之後請用「存專案 ZIP」存。")});
       }
-      var ASSET_SLOTS={"id:fileInput":"background","id:subjectInput":"s0","id:subjectInput2":"s1","id:subjectInput3":"s2","id:activityInput":"activity","id:cornerImageInput":"corner"};
+      var ASSET_SLOTS={"id:fileInput":"background","id:activityInput":"activity","id:cornerImageInput":"corner"};subjects.forEach(function(_,i){ASSET_SLOTS["id:"+subjInputId(i)]="s"+i});
       function openZipProject(file){
         var PP=window.ONEProjectPackage;if(!PP||!PP.readZip)return Promise.reject(new Error("專案包功能還沒載入，請重新整理再試。"));
         return PP.readZip(file).then(function(entries){
@@ -2658,12 +2704,12 @@
           if(!project||project.schema!=="o-ne.project-package.v1")throw new Error("這不是 O-Ne 專案包。");
           if(project.tool_id!=="thumbnail-frame")throw new Error("這份專案包屬於其他工具（"+(project.tool_name||project.tool_id||"未知")+"）。");
           validateThumbnailSnapshot(project.data);
-          var imgs={background:null,subjects:[null,null,null],corner:null,activity:null},missing=0,count=0;
+          var imgs={background:null,subjects:subjects.map(function(){return null}),corner:null,activity:null},missing=0,count=0;
           (Array.isArray(project.assets)?project.assets:[]).forEach(function(m){
             var slot=ASSET_SLOTS[m.input_key],bytes=entries[m.zip_path];
             if(!slot)return;if(!bytes){missing++;return}
             var f=new File([bytes],m.file_name||"image",{type:m.mime_type||"image/png"});count++;
-            if(slot.charAt(0)==="s"&&slot.length===2)imgs.subjects[Number(slot.charAt(1))]=f;else imgs[slot]=f;
+            if(/^s\d+$/.test(slot))imgs.subjects[Number(slot.slice(1))]=f;else imgs[slot]=f;
           });
           return setProjectImages(imgs).then(function(){return finishOpen(project.data,"專案已打開｜圖片 "+count+" 張"+(missing?"，有 "+missing+" 張在 ZIP 裡找不到":"")+"，可以接著改。")});
         });
@@ -2708,7 +2754,7 @@
         var PP=window.ONEProjectPackage;
         if(!PP||!PP.setAssetAdapter||!PP.setAssetAdapter("thumbnail-frame",{
           exportAssets:function(){
-            var list=[["id:fileInput",asFile(sourceBlob,"底圖")],["id:subjectInput",asFile(subjects[0].blob,"主體1")],["id:subjectInput2",asFile(subjects[1].blob,"主體2")],["id:subjectInput3",asFile(subjects[2].blob,"主體3")],["id:activityInput",asFile(activityBlob,"獎品")],["id:cornerImageInput",asFile(cornerBlob,"角標圖")]];
+            var list=[["id:fileInput",asFile(sourceBlob,"底圖")],["id:activityInput",asFile(activityBlob,"獎品")],["id:cornerImageInput",asFile(cornerBlob,"角標圖")]].concat(subjects.map(function(sj,i){return ["id:"+subjInputId(i),asFile(sj.blob,"主體"+(i+1))]}));
             return {assets:list.filter(function(x){return x[1]}).map(function(x){return {key:x[0],file:x[1]}}),excludeKeyPrefixes:["id:","name:","slot:","index:"]};
           },
           importPackage:function(file){return openProject(file)}
