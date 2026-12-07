@@ -23,7 +23,7 @@ const nativeHtmlSha = {
   'rating-card.html': '17395bbbb1972a69bce48618fa42a8e26c739a42',
   'focus-card.html': '67991457ceb1bed32a14dfe6a8339b1f78599c2e',
   // Re-locked after 12-07 縮圖工具大改（圓體、藍、框邊、分頁、角度、無框、刪除、大標補縫）.
-  'thumbnail-frame.html': '8d568c09c2efa38f419cdaa951bc8f76e05cec57',
+  'thumbnail-frame.html': '9f86a955422b281f468ca17de61033373725e254',
   // Re-locked after PR #105-#108 (endscreen merged in, endscreen-only since #107).
   'settlement-card.html': '356c301698d769e7b95e989ce154fad7cb05eee3'
 };

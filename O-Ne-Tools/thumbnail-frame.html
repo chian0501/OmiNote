@@ -1493,17 +1493,28 @@
           hitPad=built.length?size*built[0][1]/2+size*0.06:size*0.05;
           var hl=String(layer.highlight||"").trim();
           var innerIdx=style.passes.length-1;
-          var drawInner=function(ctx,extra,pass,colorOverride){
+          var closeInnerPerChar=function(pass){
+            // 一個字一個字各自補縫：只填字「裡面」的細縫，字與字、行與行之間不補（Omi 2026-12-07）
             lines.forEach(function(line,i){
               var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
               var baseline=lineTop[i]+size*0.92*lineScale[i];
               textSegments(line,hl).forEach(function(seg){
-                lx+=withSeg(seg,function(sz){ctx.font=target.font;ctx.strokeStyle=ctx.fillStyle=colorOverride||"#000";ctx.lineWidth=sz*pass[1]+extra;ctx.strokeText(seg.text,lx,baseline);if(!colorOverride)ctx.fillText(seg.text,lx,baseline)});
+                lx+=withSeg(seg,function(sz){
+                  var cx=lx,font=target.font;
+                  Array.from(seg.text).forEach(function(ch){
+                    var cw=target.measureText(ch).width;
+                    if(ch.trim()){
+                      var drawCh=function(ctx,extra,colorOverride){ctx.font=font;ctx.strokeStyle=ctx.fillStyle=colorOverride||"#000";ctx.lineWidth=sz*pass[1]+extra;ctx.strokeText(ch,cx,baseline);if(!colorOverride)ctx.fillText(ch,cx,baseline)};
+                      if(!closeGapPass(target,pass[0],drawCh,sz*0.16,{x0:cx-sz*0.6,y0:baseline-sz*1.5,x1:cx+cw+sz*0.6,y1:baseline+sz*0.7})){target.strokeStyle=pass[0];target.lineWidth=sz*pass[1];target.strokeText(ch,cx,baseline)}
+                    }
+                    cx+=cw;
+                  });
+                });
               });
             });
           };
           style.passes.concat([[null,0]]).forEach(function(pass,pi){
-            if(pi===innerIdx&&pass[0]!==null&&pass[2]!=="shadow"&&closeGapPass(target,pass[0],function(ctx,extra,c){drawInner(ctx,extra,pass,c)},size*0.16,{x0:-size*0.7,y0:-size*0.7,x1:textW+size*0.7,y1:accH+size*0.7}))return;
+            if(pi===innerIdx&&pass[0]!==null&&pass[2]!=="shadow"&&target.getTransform){closeInnerPerChar(pass);return}
             lines.forEach(function(line,i){
               var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
               var baseline=lineTop[i]+size*0.92*lineScale[i];
