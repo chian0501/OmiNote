@@ -1477,19 +1477,19 @@
         var s=layer.size;
         if(key==="title")return {kind:"title",lineHeight:s*1.14,padX:0,padY:0,lead:0};
         if(key==="subtitle"){
-          if(layer.style==="A")return {kind:"box",shape:"pill",fill:C_BROWN,stroke:C_GOLD,strokeW:s*0.08,text:C_GOLD,lineHeight:s*1.2,padX:s*0.62,padY:s*0.30,lead:0};
-          if(layer.style==="B")return {kind:"box",shape:"flag",fill:C_CREAM,stroke:C_BROWN,strokeW:s*0.09,text:C_RED,lineHeight:s*1.2,padX:s*0.78,padY:s*0.30,lead:0,shadow:true};
-          return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.09,text:C_BROWN,lineHeight:s*1.2,padX:s*0.50,padY:s*0.30,lead:s*0.95,pin:true};
+          if(layer.style==="A")return {kind:"box",shape:"pill",fill:C_BROWN,stroke:C_GOLD,strokeW:s*0.08,text:C_GOLD,lineHeight:s*1.2,padX:s*0.42,padY:s*0.20,lead:0};
+          if(layer.style==="B")return {kind:"box",shape:"flag",fill:C_CREAM,stroke:C_BROWN,strokeW:s*0.09,text:C_RED,lineHeight:s*1.2,padX:s*0.56,padY:s*0.20,lead:0,shadow:true};
+          return {kind:"box",shape:"tag",fill:C_GOLD,stroke:C_BROWN,strokeW:s*0.09,text:C_BROWN,lineHeight:s*1.2,padX:s*0.36,padY:s*0.20,lead:s*0.95,pin:true};
         }
         if(key.indexOf("bubble")===0){
           var bc=BUBBLE_COLORS[layer.style],sh=layer.shape||"talk";
-          var px=sh==="shout"?s*0.95:(sh==="ribbon"?s*0.85:(sh==="think"?s*0.80:s*0.62));
-          var py=sh==="shout"?s*0.75:(sh==="think"?s*0.45:s*0.32);
+          var px=sh==="shout"?s*0.78:(sh==="ribbon"?s*0.62:(sh==="think"?s*0.60:s*0.40));
+          var py=sh==="shout"?s*0.62:(sh==="think"?s*0.34:s*0.20);
           var pick=HOT_COLORS[layer.hotColor],hot=pick||bc.hot,hotStroke=pick?(bc.fill===C_BROWN?null:C_BROWN):(bc.hotStroke||null);
           return {kind:"bubble",shape:sh,tail:layer.tail||"none",fill:bc.fill,stroke:bc.stroke,strokeW:s*0.09,text:bc.text,hot:hot,hotStroke:hotStroke,lineHeight:s*1.18,padX:px,padY:py,lead:0,shadow:true};
         }
         var tagFill=layer.style==="A"?C_GOLD:(layer.style==="B"?C_RED:C_TEAL),tagDef=layer.style==="A"?C_RED:C_GOLD,tagPick=HOT_COLORS[layer.hotColor];
-        return {kind:"box",shape:"tag",fill:tagFill,stroke:C_BROWN,strokeW:s*0.10,text:layer.style==="A"?C_BROWN:C_CREAM,hot:tagPick||tagDef,hotStroke:tagFill===C_BROWN?null:C_BROWN,lineHeight:s*1.16,padX:s*0.42,padY:s*0.26,lead:0,shadow:true};
+        return {kind:"box",shape:"tag",fill:tagFill,stroke:C_BROWN,strokeW:s*0.10,text:layer.style==="A"?C_BROWN:C_CREAM,hot:tagPick||tagDef,hotStroke:tagFill===C_BROWN?null:C_BROWN,lineHeight:s*1.16,padX:s*0.30,padY:s*0.18,lead:0,shadow:true};
       }
       function drawTextLayer(target,key){
         var layer=textLayers[key];
