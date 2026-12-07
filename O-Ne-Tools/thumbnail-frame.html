@@ -334,6 +334,18 @@
     .edit-pop-head button{height:28px;min-height:0;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
     .edit-pop .edit-bar.is-compact{padding:0;gap:8px 10px}
     .edit-pop .eb-more,.edit-pop .eb-break{display:none!important}
+    .pop-tabs{display:flex;gap:4px;margin:0 0 10px}
+    .edit-pop .edit-bar.is-compact [data-tab]{flex:1 1 100%!important}
+    .edit-pop .edit-bar.is-compact .eb-group>label{display:block;flex:0 0 5.2em;font-size:12px;color:var(--muted);white-space:nowrap}
+    .edit-pop .edit-bar.is-compact .eb-text>label{display:none}
+    .edit-pop .edit-bar.is-compact .range-row::before{display:none}
+    .edit-pop .edit-bar.is-compact .range-row{display:flex;align-items:center;gap:8px}.edit-pop .edit-bar.is-compact .range-row input[type=range]{flex:1 1 auto;width:auto;min-width:0}
+    .edit-pop .edit-bar.is-compact .eb-group>.segmented,.edit-pop .edit-bar.is-compact .eb-group>.range-row,.edit-pop .edit-bar.is-compact .eb-hl>input{flex:1 1 auto;min-width:0}
+    .edit-pop .edit-bar.is-compact .eb-bubble{flex-direction:column;align-items:stretch}
+    .pop-tabs button{flex:1 1 0;height:34px;min-height:0;padding:0 6px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;color:var(--muted);font-size:13px;font-weight:800}
+    .pop-tabs button.is-active{background:var(--teal-bright);border-color:var(--teal-bright);color:#0f1d27}
+    .pop-tabs button[hidden]{display:none}
+    .edit-pop[data-tab="text"] .edit-bar [data-tab]:not([data-tab="text"]),.edit-pop[data-tab="color"] .edit-bar [data-tab]:not([data-tab="color"]),.edit-pop[data-tab="shape"] .edit-bar [data-tab]:not([data-tab="shape"]){display:none!important}
     .edit-pop .edit-bar.is-compact .eb-text{flex:1 1 250px}
     .edit-pop .edit-bar.is-compact .eb-text textarea{height:52px}
     .edit-pop .edit-bar.is-compact .eb-range{flex:1 1 180px}.edit-pop .edit-bar.is-compact .range-row{width:100%}
@@ -678,30 +690,30 @@
               <button type="button" data-text-layer="bubble1">對話框 1</button>
               <button type="button" data-text-layer="bubble2">對話框 2</button>
             </div></div>
-            <div class="eb-group eb-text" title="文字（Enter 換第二行）"><label for="layerText"><span class="lb-long">文字（換行＝下一行，最多兩行）</span><span class="lb-short">文字（Enter 換第二行）</span></label><textarea id="layerText" class="field" maxlength="24" rows="2" placeholder="在這裡打這一層的字"></textarea></div>
-            <div class="eb-group eb-hl" id="layerHighlightRow" title="重點字"><label for="layerHighlight"><span class="lb-long">重點字（可空白）</span><span class="lb-short">重點字</span></label><input id="layerHighlight" class="field" type="text" maxlength="12" placeholder="要變色的字"></div>
-            <div class="eb-group eb-range" id="layerHotSizeRow" title="重點字大小"><label for="layerHotSize"><span class="lb-long">重點字大小</span><span class="lb-short">重點字</span></label><div class="range-row" data-k="重點字"><input id="layerHotSize" type="range" min="50" max="200" step="5" value="100"><output id="layerHotSizeValue">100%</output></div></div>
+            <div class="eb-group eb-text" data-tab="text" title="文字（Enter 換第二行）"><label for="layerText"><span class="lb-long">文字（換行＝下一行，最多兩行）</span><span class="lb-short">文字（Enter 換第二行）</span></label><textarea id="layerText" class="field" maxlength="24" rows="2" placeholder="在這裡打這一層的字"></textarea></div>
+            <div class="eb-group eb-hl" data-tab="text" id="layerHighlightRow" title="重點字"><label for="layerHighlight"><span class="lb-long">重點字（可空白）</span><span class="lb-short">重點字</span></label><input id="layerHighlight" class="field" type="text" maxlength="12" placeholder="要特別變色／變大的字"></div>
+            <div class="eb-group eb-range" id="layerHotSizeRow" data-tab="text" title="重點字大小"><label for="layerHotSize"><span class="lb-long">重點字大小</span><span class="lb-short">重點字大小</span></label><div class="range-row" data-k="重點字"><input id="layerHotSize" type="range" min="50" max="200" step="5" value="100"><output id="layerHotSizeValue">100%</output></div></div>
             <i class="eb-break" aria-hidden="true"></i>
-            <div class="eb-group eb-style" title="樣式"><label><span class="lb-long">樣式</span><span class="lb-short">樣式</span></label><div class="segmented text-styles sw-only" role="group" aria-label="字層樣式">
+            <div class="eb-group eb-style" data-tab="color" title="樣式"><label><span class="lb-long">樣式</span><span class="lb-short">字樣式</span></label><div class="segmented text-styles sw-only" role="group" aria-label="字層樣式">
               <button class="is-active" type="button" data-text-style="none" title="不顯示這層">不顯示</button>
               <button type="button" data-text-style="A" title="A 金標"><i class="title-swatch" style="background:#F2B632"></i><span class="t">A 金標</span></button>
               <button type="button" data-text-style="B" title="B 紅橘"><i class="title-swatch" style="background:#E0453A"></i><span class="t">B 紅橘</span></button>
               <button type="button" data-text-style="C" title="C 青綠"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">C 青綠</span></button>
             </div></div>
-            <div class="eb-group eb-font" title="字體"><label><span class="lb-long">字體</span><span class="lb-short">字體</span></label><div class="segmented text-fonts" role="group" aria-label="字體">
+            <div class="eb-group eb-font" data-tab="text" title="字體"><label><span class="lb-long">字體</span><span class="lb-short">字體</span></label><div class="segmented text-fonts" role="group" aria-label="字體">
               <button type="button" data-text-font="black" title="思源黑體"><span class="lb-long">思源黑體</span><span class="lb-short">黑體</span></button>
               <button type="button" data-text-font="soft" title="思源柔黑"><span class="lb-long">思源柔黑</span><span class="lb-short">柔黑</span></button>
               <button class="is-active" type="button" data-text-font="round" title="昭源圓體"><span class="lb-long">昭源圓體</span><span class="lb-short">圓體</span></button>
             </div></div>
-            <div class="eb-group eb-range" id="weightRow" title="粗細"><label for="layerWeight"><span class="lb-long">字的粗細（200 細～900 最粗）</span><span class="lb-short">粗細</span></label><div class="range-row" data-k="粗細"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div></div>
-            <div class="eb-group eb-range" title="大小"><label for="layerSize"><span class="lb-long">字級</span><span class="lb-short">大小</span></label><div class="range-row" data-k="大小"><input id="layerSize" type="range" min="30" max="280" step="2" value="170"><output id="layerSizeValue">170px</output></div></div>
-            <div class="eb-group eb-align" title="對齊"><label><span class="lb-long">對齊（左右位置以哪一邊為準）</span><span class="lb-short">對齊</span></label><div class="segmented" role="group" aria-label="字層對齊" style="grid-template-columns:repeat(3,1fr)">
+            <div class="eb-group eb-range" id="weightRow" data-tab="text" title="粗細"><label for="layerWeight"><span class="lb-long">字的粗細（200 細～900 最粗）</span><span class="lb-short">粗細</span></label><div class="range-row" data-k="粗細"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div></div>
+            <div class="eb-group eb-range" title="大小" data-tab="text"><label for="layerSize"><span class="lb-long">字級</span><span class="lb-short">大小</span></label><div class="range-row" data-k="大小"><input id="layerSize" type="range" min="30" max="280" step="2" value="170"><output id="layerSizeValue">170px</output></div></div>
+            <div class="eb-group eb-align" data-tab="text" title="對齊"><label><span class="lb-long">對齊（左右位置以哪一邊為準）</span><span class="lb-short">對齊</span></label><div class="segmented" role="group" aria-label="字層對齊" style="grid-template-columns:repeat(3,1fr)">
               <button type="button" data-text-align="left">靠左</button>
               <button type="button" data-text-align="center">置中</button>
               <button type="button" data-text-align="right">靠右</button>
             </div></div>
             <button type="button" id="ebMore" class="eb-more" aria-expanded="true">收起 ▴</button>
-            <div class="eb-group eb-hot eb-extra" id="layerHotRow" title="重點字顏色"><label><span class="lb-long">重點字顏色（只限頻道色）</span><span class="lb-short">重點色</span></label><div class="segmented hot-colors sw-only" role="group" aria-label="重點字顏色">
+            <div class="eb-group eb-hot eb-extra" data-tab="color" id="layerHotRow" title="重點字顏色"><label><span class="lb-long">重點字顏色（只限頻道色）</span><span class="lb-short">重點字色</span></label><div class="segmented hot-colors sw-only" role="group" aria-label="重點字顏色">
               <button type="button" data-hot-color="auto">預設</button>
               <button type="button" data-hot-color="gold" title="金黃"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金黃</span></button>
               <button type="button" data-hot-color="red" title="紅橘"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅橘</span></button>
@@ -709,7 +721,7 @@
               <button type="button" data-hot-color="blue" title="移動卡藍"><i class="title-swatch" style="background:#3F8FB7"></i><span class="t">藍</span></button>
               <button type="button" data-hot-color="cream" title="奶油白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">奶油白</span></button>
             </div></div>
-            <div class="eb-group eb-boxc eb-extra" id="boxColorRow" title="框底色"><label><span class="lb-long">框底色（標籤／對話框可換）</span><span class="lb-short">框色</span></label><div class="segmented box-colors sw-only" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
+            <div class="eb-group eb-boxc eb-extra" data-tab="color" id="boxColorRow" title="框底色"><label><span class="lb-long">框底色（標籤／對話框可換）</span><span class="lb-short">框底色</span></label><div class="segmented box-colors sw-only" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
               <button type="button" data-box-color="auto">跟樣式</button>
               <button type="button" data-box-color="red" title="紅"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅</span></button>
               <button type="button" data-box-color="gold" title="金"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金</span></button>
@@ -718,13 +730,23 @@
               <button type="button" data-box-color="brown" title="咖啡"><i class="title-swatch" style="background:#2A1F17;border-color:#F2B632"></i><span class="t">咖啡</span></button>
               <button type="button" data-box-color="cream" title="米白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">米白</span></button>
             </div></div>
-            <div class="eb-group eb-frame eb-extra" id="frameControls" title="外框開關"><label><span class="lb-long">框要不要（按一下開／關）</span><span class="lb-short">外框</span></label><div class="segmented frame-parts" role="group" aria-label="框要不要">
+            <div class="eb-group eb-edge eb-extra" id="edgeColorRow" data-tab="color" title="邊框色"><label><span class="lb-long">邊框色（可取消邊框）</span><span class="lb-short">框邊色</span></label><div class="segmented edge-colors sw-only" role="group" aria-label="邊框色" style="grid-template-columns:repeat(8,1fr)">
+              <button type="button" data-edge-color="auto">預設</button>
+              <button type="button" data-edge-color="brown" title="咖啡邊"><i class="title-swatch" style="background:#2A1F17"></i><span class="t">咖啡</span></button>
+              <button type="button" data-edge-color="gold" title="金邊"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金</span></button>
+              <button type="button" data-edge-color="red" title="紅邊"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅</span></button>
+              <button type="button" data-edge-color="teal" title="青邊"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">青</span></button>
+              <button type="button" data-edge-color="blue" title="藍邊（移動卡藍）"><i class="title-swatch" style="background:#3F8FB7"></i><span class="t">藍</span></button>
+              <button type="button" data-edge-color="cream" title="米白邊"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">米白</span></button>
+              <button type="button" data-edge-color="none" title="不要邊">無邊</button>
+            </div></div>
+            <div class="eb-group eb-frame eb-extra" data-tab="color" id="frameControls" title="外框開關"><label><span class="lb-long">框要不要（按一下開／關）</span><span class="lb-short">框開關</span></label><div class="segmented frame-parts" role="group" aria-label="框要不要">
               <button type="button" data-frame-part="inner">字邊咖啡</button>
               <button type="button" data-frame-part="ring">彩色圈</button>
               <button type="button" data-frame-part="outer">外圈咖啡</button>
               <button type="button" data-frame-part="box">底框</button>
             </div></div>
-            <div id="bubbleControls" class="eb-bubble eb-extra" hidden>
+            <div id="bubbleControls" class="eb-bubble eb-extra" data-tab="shape" hidden>
             <div class="eb-group eb-shape" title="對話框外形"><label><span class="lb-long">對話框外形</span><span class="lb-short">對話框外形</span></label><div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
                 <button type="button" data-bubble-shape="talk">說話</button>
                 <button type="button" data-bubble-shape="think">內心話</button>
@@ -841,7 +863,7 @@
       </section>
     </section>
   </main>
-  <div id="editPop" class="edit-pop" hidden role="dialog" aria-label="這層字的設定"><div class="edit-pop-head"><strong><span id="editPopName">大標題</span><small>　拖這裡可以移開</small></strong><button type="button" id="editPopClose" aria-label="關閉設定">完成 ✕</button></div><div id="editPopBody"></div></div>
+  <div id="editPop" class="edit-pop" data-tab="text" hidden role="dialog" aria-label="這層字的設定"><div class="edit-pop-head"><strong><span id="editPopName">大標題</span><small>　拖這裡可以移開</small></strong><button type="button" id="editPopClose" aria-label="關閉設定">完成 ✕</button></div><div class="pop-tabs" role="tablist" aria-label="設定分頁"><button type="button" class="is-active" data-pop-tab="text">文字</button><button type="button" data-pop-tab="color">顏色・框</button><button type="button" data-pop-tab="shape" id="popTabShape">對話框外形</button></div><div id="editPopBody"></div></div>
   <div id="mobileDock" class="mobile-dock" aria-label="新增字">
     <button type="button" data-add="title">＋大標</button>
     <button type="button" data-add="subtitle">＋小標</button>
@@ -854,6 +876,7 @@
     <textarea id="sheetText" maxlength="24" rows="2" placeholder="在這裡打字（換行＝第二行）"></textarea>
     <div class="sheet-row"><span>樣式</span><button type="button" data-sheet-style="A">A 金</button><button type="button" data-sheet-style="B">B 紅</button><button type="button" data-sheet-style="C">C 青</button></div>
     <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="blue" aria-label="藍底"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button></div>
+    <div class="sheet-row" id="sheetEdgeRow"><span>邊框</span><button type="button" data-sheet-edge="auto">預設</button><button type="button" class="chip" data-sheet-edge="brown" aria-label="咖啡邊"><i class="sw" style="background:#2A1F17"></i></button><button type="button" class="chip" data-sheet-edge="gold" aria-label="金邊"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-edge="red" aria-label="紅邊"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-edge="teal" aria-label="青邊"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-edge="blue" aria-label="藍邊"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-edge="cream" aria-label="米白邊"><i class="sw" style="background:#FFF6E3"></i></button><button type="button" data-sheet-edge="none">無邊</button></div>
     <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="soft">柔黑</button><button type="button" data-sheet-font="round">圓體</button></div>
     <div class="sheet-row" id="sheetWeightRow"><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="字的粗細"><output id="sheetWeightValue">900</output></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
@@ -1011,6 +1034,8 @@
         two:{title:{x:960,y:200,align:"center",size:150},subtitle:{x:960,y:560,align:"center",size:84}},
         center:{title:{x:960,y:520,align:"center",size:170},subtitle:{x:960,y:780,align:"center",size:84}}
       };
+      var EDGE_COLORS=Object.assign(Object.create(null),{brown:C_BROWN,gold:C_GOLD,red:C_RED,teal:C_TEAL,blue:C_BLUE,cream:C_CREAM});
+      function edgeKey(l){return l&&(l.edge==="none"||EDGE_COLORS[l.edge])?l.edge:"auto"}
       var HOT_COLORS=Object.assign(Object.create(null),{gold:C_GOLD,red:C_RED,teal:C_TEAL,blue:C_BLUE,cream:C_CREAM});
       var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
       var BOX_COLORS=Object.assign(Object.create(null),{
@@ -1071,10 +1096,13 @@
         $("layerText").value=layer.text;$("layerHighlight").value=layer.highlight;$("layerHotSize").value=String(Math.round(hotScale(layer)*100));
         $("layerSize").value=String(layer.size);$("layerX").value=String(layer.x);$("layerY").value=String(layer.y);$("layerTilt").value=String(layer.tilt);$("layerSkew").value=String(layer.skew||0);
         var isBubble=currentLayer.indexOf("bubble")===0;
-        $("layerHighlightRow").hidden=$("layerHotRow").hidden=$("layerHotSizeRow").hidden=!(currentLayer==="title"||isBubble||currentLayer.indexOf("tag")===0);
+        $("layerHighlightRow").hidden=$("layerHotRow").hidden=!(currentLayer==="title"||isBubble||currentLayer.indexOf("tag")===0);$("layerHotSizeRow").hidden=$("layerHighlightRow").hidden||!String(layer.highlight||"").trim();
         $("bubbleControls").hidden=!isBubble;
         $("boxColorRow").hidden=currentLayer==="title";
         document.querySelectorAll("[data-box-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.boxColor===(BOX_COLORS[layer.boxColor]?layer.boxColor:"auto"))});
+        $("edgeColorRow").hidden=currentLayer==="title"||layerFrame(currentLayer,layer).box===false;
+        document.querySelectorAll("[data-edge-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.edgeColor===edgeKey(layer))});
+        $("popTabShape").hidden=!isBubble;if(!isBubble&&$("editPop").dataset.tab==="shape")setPopTab("text");
         if(isBubble){
           document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleShape===layer.shape)});
           document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleTail===layer.tail)});
@@ -1372,6 +1400,7 @@
           var txt=spec.text===C_BROWN?spec.fill:spec.text;
           return {kind:"plain",text:txt,hot:spec.hot||null,lineHeight:spec.lineHeight,padX:0,padY:0,lead:0};
         }
+        if(key!=="title"){var ek=edgeKey(layer);if(ek==="none")spec.stroke=null;else if(EDGE_COLORS[ek])spec.stroke=EDGE_COLORS[ek]}
         return spec;
       }
       function baseLayerSpec(key,layer){
@@ -1459,8 +1488,8 @@
           var paint=function(dx,dy,fillColor,withStroke){
             target.save();target.translate(dx,dy);
             drawShape();target.fillStyle=fillColor;target.fill();
-            if(withStroke){target.lineWidth=spec.strokeW;target.strokeStyle=spec.stroke;target.stroke()}
-            dots.forEach(function(d){target.beginPath();target.arc(d[0],d[1],d[2],0,Math.PI*2);target.fillStyle=fillColor;target.fill();if(withStroke){target.lineWidth=spec.strokeW*0.8;target.strokeStyle=spec.stroke;target.stroke()}});
+            if(withStroke&&spec.stroke){target.lineWidth=spec.strokeW;target.strokeStyle=spec.stroke;target.stroke()}
+            dots.forEach(function(d){target.beginPath();target.arc(d[0],d[1],d[2],0,Math.PI*2);target.fillStyle=fillColor;target.fill();if(withStroke&&spec.stroke){target.lineWidth=spec.strokeW*0.8;target.strokeStyle=spec.stroke;target.stroke()}});
             target.restore();
           };
           paint(size*0.07,size*0.09,C_BROWN,false);
@@ -1479,7 +1508,7 @@
           };
           if(spec.shadow){target.save();target.translate(size*0.06,size*0.08);shape();target.fillStyle=C_BROWN;target.fill();target.restore()}
           shape();target.fillStyle=spec.fill;target.fill();
-          target.lineWidth=spec.strokeW;target.strokeStyle=spec.stroke;target.stroke();
+          if(spec.stroke){target.lineWidth=spec.strokeW;target.strokeStyle=spec.stroke;target.stroke()}
           if(spec.pin){
             var r=size*0.30,cx=spec.padX*0.55+r,cy=boxH/2-r*0.55;
             pinPath(target,cx,cy,r);target.fillStyle=C_RED;target.fill();target.lineWidth=size*0.06;target.strokeStyle=C_BROWN;target.stroke();
@@ -1827,7 +1856,7 @@
         if(snapshot.textLayers){
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
-            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:FONT_KEYS.includes(l.font)?l.font:"round",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:"",hotSize:Math.round(hotScale(l)*100)};if(l.font==="round")ensureRoundFont();
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:FONT_KEYS.includes(l.font)?l.font:"round",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:"",edge:(l.edge==="none"||EDGE_COLORS[l.edge])?l.edge:"",hotSize:Math.round(hotScale(l)*100)};if(l.font==="round")ensureRoundFont();
             if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
@@ -1932,7 +1961,7 @@
       document.querySelectorAll("[data-hot-color]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.hotColor)})});
       document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.addEventListener("click",function(){setBubble("tail",button.dataset.bubbleTail)})});
       ["layerText","layerHighlight","layerHotSize","layerSize","layerX","layerY","layerTilt","layerSkew"].forEach(function(id){
-        $(id).addEventListener("input",function(){readLayerFields(id==="layerText");updateLabels();draw()});
+        $(id).addEventListener("input",function(){readLayerFields(id==="layerText");if(id==="layerHighlight")$("layerHotSizeRow").hidden=$("layerHighlightRow").hidden||!this.value.trim();updateLabels();draw()});
       });
       function isMobileView(){return window.matchMedia("(max-width:1120px)").matches}
       function placeEditBar(){
@@ -2254,6 +2283,8 @@
         document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===fontKey(l))});
         document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(BOX_COLORS[l.boxColor]?l.boxColor:"auto"))});
         $("sheetBoxRow").hidden=currentLayer==="title";
+        $("sheetEdgeRow").hidden=currentLayer==="title"||layerFrame(currentLayer,l).box===false;
+        document.querySelectorAll("[data-sheet-edge]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetEdge===edgeKey(l))});
         $("sheetBubbleRows").hidden=currentLayer.indexOf("bubble")!==0;
         $("sheetSize").value=String(l.size);$("sheetSizeValue").textContent=String(l.size);
         var hsv=String(Math.round(hotScale(l)*100));$("sheetHotSize").value=hsv;$("sheetHotSizeValue").textContent=hsv+"%";
@@ -2278,6 +2309,15 @@
         loadLayerFields();draw();
       }
       document.querySelectorAll("[data-box-color]").forEach(function(button){button.addEventListener("click",function(){setBoxColor(button.dataset.boxColor)})});
+      function setEdgeColor(value){
+        if(currentLayer==="title")return;
+        textLayers[currentLayer].edge=(value==="none"||EDGE_COLORS[value])?value:"";
+        loadLayerFields();syncSheet();draw();
+      }
+      document.querySelectorAll("[data-edge-color]").forEach(function(button){button.addEventListener("click",function(){setEdgeColor(button.dataset.edgeColor)})});
+      document.querySelectorAll("[data-sheet-edge]").forEach(function(button){button.addEventListener("click",function(){setEdgeColor(button.dataset.sheetEdge)})});
+      function setPopTab(tab){var pop=$("editPop");if(!pop)return;pop.dataset.tab=tab;document.querySelectorAll("[data-pop-tab]").forEach(function(b){b.classList.toggle("is-active",b.dataset.popTab===tab)})}
+      document.querySelectorAll("[data-pop-tab]").forEach(function(button){button.addEventListener("click",function(){setPopTab(button.dataset.popTab)})});
       document.querySelectorAll("[data-sheet-box]").forEach(function(button){button.addEventListener("click",function(){setBoxColor(button.dataset.sheetBox)})});
       document.querySelectorAll("[data-sheet-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.sheetStyle)})});
       document.querySelectorAll("[data-sheet-font]").forEach(function(button){button.addEventListener("click",function(){setLayerFont(button.dataset.sheetFont)})});
