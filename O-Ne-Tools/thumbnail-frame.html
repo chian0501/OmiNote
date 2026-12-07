@@ -712,6 +712,7 @@
               <button type="button" data-box-color="red" title="紅"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅</span></button>
               <button type="button" data-box-color="gold" title="金"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金</span></button>
               <button type="button" data-box-color="teal" title="青"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">青</span></button>
+              <button type="button" data-box-color="blue" title="藍（移動卡藍）"><i class="title-swatch" style="background:#3F8FB7"></i><span class="t">藍</span></button>
               <button type="button" data-box-color="brown" title="咖啡"><i class="title-swatch" style="background:#2A1F17;border-color:#F2B632"></i><span class="t">咖啡</span></button>
               <button type="button" data-box-color="cream" title="米白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">米白</span></button>
             </div></div>
@@ -850,7 +851,7 @@
     <div class="sheet-head"><strong id="sheetName">大標題</strong><button type="button" id="sheetDelete">刪除</button><button type="button" id="sheetClose">完成</button></div>
     <textarea id="sheetText" maxlength="24" rows="2" placeholder="在這裡打字（換行＝第二行）"></textarea>
     <div class="sheet-row"><span>樣式</span><button type="button" data-sheet-style="A">A 金</button><button type="button" data-sheet-style="B">B 紅</button><button type="button" data-sheet-style="C">C 青</button></div>
-    <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button></div>
+    <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="blue" aria-label="藍底"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button></div>
     <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="soft">柔黑</button><button type="button" data-sheet-font="round">圓體</button></div>
     <div class="sheet-row" id="sheetWeightRow"><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="字的粗細"><output id="sheetWeightValue">900</output></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
@@ -982,7 +983,7 @@
       var cornerPosition="top-right";
       var assetState={formal:false,regular:false,panel:false,logo:false,member:false,error:false,memberError:false};
 
-      var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A";
+      var C_BROWN="#2A1F17",C_CREAM="#FFF6E3",C_GOLD="#F2B632",C_RED="#E0453A",C_TEAL="#1FA59A",C_BLUE="#3F8FB7";
       var C_TITLE_HOT="#FFCC33";// 大標重點字亮金（Omi 2026-12-01）；外圈、標籤、副標仍用 C_GOLD
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
       var SOFT_FONT='"O-Ne Soft","O-Ne Title","Noto Sans TC",sans-serif';
@@ -1012,6 +1013,7 @@
         red:{fill:C_RED,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD},
         gold:{fill:C_GOLD,stroke:C_BROWN,text:C_BROWN,hot:C_RED},
         teal:{fill:C_TEAL,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD},
+        blue:{fill:C_BLUE,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD},
         brown:{fill:C_BROWN,stroke:C_GOLD,text:C_CREAM,hot:C_GOLD},
         cream:{fill:C_CREAM,stroke:C_BROWN,text:C_BROWN,hot:C_RED}
       });
