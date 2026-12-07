@@ -23,7 +23,7 @@ const nativeHtmlSha = {
   'rating-card.html': '17395bbbb1972a69bce48618fa42a8e26c739a42',
   'focus-card.html': '67991457ceb1bed32a14dfe6a8339b1f78599c2e',
   // Re-locked after 12-07 整體整理：專案 ZIP 存畫面上的圖、圖層點選跳設定、AI 字層寫法、手機面板補齊、無框字淺色外圈、分層輸出對齊預覽.
-  'thumbnail-frame.html': 'f928a11034e2437c8e68e5c127c7bb15e93e603b',
+  'thumbnail-frame.html': '3f034875fa5a7eff8f3e25eea4d361318182dd0b',
   // Re-locked after PR #105-#108 (endscreen merged in, endscreen-only since #107).
   'settlement-card.html': '356c301698d769e7b95e989ce154fad7cb05eee3'
 };
