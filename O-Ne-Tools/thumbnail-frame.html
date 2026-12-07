@@ -1040,10 +1040,15 @@
         var A=mk(),a=A.getContext("2d");
         a.setTransform(m.a,m.b,m.c,m.d,m.e-minX,m.f-minY);a.lineJoin="round";a.lineCap="round";a.textBaseline=target.textBaseline;a.textAlign=target.textAlign;
         draw(a,gLocal*2);
-        var img=a.getImageData(0,0,w,h),d=img.data,R=Math.round(g),n=w*h,on=new Uint8Array(n),tmp=new Uint8Array(n),pre=new Int32Array(Math.max(w,h)+1),x,y,i,lo,hi;
+        var img=a.getImageData(0,0,w,h),d=img.data,R=Math.round(g),n=w*h,on=new Uint8Array(n),x,y,i;
         for(i=0;i<n;i++)on[i]=d[i*4+3]>127?1:0;
-        for(y=0;y<h;y++){pre[0]=0;for(x=0;x<w;x++)pre[x+1]=pre[x]+(on[y*w+x]?0:1);for(x=0;x<w;x++){lo=Math.max(0,x-R);hi=Math.min(w,x+R+1);tmp[y*w+x]=(x-R<0||x+R>=w)?0:(pre[hi]-pre[lo]===0?1:0)}}
-        for(x=0;x<w;x++){pre[0]=0;for(y=0;y<h;y++)pre[y+1]=pre[y]+(tmp[y*w+x]?0:1);for(y=0;y<h;y++){lo=Math.max(0,y-R);hi=Math.min(h,y+R+1);on[y*w+x]=(y-R<0||y+R>=h)?0:(pre[hi]-pre[lo]===0?1:0)}}
+        // 圓形侵蝕（chamfer 5-7-11 距離），邊緣比方形自然
+        var dist=new Float32Array(n),BIG=1e9,k2,v;
+        for(i=0;i<n;i++)dist[i]=on[i]?BIG:0;
+        var fw=[[-1,0,5],[0,-1,5],[-1,-1,7],[1,-1,7],[-2,-1,11],[-1,-2,11],[1,-2,11],[2,-1,11]];
+        for(y=0;y<h;y++)for(x=0;x<w;x++){i=y*w+x;if(!dist[i])continue;if(x<2||y<2||x>=w-2){dist[i]=0;continue}v=dist[i];for(k2=0;k2<8;k2++){var q=dist[(y+fw[k2][1])*w+x+fw[k2][0]]+fw[k2][2];if(q<v)v=q}dist[i]=v}
+        for(y=h-1;y>=0;y--)for(x=w-1;x>=0;x--){i=y*w+x;if(!dist[i])continue;if(x>=w-2||y>=h-2||x<2){dist[i]=0;continue}v=dist[i];for(k2=0;k2<8;k2++){var q2=dist[(y-fw[k2][1])*w+x-fw[k2][0]]+fw[k2][2];if(q2<v)v=q2}dist[i]=v}
+        var lim=R*5;for(i=0;i<n;i++)on[i]=dist[i]>lim?1:0;
         var col=(function(){var t=document.createElement("canvas").getContext("2d");t.fillStyle=color;t.fillRect(0,0,1,1);return t.getImageData(0,0,1,1).data})();
         for(i=0;i<n;i++){var o=i*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=on[i]?255:0}
         a.putImageData(img,0,0);
