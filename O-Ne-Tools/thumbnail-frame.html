@@ -689,9 +689,9 @@
               <button type="button" data-text-style="C" title="C 青綠"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">C 青綠</span></button>
             </div></div>
             <div class="eb-group eb-font" title="字體"><label><span class="lb-long">字體</span><span class="lb-short">字體</span></label><div class="segmented text-fonts" role="group" aria-label="字體">
-              <button class="is-active" type="button" data-text-font="black" title="思源黑體"><span class="lb-long">思源黑體</span><span class="lb-short">黑體</span></button>
+              <button type="button" data-text-font="black" title="思源黑體"><span class="lb-long">思源黑體</span><span class="lb-short">黑體</span></button>
               <button type="button" data-text-font="soft" title="思源柔黑"><span class="lb-long">思源柔黑</span><span class="lb-short">柔黑</span></button>
-              <button type="button" data-text-font="round" title="昭源圓體"><span class="lb-long">昭源圓體</span><span class="lb-short">圓體</span></button>
+              <button class="is-active" type="button" data-text-font="round" title="昭源圓體"><span class="lb-long">昭源圓體</span><span class="lb-short">圓體</span></button>
             </div></div>
             <div class="eb-group eb-range" id="weightRow" title="粗細"><label for="layerWeight"><span class="lb-long">字的粗細（200 細～900 最粗）</span><span class="lb-short">粗細</span></label><div class="range-row" data-k="粗細"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div></div>
             <div class="eb-group eb-range" title="大小"><label for="layerSize"><span class="lb-long">字級</span><span class="lb-short">大小</span></label><div class="range-row" data-k="大小"><input id="layerSize" type="range" min="30" max="280" step="2" value="170"><output id="layerSizeValue">170px</output></div></div>
@@ -706,6 +706,7 @@
               <button type="button" data-hot-color="gold" title="金黃"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金黃</span></button>
               <button type="button" data-hot-color="red" title="紅橘"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅橘</span></button>
               <button type="button" data-hot-color="teal" title="青綠"><i class="title-swatch" style="background:#1FA59A"></i><span class="t">青綠</span></button>
+              <button type="button" data-hot-color="blue" title="移動卡藍"><i class="title-swatch" style="background:#3F8FB7"></i><span class="t">藍</span></button>
               <button type="button" data-hot-color="cream" title="奶油白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">奶油白</span></button>
             </div></div>
             <div class="eb-group eb-boxc eb-extra" id="boxColorRow" title="框底色"><label><span class="lb-long">框底色（標籤／對話框可換）</span><span class="lb-short">框色</span></label><div class="segmented box-colors sw-only" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
@@ -990,7 +991,7 @@
       var TITLE_FONT='"O-Ne Title","Noto Sans TC","Microsoft JhengHei",sans-serif';
       var SOFT_FONT='"O-Ne Soft","O-Ne Title","Noto Sans TC",sans-serif';
       var FONT_KEYS=["black","soft","round"];
-      function fontKey(l){return FONT_KEYS.includes(l&&l.font)?l.font:"black"}
+      function fontKey(l){return FONT_KEYS.includes(l&&l.font)?l.font:"round"}
       var ROUND_FONT='"Chiron GoRound TC",Huninn,"O-Ne Title","Noto Sans TC",sans-serif';
       if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){if(typeof draw==="function")draw()});
       function ensureRoundFont(){if(document.fonts&&document.fonts.load)Promise.allSettled([document.fonts.load('900 100px "Chiron GoRound TC"',"圓體三妹颱風"),document.fonts.load('400 100px Huninn',"她癱瘓")]).then(function(){draw()}).catch(function(){})}
@@ -1010,7 +1011,7 @@
         two:{title:{x:960,y:200,align:"center",size:150},subtitle:{x:960,y:560,align:"center",size:84}},
         center:{title:{x:960,y:520,align:"center",size:170},subtitle:{x:960,y:780,align:"center",size:84}}
       };
-      var HOT_COLORS=Object.assign(Object.create(null),{gold:C_GOLD,red:C_RED,teal:C_TEAL,cream:C_CREAM});
+      var HOT_COLORS=Object.assign(Object.create(null),{gold:C_GOLD,red:C_RED,teal:C_TEAL,blue:C_BLUE,cream:C_CREAM});
       var LAYER_NAMES={title:"大標題",subtitle:"小標題",tag1:"小標籤 1",tag2:"小標籤 2",tag3:"小標籤 3",bubble1:"對話框 1",bubble2:"對話框 2"};
       var BOX_COLORS=Object.assign(Object.create(null),{
         red:{fill:C_RED,stroke:C_BROWN,text:C_CREAM,hot:C_GOLD},
@@ -1030,9 +1031,9 @@
         // 預設＝Omi 排版樣板：字自己置中（多行對齊中線），位置照樣板、微歪（Omi 2026-12-01）
         title:{weight:900,style:"none",text:"",highlight:"",align:"center",size:140,x:448,y:195,tilt:-3,skew:6,font:"round",hotColor:"gold"},
         subtitle:{weight:500,style:"none",text:"",highlight:"",align:"center",size:46,x:418,y:91,tilt:-2,font:"round",boxColor:"red"},
-        tag1:{weight:500,style:"none",text:"",highlight:"",align:"center",size:66,x:1500,y:660,tilt:-3},
-        tag2:{weight:500,style:"none",text:"",highlight:"",align:"center",size:66,x:1500,y:240,tilt:3},
-        tag3:{weight:500,style:"none",text:"",highlight:"",align:"center",size:66,x:960,y:860,tilt:-2},
+        tag1:{weight:500,style:"none",text:"",highlight:"",align:"center",size:66,x:1500,y:660,tilt:-3,font:"round"},
+        tag2:{weight:500,style:"none",text:"",highlight:"",align:"center",size:66,x:1500,y:240,tilt:3,font:"round"},
+        tag3:{weight:500,style:"none",text:"",highlight:"",align:"center",size:66,x:960,y:860,tilt:-2,font:"round"},
         bubble1:{weight:500,style:"none",text:"",highlight:"",align:"center",size:54,x:1006,y:209,tilt:0,shape:"talk",tail:"bl",font:"round",boxColor:"cream",hotColor:"gold"},
         bubble2:{weight:500,style:"none",text:"",highlight:"",align:"center",size:50,x:905,y:392,tilt:10.5,shape:"talk",tail:"bl",font:"round",boxColor:"cream",hotColor:"red"}
       };
@@ -1131,10 +1132,10 @@
           bubble1:{style:"A",text:"對話框",align:"left",size:52,x:120,y:600,tilt:0,shape:"talk",tail:"br",boxColor:"cream",weight:500}},
           activity:{badge:"抽",x:1560,y:820}},
         event:{label:"活動攻略",layers:{
-          subtitle:{style:"A",text:"❄活動名稱",align:"center",size:52,x:440,y:140,tilt:-2,boxColor:"cream",weight:700,font:"black"},
-          tag1:{style:"A",text:"X聯名",align:"center",size:52,x:880,y:140,tilt:-2,boxColor:"red",weight:700,font:"black"},
-          title:{style:"A",text:"這裡放大標\n第二行",align:"center",size:132,x:620,y:240,tilt:-3,skew:6,weight:900,font:"black",hotColor:"gold"},
-          tag2:{style:"C",text:"攻略標籤",align:"center",size:44,x:960,y:440,tilt:-3,boxColor:"teal",weight:700,font:"black"}},
+          subtitle:{style:"A",text:"❄活動名稱",align:"center",size:52,x:440,y:140,tilt:-2,boxColor:"cream",weight:700,font:"round"},
+          tag1:{style:"A",text:"X聯名",align:"center",size:52,x:880,y:140,tilt:-2,boxColor:"red",weight:700,font:"round"},
+          title:{style:"A",text:"這裡放大標\n第二行",align:"center",size:132,x:620,y:240,tilt:-3,skew:6,weight:900,font:"round",hotColor:"gold"},
+          tag2:{style:"C",text:"攻略標籤",align:"center",size:44,x:960,y:440,tilt:-3,boxColor:"teal",weight:700,font:"round"}},
           activity:{badge:"",x:1350,y:280,circle:true,scale:31}},
         travel:{label:"旅遊攻略",layers:{
           title:{style:"A",text:"這裡放大標\n第二行",align:"right",size:130,x:1800,y:300,tilt:-3,skew:6,weight:900},
@@ -1150,7 +1151,7 @@
           var keepText=String(l.text||"").trim()&&TEMPLATE_PLACEHOLDERS.indexOf(String(l.text))<0&&l.style!=="none";
           if(!p){if(!keepText){l.style="none";l.text=""}return}
           ["style","align","size","x","y","tilt","weight"].forEach(function(k){l[k]=p[k]});
-          l.skew=p.skew||0;l.font=p.font||l.font||"black";if(l.font==="round")ensureRoundFont();
+          l.skew=p.skew||0;l.font=p.font||l.font||"round";if(l.font==="round")ensureRoundFont();
           if(p.hotColor)l.hotColor=p.hotColor;
           if(p.boxColor)l.boxColor=p.boxColor;
           if(p.shape){l.shape=p.shape;l.tail=p.tail}
@@ -1826,7 +1827,7 @@
         if(snapshot.textLayers){
           LAYER_ORDER.forEach(function(key){
             var l=snapshot.textLayers[key];if(!l)return;
-            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:FONT_KEYS.includes(l.font)?l.font:"black",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:"",hotSize:Math.round(hotScale(l)*100)};if(l.font==="round")ensureRoundFont();
+            textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:FONT_KEYS.includes(l.font)?l.font:"round",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:"",hotSize:Math.round(hotScale(l)*100)};if(l.font==="round")ensureRoundFont();
             if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
