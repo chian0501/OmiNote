@@ -22,8 +22,8 @@ const nativeHtmlSha = {
   'dialogue-card-v135.html': 'e807d1d108d0f8f411c524481ebf86ae4c1e91f2',
   'rating-card.html': '17395bbbb1972a69bce48618fa42a8e26c739a42',
   'focus-card.html': '67991457ceb1bed32a14dfe6a8339b1f78599c2e',
-  // Re-locked after 預設圓體(排第一)＋重點字藍＋框邊色＋小視窗分頁＋角度數字＋無框＋刪除這層 (2026-12-07).
-  'thumbnail-frame.html': '8ee778ea53e349399ae930e72325217f23cd0e2e',
+  // Re-locked after 12-07 縮圖工具大改（圓體、藍、框邊、分頁、角度、無框、刪除、大標補縫）.
+  'thumbnail-frame.html': 'b990e31f9919d13bd4169b93b7f059b258d96210',
   // Re-locked after PR #105-#108 (endscreen merged in, endscreen-only since #107).
   'settlement-card.html': '356c301698d769e7b95e989ce154fad7cb05eee3'
 };
