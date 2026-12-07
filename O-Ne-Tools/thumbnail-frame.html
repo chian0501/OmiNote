@@ -1028,35 +1028,6 @@
       if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){if(typeof draw==="function")draw()});
       function ensureRoundFont(){if(document.fonts&&document.fonts.load)Promise.allSettled([document.fonts.load('900 100px "Chiron GoRound TC"',"圓體三妹颱風"),document.fonts.load('400 100px Huninn',"她癱瘓")]).then(function(){draw()}).catch(function(){})}
       function hotScale(layer){var v=Number(layer&&layer.hotSize);return (isFinite(v)&&v>0)?Math.max(50,Math.min(200,v))/100:1}
-      // 大標最內圈描邊「補縫」：字裡太窄的縫（二、三、落、衝…）自動填成框的底色，不露出外圈顏色（Omi 2026-12-07）
-      function closeGapPass(target,color,draw,gLocal,box){
-        if(!target.getTransform||typeof document==="undefined")return false;
-        var m=target.getTransform(),sc=Math.hypot(m.a,m.b)||1,g=Math.max(1,gLocal*sc);
-        var pts=[[box.x0,box.y0],[box.x1,box.y0],[box.x0,box.y1],[box.x1,box.y1]].map(function(q){return [m.a*q[0]+m.c*q[1]+m.e,m.b*q[0]+m.d*q[1]+m.f]});
-        var minX=Math.floor(Math.min.apply(null,pts.map(function(q){return q[0]}))),minY=Math.floor(Math.min.apply(null,pts.map(function(q){return q[1]})));
-        var w=Math.ceil(Math.max.apply(null,pts.map(function(q){return q[0]})))-minX,h=Math.ceil(Math.max.apply(null,pts.map(function(q){return q[1]})))-minY;
-        if(!(w>0&&h>0)||w*h>16e6)return false;
-        var mk=function(){var c=document.createElement("canvas");c.width=w;c.height=h;return c};
-        var A=mk(),a=A.getContext("2d");
-        a.setTransform(m.a,m.b,m.c,m.d,m.e-minX,m.f-minY);a.lineJoin="round";a.lineCap="round";a.textBaseline=target.textBaseline;a.textAlign=target.textAlign;
-        draw(a,gLocal*2);
-        var img=a.getImageData(0,0,w,h),d=img.data,R=Math.round(g),n=w*h,on=new Uint8Array(n),x,y,i;
-        for(i=0;i<n;i++)on[i]=d[i*4+3]>127?1:0;
-        // 圓形侵蝕（chamfer 5-7-11 距離），邊緣比方形自然
-        var dist=new Float32Array(n),BIG=1e9,k2,v;
-        for(i=0;i<n;i++)dist[i]=on[i]?BIG:0;
-        var fw=[[-1,0,5],[0,-1,5],[-1,-1,7],[1,-1,7],[-2,-1,11],[-1,-2,11],[1,-2,11],[2,-1,11]];
-        for(y=0;y<h;y++)for(x=0;x<w;x++){i=y*w+x;if(!dist[i])continue;if(x<2||y<2||x>=w-2){dist[i]=0;continue}v=dist[i];for(k2=0;k2<8;k2++){var q=dist[(y+fw[k2][1])*w+x+fw[k2][0]]+fw[k2][2];if(q<v)v=q}dist[i]=v}
-        for(y=h-1;y>=0;y--)for(x=w-1;x>=0;x--){i=y*w+x;if(!dist[i])continue;if(x>=w-2||y>=h-2||x<2){dist[i]=0;continue}v=dist[i];for(k2=0;k2<8;k2++){var q2=dist[(y-fw[k2][1])*w+x-fw[k2][0]]+fw[k2][2];if(q2<v)v=q2}dist[i]=v}
-        var lim=R*5;for(i=0;i<n;i++)on[i]=dist[i]>lim?1:0;
-        var col=(function(){var t=document.createElement("canvas").getContext("2d");t.fillStyle=color;t.fillRect(0,0,1,1);return t.getImageData(0,0,1,1).data})();
-        for(i=0;i<n;i++){var o=i*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=on[i]?255:0}
-        a.putImageData(img,0,0);
-        a.setTransform(m.a,m.b,m.c,m.d,m.e-minX,m.f-minY);a.globalCompositeOperation="source-over";
-        draw(a,0,color);
-        target.save();target.setTransform(1,0,0,1,0,0);target.drawImage(A,minX,minY);target.restore();
-        return true;
-      }
       function boldFill(target,text,x,y,layer,size){
         target.fillText(text,x,y);
       }
@@ -1492,29 +1463,7 @@
           style={fill:style.fill,passes:built};
           hitPad=built.length?size*built[0][1]/2+size*0.06:size*0.05;
           var hl=String(layer.highlight||"").trim();
-          var innerIdx=style.passes.length-1;
-          var closeInnerPerChar=function(pass){
-            // 一個字一個字各自補縫：只填字「裡面」的細縫，字與字、行與行之間不補（Omi 2026-12-07）
-            lines.forEach(function(line,i){
-              var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
-              var baseline=lineTop[i]+size*0.92*lineScale[i];
-              textSegments(line,hl).forEach(function(seg){
-                lx+=withSeg(seg,function(sz){
-                  var cx=lx,font=target.font;
-                  Array.from(seg.text).forEach(function(ch){
-                    var cw=target.measureText(ch).width;
-                    if(ch.trim()){
-                      var drawCh=function(ctx,extra,colorOverride){ctx.font=font;ctx.strokeStyle=ctx.fillStyle=colorOverride||"#000";ctx.lineWidth=sz*pass[1]+extra;ctx.strokeText(ch,cx,baseline);if(!colorOverride)ctx.fillText(ch,cx,baseline)};
-                      if(!closeGapPass(target,pass[0],drawCh,sz*0.16,{x0:cx-sz*0.6,y0:baseline-sz*1.5,x1:cx+cw+sz*0.6,y1:baseline+sz*0.7})){target.strokeStyle=pass[0];target.lineWidth=sz*pass[1];target.strokeText(ch,cx,baseline)}
-                    }
-                    cx+=cw;
-                  });
-                });
-              });
-            });
-          };
-          style.passes.concat([[null,0]]).forEach(function(pass,pi){
-            if(pi===innerIdx&&pass[0]!==null&&pass[2]!=="shadow"&&target.getTransform){closeInnerPerChar(pass);return}
+          style.passes.concat([[null,0]]).forEach(function(pass){
             lines.forEach(function(line,i){
               var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
               var baseline=lineTop[i]+size*0.92*lineScale[i];
