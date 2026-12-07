@@ -809,6 +809,7 @@
         generatorVersion: config.generatorVersion || null,
         anchor: config.anchor || config.host || null,
         getTitle: config.getTitle,
+        getStatus: config.getStatus,
         getCanvas: config.getCanvas,
         capture: function () {
           if (config.capture) return clone(config.capture());
