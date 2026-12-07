@@ -335,6 +335,9 @@
     .edit-pop .edit-bar.is-compact{padding:0;gap:8px 10px}
     .edit-pop .eb-more,.edit-pop .eb-break{display:none!important}
     .pop-tabs{display:flex;gap:4px;margin:0 0 10px}
+    .angle-row{display:flex;align-items:center;gap:6px;flex:1 1 auto;font-size:12px;color:var(--muted)}
+    .angle-row input{width:72px;height:32px;min-height:0;padding:0 8px;font-size:14px;text-align:right}
+    .angle-row button{height:32px;min-height:0;margin-left:auto;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;color:var(--text);font-size:12px;font-weight:700}
     .edit-pop .edit-bar.is-compact [data-tab]{flex:1 1 100%!important}
     .edit-pop .edit-bar.is-compact .eb-group>label{display:block;flex:0 0 5.2em;font-size:12px;color:var(--muted);white-space:nowrap}
     .edit-pop .edit-bar.is-compact .eb-text>label{display:none}
@@ -707,6 +710,7 @@
             </div></div>
             <div class="eb-group eb-range" id="weightRow" data-tab="text" title="粗細"><label for="layerWeight"><span class="lb-long">字的粗細（200 細～900 最粗）</span><span class="lb-short">粗細</span></label><div class="range-row" data-k="粗細"><input id="layerWeight" type="range" min="200" max="900" step="100" value="900"><output id="layerWeightValue">900</output></div></div>
             <div class="eb-group eb-range" title="大小" data-tab="text"><label for="layerSize"><span class="lb-long">字級</span><span class="lb-short">大小</span></label><div class="range-row" data-k="大小"><input id="layerSize" type="range" min="30" max="280" step="2" value="170"><output id="layerSizeValue">170px</output></div></div>
+            <div class="eb-group eb-angle" data-tab="text" title="旋轉與傾斜（可直接打數字）"><label><span class="lb-long">旋轉／傾斜（度，可直接打數字）</span><span class="lb-short">旋轉／傾斜</span></label><div class="angle-row"><span>旋轉</span><input id="popTilt" class="field" type="number" min="-45" max="45" step="0.5" value="0" aria-label="旋轉角度"><span>°　傾斜</span><input id="popSkew" class="field" type="number" min="-20" max="20" step="1" value="0" aria-label="傾斜角度"><span>°</span><button type="button" id="angleReset">歸零</button></div></div>
             <div class="eb-group eb-align" data-tab="text" title="對齊"><label><span class="lb-long">對齊（左右位置以哪一邊為準）</span><span class="lb-short">對齊</span></label><div class="segmented" role="group" aria-label="字層對齊" style="grid-template-columns:repeat(3,1fr)">
               <button type="button" data-text-align="left">靠左</button>
               <button type="button" data-text-align="center">置中</button>
@@ -880,6 +884,7 @@
     <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="soft">柔黑</button><button type="button" data-sheet-font="round">圓體</button></div>
     <div class="sheet-row" id="sheetWeightRow"><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="字的粗細"><output id="sheetWeightValue">900</output></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
+    <div class="sheet-row" id="sheetAngleRow"><span>角度</span><span class="angle-row">旋轉<input id="sheetTilt" class="field" type="number" min="-45" max="45" step="0.5" value="0" aria-label="旋轉角度">°　傾斜<input id="sheetSkew" class="field" type="number" min="-20" max="20" step="1" value="0" aria-label="傾斜角度">°</span></div>
     <div class="sheet-row" id="sheetHotSizeRow"><span>重點字</span><input id="sheetHotSize" type="range" min="50" max="200" step="5" value="100" aria-label="重點字大小"><output id="sheetHotSizeValue">100%</output></div>
     <div id="sheetBubbleRows" hidden>
       <div class="sheet-row"><span>外形</span><button type="button" data-bubble-shape="talk">說話</button><button type="button" data-bubble-shape="think">內心話</button><button type="button" data-bubble-shape="shout">大喊</button><button type="button" data-bubble-shape="ribbon">警告條</button></div>
@@ -1081,6 +1086,7 @@
         $("positionYValue").textContent=formatPosition($("positionY").value);
         $("backgroundColorValue").textContent=$("backgroundColor").value.toUpperCase();
         $("cornerTextColorValue").textContent=$("cornerTextColor").value.toUpperCase();
+        if(document.activeElement!==$("popTilt"))$("popTilt").value=$("layerTilt").value;if(document.activeElement!==$("popSkew"))$("popSkew").value=$("layerSkew").value;
         $("layerSizeValue").textContent=$("layerSize").value+"px";$("layerHotSizeValue").textContent=$("layerHotSize").value+"%";
         $("layerXValue").textContent=$("layerX").value;
         $("layerYValue").textContent=$("layerY").value;
@@ -2287,6 +2293,7 @@
         document.querySelectorAll("[data-sheet-edge]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetEdge===edgeKey(l))});
         $("sheetBubbleRows").hidden=currentLayer.indexOf("bubble")!==0;
         $("sheetSize").value=String(l.size);$("sheetSizeValue").textContent=String(l.size);
+        if(document.activeElement!==$("sheetTilt"))$("sheetTilt").value=String(l.tilt||0);if(document.activeElement!==$("sheetSkew"))$("sheetSkew").value=String(l.skew||0);
         var hsv=String(Math.round(hotScale(l)*100));$("sheetHotSize").value=hsv;$("sheetHotSizeValue").textContent=hsv+"%";
         $("sheetHotSizeRow").hidden=!(String(l.highlight||"").trim()&&(currentLayer==="title"||currentLayer.indexOf("bubble")===0||currentLayer.indexOf("tag")===0));
         $("sheetWeight").value=String(l.weight||900);$("sheetWeightValue").textContent=String(l.weight||900);
@@ -2316,6 +2323,13 @@
       }
       document.querySelectorAll("[data-edge-color]").forEach(function(button){button.addEventListener("click",function(){setEdgeColor(button.dataset.edgeColor)})});
       document.querySelectorAll("[data-sheet-edge]").forEach(function(button){button.addEventListener("click",function(){setEdgeColor(button.dataset.sheetEdge)})});
+      function setAngleFrom(input,target,lo,hi){if(input.value==="")return;var v=Number(input.value);if(!isFinite(v))return;v=Math.max(lo,Math.min(hi,v));$(target).value=String(v);$(target).dispatchEvent(new Event("input",{bubbles:true}))}
+      $("popTilt").addEventListener("input",function(){setAngleFrom(this,"layerTilt",-45,45)});
+      $("popSkew").addEventListener("input",function(){setAngleFrom(this,"layerSkew",-20,20)});
+      $("sheetTilt").addEventListener("input",function(){setAngleFrom(this,"layerTilt",-45,45)});
+      $("sheetSkew").addEventListener("input",function(){setAngleFrom(this,"layerSkew",-20,20)});
+      ["popTilt","popSkew"].forEach(function(id){$(id).addEventListener("change",function(){updateLabels()})});
+      $("angleReset").addEventListener("click",function(){$("layerTilt").value="0";$("layerSkew").value="0";$("layerTilt").dispatchEvent(new Event("input",{bubbles:true}));$("layerSkew").dispatchEvent(new Event("input",{bubbles:true}));updateLabels()});
       function setPopTab(tab){var pop=$("editPop");if(!pop)return;pop.dataset.tab=tab;document.querySelectorAll("[data-pop-tab]").forEach(function(b){b.classList.toggle("is-active",b.dataset.popTab===tab)})}
       document.querySelectorAll("[data-pop-tab]").forEach(function(button){button.addEventListener("click",function(){setPopTab(button.dataset.popTab)})});
       document.querySelectorAll("[data-sheet-box]").forEach(function(button){button.addEventListener("click",function(){setBoxColor(button.dataset.sheetBox)})});
