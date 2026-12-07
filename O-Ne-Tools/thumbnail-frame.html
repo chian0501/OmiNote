@@ -566,10 +566,10 @@
       body[data-one-card-workspace="thumbnail-frame"] .one-workspace-header-actions{display:flex!important;gap:4px;margin:0!important;padding:0!important;border:0!important}
       body[data-one-card-workspace="thumbnail-frame"] .one-workspace-header-actions .one-workspace-button{min-height:34px!important;padding:0 10px!important}
       body[data-one-card-workspace="thumbnail-frame"] .one-workspace-modebar{padding:4px!important;margin-bottom:6px!important;flex-wrap:nowrap!important}
-      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-modebar>.one-workspace-button{display:none!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-modebar>.one-workspace-button{min-height:34px!important;padding:0 10px!important;font-size:12px!important;flex:0 0 auto}
       body[data-one-card-workspace="thumbnail-frame"] .one-workspace-steps button{min-height:34px!important}
       body[data-one-card-workspace="thumbnail-frame"] .one-workspace-preview-heading{padding:4px 8px!important;min-height:0!important}
-      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-size,body[data-one-card-workspace="thumbnail-frame"] .one-workspace-zoom{display:none!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-size{display:none!important}
     }
   </style>
 </head>
@@ -2711,7 +2711,7 @@
             var f=new File([bytes],m.file_name||"image",{type:m.mime_type||"image/png"});count++;
             if(/^s\d+$/.test(slot))imgs.subjects[Number(slot.slice(1))]=f;else imgs[slot]=f;
           });
-          return setProjectImages(imgs).then(function(){return finishOpen(project.data,"專案已打開｜圖片 "+count+" 張"+(missing?"，有 "+missing+" 張在 ZIP 裡找不到":"")+"，可以接著改。")});
+          return setProjectImages(imgs).then(function(){return finishOpen(project.data,"專案包載入成功｜圖片 "+count+" 張"+(missing?"，有 "+missing+" 張在 ZIP 裡找不到":"")+"，可以接著改。")});
         });
       }
       function openProject(file){
