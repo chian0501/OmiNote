@@ -335,6 +335,9 @@
     .edit-pop .edit-bar.is-compact{padding:0;gap:8px 10px}
     .edit-pop .eb-more,.edit-pop .eb-break{display:none!important}
     .pop-tabs{display:flex;gap:4px;margin:0 0 10px}
+    .pop-head-btns{display:flex;gap:6px}
+    .edit-pop-head button.pop-del{color:#ff8b80;border-color:rgba(224,69,58,.6)}
+    .edit-pop [data-text-style="none"]{display:none!important}
     .angle-row{display:flex;align-items:center;gap:6px;flex:1 1 auto;font-size:12px;color:var(--muted)}
     .angle-row input{width:72px;height:32px;min-height:0;padding:0 8px;font-size:14px;text-align:right}
     .angle-row button{height:32px;min-height:0;margin-left:auto;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;color:var(--text);font-size:12px;font-weight:700}
@@ -725,7 +728,7 @@
               <button type="button" data-hot-color="blue" title="移動卡藍"><i class="title-swatch" style="background:#3F8FB7"></i><span class="t">藍</span></button>
               <button type="button" data-hot-color="cream" title="奶油白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">奶油白</span></button>
             </div></div>
-            <div class="eb-group eb-boxc eb-extra" data-tab="color" id="boxColorRow" title="框底色"><label><span class="lb-long">框底色（標籤／對話框可換）</span><span class="lb-short">框底色</span></label><div class="segmented box-colors sw-only" role="group" aria-label="框底色" style="grid-template-columns:repeat(6,1fr)">
+            <div class="eb-group eb-boxc eb-extra" data-tab="color" id="boxColorRow" title="框底色"><label><span class="lb-long">框底色（標籤／對話框可換）</span><span class="lb-short">框底色</span></label><div class="segmented box-colors sw-only" role="group" aria-label="框底色" style="grid-template-columns:repeat(8,1fr)">
               <button type="button" data-box-color="auto">跟樣式</button>
               <button type="button" data-box-color="red" title="紅"><i class="title-swatch" style="background:#E0453A"></i><span class="t">紅</span></button>
               <button type="button" data-box-color="gold" title="金"><i class="title-swatch" style="background:#F2B632"></i><span class="t">金</span></button>
@@ -733,6 +736,7 @@
               <button type="button" data-box-color="blue" title="藍（移動卡藍）"><i class="title-swatch" style="background:#3F8FB7"></i><span class="t">藍</span></button>
               <button type="button" data-box-color="brown" title="咖啡"><i class="title-swatch" style="background:#2A1F17;border-color:#F2B632"></i><span class="t">咖啡</span></button>
               <button type="button" data-box-color="cream" title="米白"><i class="title-swatch" style="background:#FFF6E3"></i><span class="t">米白</span></button>
+              <button type="button" data-box-color="none" title="不要框，只留字">無框</button>
             </div></div>
             <div class="eb-group eb-edge eb-extra" id="edgeColorRow" data-tab="color" title="邊框色"><label><span class="lb-long">邊框色（可取消邊框）</span><span class="lb-short">框邊色</span></label><div class="segmented edge-colors sw-only" role="group" aria-label="邊框色" style="grid-template-columns:repeat(8,1fr)">
               <button type="button" data-edge-color="auto">預設</button>
@@ -867,7 +871,7 @@
       </section>
     </section>
   </main>
-  <div id="editPop" class="edit-pop" data-tab="text" hidden role="dialog" aria-label="這層字的設定"><div class="edit-pop-head"><strong><span id="editPopName">大標題</span><small>　拖這裡可以移開</small></strong><button type="button" id="editPopClose" aria-label="關閉設定">完成 ✕</button></div><div class="pop-tabs" role="tablist" aria-label="設定分頁"><button type="button" class="is-active" data-pop-tab="text">文字</button><button type="button" data-pop-tab="color">顏色・框</button><button type="button" data-pop-tab="shape" id="popTabShape">對話框外形</button></div><div id="editPopBody"></div></div>
+  <div id="editPop" class="edit-pop" data-tab="text" hidden role="dialog" aria-label="這層字的設定"><div class="edit-pop-head"><strong><span id="editPopName">大標題</span><small>　拖這裡可以移開</small></strong><span class="pop-head-btns"><button type="button" id="editPopDelete" class="pop-del" title="刪除這層字（可按上一步救回）">🗑 刪除這層</button><button type="button" id="editPopClose" aria-label="關閉設定">完成 ✕</button></span></div><div class="pop-tabs" role="tablist" aria-label="設定分頁"><button type="button" class="is-active" data-pop-tab="text">文字</button><button type="button" data-pop-tab="color">顏色・框</button><button type="button" data-pop-tab="shape" id="popTabShape">對話框外形</button></div><div id="editPopBody"></div></div>
   <div id="mobileDock" class="mobile-dock" aria-label="新增字">
     <button type="button" data-add="title">＋大標</button>
     <button type="button" data-add="subtitle">＋小標</button>
@@ -879,7 +883,7 @@
     <div class="sheet-head"><strong id="sheetName">大標題</strong><button type="button" id="sheetDelete">刪除</button><button type="button" id="sheetClose">完成</button></div>
     <textarea id="sheetText" maxlength="24" rows="2" placeholder="在這裡打字（換行＝第二行）"></textarea>
     <div class="sheet-row"><span>樣式</span><button type="button" data-sheet-style="A">A 金</button><button type="button" data-sheet-style="B">B 紅</button><button type="button" data-sheet-style="C">C 青</button></div>
-    <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="blue" aria-label="藍底"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button></div>
+    <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="blue" aria-label="藍底"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button><button type="button" data-sheet-box="none">無框</button></div>
     <div class="sheet-row" id="sheetEdgeRow"><span>邊框</span><button type="button" data-sheet-edge="auto">預設</button><button type="button" class="chip" data-sheet-edge="brown" aria-label="咖啡邊"><i class="sw" style="background:#2A1F17"></i></button><button type="button" class="chip" data-sheet-edge="gold" aria-label="金邊"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-edge="red" aria-label="紅邊"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-edge="teal" aria-label="青邊"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-edge="blue" aria-label="藍邊"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-edge="cream" aria-label="米白邊"><i class="sw" style="background:#FFF6E3"></i></button><button type="button" data-sheet-edge="none">無邊</button></div>
     <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="soft">柔黑</button><button type="button" data-sheet-font="round">圓體</button></div>
     <div class="sheet-row" id="sheetWeightRow"><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="字的粗細"><output id="sheetWeightValue">900</output></div>
@@ -1105,7 +1109,8 @@
         $("layerHighlightRow").hidden=$("layerHotRow").hidden=!(currentLayer==="title"||isBubble||currentLayer.indexOf("tag")===0);$("layerHotSizeRow").hidden=$("layerHighlightRow").hidden||!String(layer.highlight||"").trim();
         $("bubbleControls").hidden=!isBubble;
         $("boxColorRow").hidden=currentLayer==="title";
-        document.querySelectorAll("[data-box-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.boxColor===(BOX_COLORS[layer.boxColor]?layer.boxColor:"auto"))});
+        var boxOff=currentLayer!=="title"&&layerFrame(currentLayer,layer).box===false;document.querySelectorAll("[data-box-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.boxColor===(boxOff?"none":(BOX_COLORS[layer.boxColor]?layer.boxColor:"auto")))});
+        $("frameControls").hidden=currentLayer!=="title";
         $("edgeColorRow").hidden=currentLayer==="title"||layerFrame(currentLayer,layer).box===false;
         document.querySelectorAll("[data-edge-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.edgeColor===edgeKey(layer))});
         $("popTabShape").hidden=!isBubble;if(!isBubble&&$("editPop").dataset.tab==="shape")setPopTab("text");
@@ -2287,7 +2292,7 @@
         syncSheet.layer=currentLayer;
         document.querySelectorAll("[data-sheet-style]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetStyle===l.style)});
         document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===fontKey(l))});
-        document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(BOX_COLORS[l.boxColor]?l.boxColor:"auto"))});
+        var sOff=currentLayer!=="title"&&layerFrame(currentLayer,l).box===false;document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(sOff?"none":(BOX_COLORS[l.boxColor]?l.boxColor:"auto")))});
         $("sheetBoxRow").hidden=currentLayer==="title";
         $("sheetEdgeRow").hidden=currentLayer==="title"||layerFrame(currentLayer,l).box===false;
         document.querySelectorAll("[data-sheet-edge]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetEdge===edgeKey(l))});
@@ -2312,6 +2317,9 @@
       }
       function setBoxColor(value){
         if(currentLayer==="title")return;
+        var fr=layerFrame(currentLayer,textLayers[currentLayer]);
+        if(value==="none"){fr.box=false;loadLayerFields();draw();return}
+        fr.box=true;
         textLayers[currentLayer].boxColor=BOX_COLORS[value]?value:"";
         loadLayerFields();draw();
       }
@@ -2328,6 +2336,7 @@
       $("popSkew").addEventListener("input",function(){setAngleFrom(this,"layerSkew",-20,20)});
       $("sheetTilt").addEventListener("input",function(){setAngleFrom(this,"layerTilt",-45,45)});
       $("sheetSkew").addEventListener("input",function(){setAngleFrom(this,"layerSkew",-20,20)});
+      ["sheetTilt","sheetSkew"].forEach(function(id){$(id).addEventListener("change",function(){this.blur();syncSheet()})});
       ["popTilt","popSkew"].forEach(function(id){$(id).addEventListener("change",function(){updateLabels()})});
       $("angleReset").addEventListener("click",function(){$("layerTilt").value="0";$("layerSkew").value="0";$("layerTilt").dispatchEvent(new Event("input",{bubbles:true}));$("layerSkew").dispatchEvent(new Event("input",{bubbles:true}));updateLabels()});
       function setPopTab(tab){var pop=$("editPop");if(!pop)return;pop.dataset.tab=tab;document.querySelectorAll("[data-pop-tab]").forEach(function(b){b.classList.toggle("is-active",b.dataset.popTab===tab)})}
@@ -2357,6 +2366,10 @@
         $("sheetSizeValue").textContent=this.value;
       });
       $("sheetClose").addEventListener("click",function(){closeSheet();handlesOn=false;updateHandles()});
+      $("editPopDelete").addEventListener("click",function(){
+        var l=textLayers[currentLayer];l.style="none";l.text="";
+        handlesOn=false;loadLayerFields();draw();updateHandles();
+      });
       $("sheetDelete").addEventListener("click",function(){
         var l=textLayers[currentLayer];l.style="none";l.text="";
         handlesOn=false;closeSheet();loadLayerFields();draw();
