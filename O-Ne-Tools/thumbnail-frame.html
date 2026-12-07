@@ -328,6 +328,14 @@
     .history-bar.on-stage button{height:38px;flex:0 0 auto;padding:0 14px;font-size:13px}
     .edit-pop{position:fixed;z-index:60;width:452px;max-width:calc(100vw - 16px);padding:10px 12px 12px;border:1px solid var(--teal-bright);border-radius:12px;background:#0f1d27;box-shadow:0 14px 40px rgba(0,0,0,.55)}
     .edit-pop[hidden]{display:none}
+    /* 圖片圖層（主體、獎品）的設定只在點圖後出現在旁邊，側欄只留選圖（Omi 2026-12-01 原則，12-07 補齊） */
+    #subjectSection>#subjectControls,#activitySection>#activityControls{display:none!important}
+    .img-pop{width:340px;max-height:calc(100vh - 16px);overflow:auto}
+    .img-pop-body label{display:block;margin:8px 0 4px;font-size:12px;color:var(--muted)}
+    .img-pop-body .button-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .img-pop-hint{margin-top:6px}
+    .img-pop-body .pos-row{display:none!important}
+    .img-pop-body .range-row{margin:0}
     .edit-pop-head{cursor:move;touch-action:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
     .edit-pop-head strong{font-size:13px;color:#F2B632}
     .edit-pop-head small{font-size:10px;font-weight:400;color:var(--muted)}
@@ -528,6 +536,13 @@
       .layer-sheet input[type=range]{flex:1}
       .layer-sheet .sheet-tip{font-size:12px;color:#9bb3b8;margin:8px 0 0;line-height:1.5}
       .layer-sheet #sheetMore{width:100%;margin-top:8px;min-height:40px;border-radius:10px;border:1px dashed #2f5866;background:transparent;color:#8fd4c8;font-weight:700}
+      .img-pop:not([hidden]){left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;max-height:56vh;border-radius:16px 16px 0 0;border-width:2px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom));z-index:61}
+      .img-pop .edit-pop-head{cursor:default}
+      .img-pop .edit-pop-head small{display:none}
+      body.sheet-open .mobile-dock{display:none!important}
+      .layer-sheet .sheet-row .angle-row{display:flex;flex:1;align-items:center;gap:4px;white-space:nowrap;font-size:13px;color:#9bb3b8}
+      .layer-sheet .sheet-row .angle-row input{width:64px;min-height:38px}
+      .layer-sheet .sheet-row input.field[type=text]{flex:1;min-height:40px;font-size:16px;border-radius:10px;padding:0 10px;background:#081017;color:#fff;border:1px solid #2f5866}
       .layer-handles .lh{width:30px;height:30px;min-height:0!important;min-width:0!important;font-size:15px}
       .layer-handles .lh-rot{top:-46px;margin-left:-15px}
       .layer-handles .lh-rot::after{top:28px;height:16px}
@@ -536,6 +551,23 @@
       .layer-handles.flip .lh-rot{top:auto;bottom:-46px}
       .layer-handles.flip .lh-rot::after{top:auto;bottom:28px}
       .layer-handles.flip .lh-size{bottom:auto;top:-16px;left:-16px;right:auto}
+    }
+    /* 電腦版：字的設定都在點字後的小視窗裡，側欄不再重複放「字的位置微調」 */
+    @media(min-width:1121px){#titleSection{display:none!important}}
+    /* 手機：打開就先看到圖（標題區、說明列、預覽標頭壓成一行）——12-07 整體檢查 */
+    @media(max-width:700px){
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-header{display:flex!important;flex-wrap:nowrap;align-items:center;gap:6px;padding:6px 10px!important;margin-bottom:6px!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-header h1{position:static!important;font-size:16px!important;margin:0!important;white-space:nowrap;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-header h1 span{display:none}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-home{font-size:12px!important;padding:0 4px!important;min-height:32px!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-switch,body[data-one-card-workspace="thumbnail-frame"] .one-workspace-save-feedback,body[data-one-card-workspace="thumbnail-frame"] .one-workspace-guide{display:none!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-header-actions{display:flex!important;gap:4px;margin:0!important;padding:0!important;border:0!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-header-actions .one-workspace-button{min-height:34px!important;padding:0 10px!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-modebar{padding:4px!important;margin-bottom:6px!important;flex-wrap:nowrap!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-modebar>.one-workspace-button{display:none!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-steps button{min-height:34px!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-preview-heading{padding:4px 8px!important;min-height:0!important}
+      body[data-one-card-workspace="thumbnail-frame"] .one-workspace-size,body[data-one-card-workspace="thumbnail-frame"] .one-workspace-zoom{display:none!important}
     }
   </style>
 </head>
@@ -628,6 +660,7 @@
           <label class="upload-button" data-subject-pick="1" hidden>選擇主體 2 PNG<input id="subjectInput2" type="file" accept="image/png,image/webp"></label>
           <label class="upload-button" data-subject-pick="2" hidden>選擇主體 3 PNG<input id="subjectInput3" type="file" accept="image/png,image/webp"></label>
           <div id="subjectName" class="file-name">未放主體</div>
+          <div class="note img-pop-hint">放好之後，在圖上點那個人或貓，大小、白邊、放字上或字下這些設定會出現在旁邊。</div>
           <div class="lib-box" id="subjectLibrary">
             <label>去背素材庫（點一張放進目前的主體；只存在這台電腦的瀏覽器）</label>
             <div class="lib-sub">內建圖案（頻道色貼紙，點了放進目前主體，可旋轉鏡射）</div>
@@ -640,10 +673,10 @@
           <div id="subjectControls" hidden>
             <label for="subjectScale">主體大小</label>
             <div class="range-row"><input id="subjectScale" type="range" min="10" max="250" step="1" value="100"><output id="subjectScaleValue">100%</output></div>
-            <label for="subjectX">主體左右</label>
-            <div class="range-row"><input id="subjectX" type="range" min="0" max="1920" step="2" value="1300"><output id="subjectXValue">1300</output></div>
-            <label for="subjectY">主體上下</label>
-            <div class="range-row"><input id="subjectY" type="range" min="0" max="1080" step="2" value="540"><output id="subjectYValue">540</output></div>
+            <label class="pos-row" for="subjectX">主體左右</label>
+            <div class="range-row pos-row"><input id="subjectX" type="range" min="0" max="1920" step="2" value="1300"><output id="subjectXValue">1300</output></div>
+            <label class="pos-row" for="subjectY">主體上下</label>
+            <div class="range-row pos-row"><input id="subjectY" type="range" min="0" max="1080" step="2" value="540"><output id="subjectYValue">540</output></div>
             <label for="subjectRot">主體旋轉</label>
             <div class="range-row"><input id="subjectRot" type="range" min="-180" max="180" step="1" value="0"><output id="subjectRotValue">0°</output></div>
             <label for="subjectOutline">白邊粗細（0＝不加）</label>
@@ -654,7 +687,7 @@
               <button class="is-active" type="button" data-subject-order="back">在字下面</button>
               <button type="button" data-subject-order="front">蓋在字上面</button>
             </div>
-            <div class="button-row"><button id="removeSubject" class="button secondary" type="button">移除這個主體</button></div>
+            <div class="button-row"><button id="subjectReplace" class="button secondary" type="button">換一張圖</button><button id="removeSubject" class="button secondary" type="button">移除這個主體</button></div>
           </div>
         </div>
 
@@ -667,24 +700,27 @@
           </div>
           <label class="upload-button">選擇獎品 PNG<input id="activityInput" type="file" accept="image/png,image/webp,image/jpeg"></label>
           <div id="activityName" class="file-name">未放獎品圖</div>
+          <div class="note img-pop-hint">放好之後，在圖上點獎品或角標，設定會出現在旁邊。</div>
+          <div id="activityControls">
           <label for="activityBadgeText">角標文字（空白＝不顯示角標）</label>
           <input id="activityBadgeText" class="field" maxlength="8" value="抽獎">
           <label for="activityScale">獎品大小</label>
           <div class="range-row"><input id="activityScale" type="range" min="5" max="150" step="1" value="40"><output id="activityScaleValue">40%</output></div>
-          <label for="activityX">左右</label>
-          <div class="range-row"><input id="activityX" type="range" min="0" max="1920" step="2" value="1560"><output id="activityXValue">1560</output></div>
-          <label for="activityY">上下</label>
-          <div class="range-row"><input id="activityY" type="range" min="0" max="1080" step="2" value="760"><output id="activityYValue">760</output></div>
+          <label class="pos-row" for="activityX">左右</label>
+          <div class="range-row pos-row"><input id="activityX" type="range" min="0" max="1920" step="2" value="1560"><output id="activityXValue">1560</output></div>
+          <label class="pos-row" for="activityY">上下</label>
+          <div class="range-row pos-row"><input id="activityY" type="range" min="0" max="1080" step="2" value="760"><output id="activityYValue">760</output></div>
           <label for="activityRot">獎品旋轉</label>
           <div class="range-row"><input id="activityRot" type="range" min="-180" max="180" step="1" value="0"><output id="activityRotValue">0°</output></div>
           <label for="activityOutline">獎品白邊（0＝不加）</label>
           <div class="range-row"><input id="activityOutline" type="range" min="0" max="40" step="1" value="0"><output id="activityOutlineValue">0</output></div>
           <div class="button-row"><button id="activityFlip" class="button secondary" type="button">⇋ 左右鏡射</button><button id="activityCircle" class="button secondary" type="button" title="把圖裁成圓形放大框（耶誕城縮圖右上那種）">◯ 圓形放大框</button></div>
-          <div class="button-row"><button id="removeActivity" class="button secondary" type="button">移除獎品圖</button></div>
+          <div class="button-row"><button id="activityReplace" class="button secondary" type="button">換一張圖</button><button id="removeActivity" class="button secondary" type="button">移除獎品圖</button></div>
+          </div>
         </div>
 
         <div class="section" id="titleSection">
-          <div class="section-title"><strong>字的位置微調</strong><span>平常直接在圖上拖就好</span></div>
+          <div class="section-title"><strong>字的完整設定</strong><span>平常點圖上的字就好</span></div>
           <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字（底圖確認後就不再重畫，只換字層）。每個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
           <div id="editBarHome"><div id="editBar" class="edit-bar" role="toolbar" aria-label="字層編輯工具列">
             <div class="eb-group eb-layers" title="改哪一層"><label><span class="lb-long">要編輯的字層</span><span class="lb-short">改哪一層</span></label><div class="segmented text-layers" role="group" aria-label="字層">
@@ -752,7 +788,6 @@
               <button type="button" data-frame-part="inner">字邊咖啡</button>
               <button type="button" data-frame-part="ring">彩色圈</button>
               <button type="button" data-frame-part="outer">外圈咖啡</button>
-              <button type="button" data-frame-part="box">底框</button>
             </div></div>
             <div id="bubbleControls" class="eb-bubble eb-extra" data-tab="shape" hidden>
             <div class="eb-group eb-shape" title="對話框外形"><label><span class="lb-long">對話框外形</span><span class="lb-short">對話框外形</span></label><div class="segmented bubble-shapes" role="group" aria-label="對話框外形">
@@ -843,15 +878,8 @@
           </div>
         </details>
 
-        <div class="section" id="projectSection">
-          <div class="section-title"><strong>原始檔與分層</strong><span>背景／主體／字／框</span></div>
-          <div class="note">「存原始檔」會把背景圖、主體圖、所有字和框的設定包成一個檔，下次打開接著改，不用重畫。「輸出分層 PNG」會各層各給一張透明圖，加一張合成圖。</div>
-          <div class="button-row project-row">
-            <button id="projectSave" class="button" type="button">💾 存原始檔</button>
-            <label class="button secondary project-open">📂 開原始檔<input id="projectInput" type="file" accept=".json,application/json" hidden></label>
-            <button id="layersBtn" class="button secondary" type="button">🗂 輸出分層 PNG</button>
-          </div>
-        </div>
+        <!-- 存檔只留「存專案 ZIP／開專案 ZIP」（開檔也吃舊原始檔 JSON）；這顆隱藏欄位只給舊流程和測試用 -->
+        <input id="projectInput" type="file" accept=".json,application/json" hidden>
 
       </aside>
 
@@ -865,6 +893,7 @@
         <div class="export-bar">
           <button id="exportToggle" class="export-toggle" type="button" aria-expanded="true">⬇ 輸出／存檔 ▴</button>
           <button id="download" class="export-button" type="button" disabled>輸出透明底框 PNG</button>
+          <button id="layersBtn" class="export-button secondary layers-btn" type="button" title="背景／主體／字／活動／框各一張透明 PNG，加一張合成圖">分層 PNG</button>
           <button id="jsonBtn" class="export-button secondary" type="button">輸出設定 JSON</button>
           <div id="status" class="status" aria-live="polite">品牌框載入中…</div>
         </div>
@@ -872,6 +901,7 @@
     </section>
   </main>
   <div id="editPop" class="edit-pop" data-tab="text" hidden role="dialog" aria-label="這層字的設定"><div class="edit-pop-head"><strong><span id="editPopName">大標題</span><small>　拖這裡可以移開</small></strong><span class="pop-head-btns"><button type="button" id="editPopDelete" class="pop-del" title="刪除這層字（可按上一步救回）">🗑 刪除這層</button><button type="button" id="editPopClose" aria-label="關閉設定">完成 ✕</button></span></div><div class="pop-tabs" role="tablist" aria-label="設定分頁"><button type="button" class="is-active" data-pop-tab="text">文字</button><button type="button" data-pop-tab="color">顏色・框</button><button type="button" data-pop-tab="shape" id="popTabShape">對話框外形</button></div><div id="editPopBody"></div></div>
+  <div id="imgPop" class="edit-pop img-pop" hidden role="dialog" aria-label="這張圖的設定"><div class="edit-pop-head"><strong><span id="imgPopName">主體 1</span><small>　拖這裡可以移開</small></strong><span class="pop-head-btns"><button type="button" id="imgPopClose" aria-label="關閉設定">完成 ✕</button></span></div><div id="imgPopBody" class="img-pop-body"></div></div>
   <div id="mobileDock" class="mobile-dock" aria-label="新增字">
     <button type="button" data-add="title">＋大標</button>
     <button type="button" data-add="subtitle">＋小標</button>
@@ -882,12 +912,15 @@
   <div id="layerSheet" class="layer-sheet" hidden role="dialog" aria-label="編輯這層字">
     <div class="sheet-head"><strong id="sheetName">大標題</strong><button type="button" id="sheetDelete">刪除</button><button type="button" id="sheetClose">完成</button></div>
     <textarea id="sheetText" maxlength="24" rows="2" placeholder="在這裡打字（換行＝第二行）"></textarea>
+    <div class="sheet-row" id="sheetHlRow"><span>重點字</span><input id="sheetHl" class="field" type="text" maxlength="12" placeholder="要變色／變大的字（可空白）" aria-label="重點字"></div>
+    <div class="sheet-row" id="sheetHotRow"><span>重點色</span><button type="button" data-sheet-hot="auto">預設</button><button type="button" class="chip" data-sheet-hot="gold" aria-label="金黃"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-hot="red" aria-label="紅橘"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-hot="teal" aria-label="青綠"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-hot="blue" aria-label="藍"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-hot="cream" aria-label="奶油白"><i class="sw" style="background:#FFF6E3"></i></button></div>
     <div class="sheet-row"><span>樣式</span><button type="button" data-sheet-style="A">A 金</button><button type="button" data-sheet-style="B">B 紅</button><button type="button" data-sheet-style="C">C 青</button></div>
     <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="blue" aria-label="藍底"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button><button type="button" data-sheet-box="none">無框</button></div>
     <div class="sheet-row" id="sheetEdgeRow"><span>邊框</span><button type="button" data-sheet-edge="auto">預設</button><button type="button" class="chip" data-sheet-edge="brown" aria-label="咖啡邊"><i class="sw" style="background:#2A1F17"></i></button><button type="button" class="chip" data-sheet-edge="gold" aria-label="金邊"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-edge="red" aria-label="紅邊"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-edge="teal" aria-label="青邊"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-edge="blue" aria-label="藍邊"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-edge="cream" aria-label="米白邊"><i class="sw" style="background:#FFF6E3"></i></button><button type="button" data-sheet-edge="none">無邊</button></div>
     <div class="sheet-row"><span>字體</span><button type="button" data-sheet-font="round">圓體</button><button type="button" data-sheet-font="black">黑體</button><button type="button" data-sheet-font="soft">柔黑</button></div>
     <div class="sheet-row" id="sheetWeightRow"><span>粗細</span><input id="sheetWeight" type="range" min="200" max="900" step="100" value="900" aria-label="字的粗細"><output id="sheetWeightValue">900</output></div>
     <div class="sheet-row"><span>大小</span><input id="sheetSize" type="range" min="30" max="280" step="2" value="150" aria-label="字的大小"><output id="sheetSizeValue">150</output></div>
+    <div class="sheet-row"><span>對齊</span><button type="button" data-sheet-align="left">靠左</button><button type="button" data-sheet-align="center">置中</button><button type="button" data-sheet-align="right">靠右</button></div>
     <div class="sheet-row" id="sheetAngleRow"><span>角度</span><span class="angle-row">旋轉<input id="sheetTilt" class="field" type="number" min="-45" max="45" step="0.5" value="0" aria-label="旋轉角度">°　傾斜<input id="sheetSkew" class="field" type="number" min="-20" max="20" step="1" value="0" aria-label="傾斜角度">°</span></div>
     <div class="sheet-row" id="sheetHotSizeRow"><span>重點字</span><input id="sheetHotSize" type="range" min="50" max="200" step="5" value="100" aria-label="重點字大小"><output id="sheetHotSizeValue">100%</output></div>
     <div id="sheetBubbleRows" hidden>
@@ -896,7 +929,7 @@
       <div class="sheet-row"><span></span><button type="button" data-bubble-tail="bl">左下</button><button type="button" data-bubble-tail="br">右下</button><button type="button" data-bubble-tail="none">無</button></div>
     </div>
     <p class="sheet-tip">在圖上直接拖字移動。↻ 拉著轉彎、⇆ 左右拉變斜、⤡ 拉角落放大縮小；兩根手指也可以縮放和轉。</p>
-    <button type="button" id="sheetMore">更多設定（重點字、對齊、外框…）</button>
+    <button type="button" id="sheetMore">更多設定（大標外框開關）</button>
   </div>
 
   <script src="./edit-backup-v1.js?v=1312"></script>
@@ -1071,6 +1104,7 @@
         bubble1:{weight:500,style:"none",text:"",highlight:"",align:"center",size:54,x:1006,y:209,tilt:0,shape:"talk",tail:"bl",font:"round",boxColor:"cream",hotColor:"gold"},
         bubble2:{weight:500,style:"none",text:"",highlight:"",align:"center",size:50,x:905,y:392,tilt:10.5,shape:"talk",tail:"bl",font:"round",boxColor:"cream",hotColor:"red"}
       };
+      var DEFAULT_LAYERS=JSON.parse(JSON.stringify(textLayers));
       var currentLayer="title";
       var layerBoxes={};
       var dragState=null;
@@ -1111,14 +1145,16 @@
         $("boxColorRow").hidden=currentLayer==="title";
         var boxOff=currentLayer!=="title"&&layerFrame(currentLayer,layer).box===false;document.querySelectorAll("[data-box-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.boxColor===(boxOff?"none":(BOX_COLORS[layer.boxColor]?layer.boxColor:"auto")))});
         $("frameControls").hidden=currentLayer!=="title";
-        $("edgeColorRow").hidden=currentLayer==="title"||layerFrame(currentLayer,layer).box===false;
+        $("edgeColorRow").hidden=currentLayer==="title";
         document.querySelectorAll("[data-edge-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.edgeColor===edgeKey(layer))});
         $("popTabShape").hidden=!isBubble;if(!isBubble&&$("editPop").dataset.tab==="shape")setPopTab("text");
         if(isBubble){
           document.querySelectorAll("[data-bubble-shape]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleShape===layer.shape)});
           document.querySelectorAll("[data-bubble-tail]").forEach(function(button){button.classList.toggle("is-active",button.dataset.bubbleTail===layer.tail)});
         }
-        document.querySelectorAll("[data-hot-color]").forEach(function(button){button.classList.toggle("is-active",button.dataset.hotColor===(layer.hotColor||"auto"))});
+        // 大標字本身是奶油白、預設重點字就是金黃：這兩顆在大標上沒差別，藏起來免得選了看不出變化
+        document.querySelectorAll("[data-hot-color],[data-sheet-hot]").forEach(function(button){var v=button.dataset.hotColor||button.dataset.sheetHot;button.hidden=currentLayer==="title"&&(v==="gold"||v==="cream");button.classList.toggle("is-active",v===(HOT_COLORS[layer.hotColor]?layer.hotColor:"auto"))});
+        document.querySelectorAll("[data-sheet-align]").forEach(function(button){button.classList.toggle("is-active",button.dataset.sheetAlign===layer.align)});
         var fr=layerFrame(currentLayer,layer);
         document.querySelectorAll("[data-frame-part]").forEach(function(button){
           var part=button.dataset.framePart,forTitle=part!=="box";
@@ -1476,16 +1512,19 @@
             });
           });
         }else if(spec.kind==="plain"){
-          hitPad=size*0.12;
+          hitPad=size*0.30;
           var phl=(key.indexOf("bubble")===0||key.indexOf("tag")===0)?String(layer.highlight||"").trim():"";
           var pickHot=HOT_COLORS[layer.hotColor]||spec.hot||C_GOLD;
-          [0,1].forEach(function(pass){
+          // 無框的字也要有淺色外圈，不然紅字、咖啡字壓在照片上對比不夠（Omi 2026-12-07）；框邊色可換圈色，選「無邊」才回到只有咖啡描邊
+          var pek=edgeKey(layer),pring=pek==="none"?null:(EDGE_COLORS[pek]||C_CREAM);
+          target.lineJoin="round";target.lineCap="round";
+          (pring?[0,1,2,3]:[2,3]).forEach(function(pass){
             lines.forEach(function(line,i){
               var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
               var by=lineTop[i]+size*0.98*lineScale[i];
               textSegments(line,phl).forEach(function(seg){
                 lx+=withSeg(seg,function(sz){
-                  if(pass===0){target.lineWidth=sz*0.22;target.strokeStyle=C_BROWN;target.strokeText(seg.text,lx,by)}
+                  if(pass<3){target.lineWidth=sz*(pass===0?0.50:pass===1?0.38:(pring?0.16:0.22));target.strokeStyle=pass===1?pring:C_BROWN;target.strokeText(seg.text,lx,by)}
                   else{target.fillStyle=seg.hot?pickHot:spec.text;boldFill(target,seg.text,lx,by,layer,sz)}
                 });
               });
@@ -1875,8 +1914,14 @@
         }
         (function(){var list=Array.isArray(snapshot.subjects)?snapshot.subjects:[snapshot.subject];subjects.forEach(function(sj,i){var v=list[i];if(v){sj.scale=Number(v.scale);sj.x=Number(v.x);sj.y=Number(v.y);sj.front=Boolean(v.front);sj.rot=clampNum(Number(v.rot)||0,-180,180);sj.flip=Boolean(v.flip);sj.outline=clampNum(Number(v.outline)||0,0,40)}else if(snapshot.subject||snapshot.subjects){sj.scale=100;sj.x=SUBJECT_X[i];sj.y=540;sj.front=false;sj.rot=0;sj.flip=false;sj.outline=0}});if(typeof syncSubjectFields==="function")syncSubjectFields()})();
         if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge),rot:clampNum(Number(snapshot.activity.rot)||0,-180,180),flip:Boolean(snapshot.activity.flip),outline:clampNum(Number(snapshot.activity.outline)||0,0,40),bdx:clampNum(Number(snapshot.activity.bdx)||0,-8000,8000),bdy:clampNum(Number(snapshot.activity.bdy)||0,-8000,8000),bscale:clampNum(Number(snapshot.activity.bscale)||100,30,250),brot:snapshot.activity.brot===undefined?-8:clampNum(Number(snapshot.activity.brot)||0,-180,180),circle:Boolean(snapshot.activity.circle)};syncActivityFields()}
-        else{activity={on:false,scale:40,x:1560,y:760,badge:"抽獎",rot:0,flip:false,outline:0,bdx:0,bdy:0,bscale:100,brot:-8,circle:false};syncActivityFields()}
+        else syncActivityFields();
         updateLabels();updateCornerControls();syncDownloadState();draw();
+      }
+      // AI 或手寫的設定 JSON 只要寫有用到的欄位，其他照工具預設補齊（有字沒寫樣式就用 A）
+      function fillLayerDefaults(src){
+        if(!src||typeof src!=="object")return null;var out={};
+        LAYER_ORDER.forEach(function(k){var l=src[k];if(!l||typeof l!=="object"){out[k]=JSON.parse(JSON.stringify(DEFAULT_LAYERS[k]));return}var d=JSON.parse(JSON.stringify(DEFAULT_LAYERS[k]));Object.keys(l).forEach(function(f){d[f]=l[f]});if(typeof d.text!=="string")d.text=String(d.text==null?"":d.text);if(!src[k].style)d.style=d.text.trim()?"A":"none";out[k]=d});
+        return out;
       }
       function importThumbnail(payload){
         if(!payload||payload.component_id!=="THUMBNAIL-FRAME"||typeof payload.schema!=="string"||payload.schema.indexOf("o-ne.thumbnail-frame.ready.")!==0)throw new Error("這不是縮圖品牌框設定 JSON。");
@@ -1892,7 +1937,9 @@
             cornerText:payload.corner&&payload.corner.text,
             cornerTextColor:payload.corner&&payload.corner.text_color
           },
-          textLayers:payload.text_layers||null
+          textLayers:fillLayerDefaults(payload.text_layers),
+          subjects:Array.isArray(payload.subjects)?payload.subjects:undefined,
+          activity:payload.activity&&typeof payload.activity==="object"?payload.activity:undefined
         });
       }
       function downloadJson(){
@@ -1905,7 +1952,9 @@
           canvas:[WIDTH,HEIGHT],
           source_image:{embedded:false,present:Boolean(sourceImage),mode:snapshot.mode,zoom_percent:Number(snapshot.fields.zoom),position_x:Number(snapshot.fields.positionX),position_y:Number(snapshot.fields.positionY),background_color:snapshot.fields.backgroundColor},
           corner:{content:snapshot.cornerContent,position:snapshot.cornerPosition,text:snapshot.fields.cornerText,text_color:snapshot.fields.cornerTextColor,custom_image_embedded:false,custom_image_present:Boolean(cornerCustomImage)},
-          text_layers:snapshot.textLayers
+          text_layers:snapshot.textLayers,
+          subjects:snapshot.subjects,
+          activity:snapshot.activity
         };
         var url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
         var link=document.createElement("a");link.href=url;link.download="O-Ne_縮圖品牌框設定_READY_V1.4.0.json";link.click();
@@ -2115,6 +2164,8 @@
       $("ebMore").addEventListener("click",function(){setEditExtras($("editBar").classList.contains("extras-off"))});
       setEditExtras(true);
       placeEditBar();window.matchMedia("(max-width:1120px)").addEventListener("change",placeEditBar);
+      (function(){function prune(){var sel=document.getElementById("one-workspace-section-select");if(!sel)return false;[].slice.call(sel.options).forEach(function(o){var t=o.textContent||"";if(/字的位置|字的完整設定|原始檔與分層/.test(t))o.hidden=!isMobileView()&&/字的位置|字的完整設定/.test(t)||/原始檔與分層/.test(t)});return true}
+        if(!prune()){window.addEventListener("load",prune)}window.matchMedia("(max-width:1120px)").addEventListener("change",prune)})();
       function clampNum(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
       function pushLayerToFields(){
         var l=textLayers[currentLayer];
@@ -2137,12 +2188,14 @@
               ov.style.width=Math.max(isB?24:90,bw*k0)+"px";ov.style.height=Math.max(isB?18:90,bh*k0)+"px";
               ov.style.transform="translate(-50%,-50%) rotate("+ib.rot+"deg)";ov.classList.remove("flip");ov.firstElementChild.style.transform="";
               ov.querySelector(".lh-skew").hidden=true;ov.querySelector(".lh-mirror").hidden=imgSel.kind==="badge";
+              syncImgPop();
               return;
             }
           }
           imgSel=null;
         }
         if(ov){ov.classList.remove("inset");ov.querySelector(".lh-skew").hidden=false;ov.querySelector(".lh-mirror").hidden=true}
+        syncImgPop();
         syncPop();
         if(!ov)return;
         var box=handlesOn?layerBoxes[currentLayer]:null,c=$("canvas");
@@ -2159,6 +2212,40 @@
         ov.classList.toggle("flip",(box.cy-box.h/2)*k<48);
         ov.firstElementChild.style.transform="skewX("+(-(l.skew||0))+"deg)";
       }
+      // 點主體／獎品圖：設定小視窗出現在圖旁邊（手機是底部面板）；側欄只留選圖
+      var imgCtrlHome={},imgPopKey=null,imgPopPinned=false;
+      ["subjectControls","activityControls"].forEach(function(id){var el=$(id);imgCtrlHome[id]={parent:el.parentNode,next:el.nextSibling}});
+      function imgPopTarget(){return !imgSel?null:(imgSel.kind==="subject"?$("subjectControls"):$("activityControls"))}
+      function syncImgPop(){
+        var pop=$("imgPop"),body=$("imgPopBody");if(!pop)return;
+        var want=imgPopTarget();
+        ["subjectControls","activityControls"].forEach(function(id){var el=$(id),h=imgCtrlHome[id];if(el!==want&&el.parentNode===body)h.parent.insertBefore(el,h.next)});
+        if(!want){if(!pop.hidden){pop.hidden=true;imgPopKey=null;if(isMobileView()&&$("layerSheet").hidden)document.body.classList.remove("sheet-open")}return}
+        if(want.parentNode!==body)body.appendChild(want);
+        $("imgPopName").textContent=imgSel.kind==="subject"?"主體 "+(imgSel.i+1):(imgSel.kind==="badge"?"活動層（抽獎角標）":"活動層（獎品圖）");
+        if(isMobileView()){if(typeof closeSheet==="function"&&!$("layerSheet").hidden)closeSheet();document.body.classList.add("sheet-open")}
+        var key=imgSel.kind+(imgSel.i===undefined?"":imgSel.i),was=pop.hidden;pop.hidden=false;
+        if(was||imgPopKey!==key){imgPopKey=key;imgPopPinned=false;placeImgPop();if(was&&isMobileView()){var cv=$("canvas");if(cv&&cv.scrollIntoView)cv.scrollIntoView({block:"start",behavior:"smooth"})}}
+      }
+      function placeImgPop(){
+        if(isMobileView()||imgPopPinned)return;
+        var pop=$("imgPop"),c=$("canvas").getBoundingClientRect(),b=imgLayerBox(imgSel),k=c.width/WIDTH;if(!b||!c.width)return;
+        var hw=(b.w/2+b.pad)*k,hh=(b.h/2+b.pad)*k,cx=c.left+b.cx*k,cy=c.top+b.cy*k;
+        var r={left:Math.max(c.left,cx-hw),right:Math.min(c.right,cx+hw),top:Math.max(c.top,cy-hh),bottom:Math.min(c.bottom,cy+hh)};
+        var w=pop.offsetWidth,h=pop.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,g=26,x,y;
+        if(r.right+g+w<=vw-8){x=r.right+g;y=r.top}else if(r.left-g-w>=8){x=r.left-g-w;y=r.top}
+        else{x=Math.min(Math.max(8,r.left),vw-w-8);y=r.bottom+20}
+        pop.style.left=Math.round(x)+"px";pop.style.top=Math.round(Math.min(Math.max(8,y),vh-h-8))+"px";
+      }
+      (function(){
+        var head=document.querySelector("#imgPop .edit-pop-head"),pop=$("imgPop"),drag=null;
+        head.addEventListener("pointerdown",function(event){if(event.target.closest("button")||isMobileView())return;var r=pop.getBoundingClientRect();drag={id:event.pointerId,dx:event.clientX-r.left,dy:event.clientY-r.top};try{head.setPointerCapture(event.pointerId)}catch(e){}event.preventDefault()});
+        head.addEventListener("pointermove",function(event){if(!drag||event.pointerId!==drag.id)return;pop.style.left=Math.round(Math.min(Math.max(8,event.clientX-drag.dx),window.innerWidth-pop.offsetWidth-8))+"px";pop.style.top=Math.round(Math.min(Math.max(8,event.clientY-drag.dy),window.innerHeight-pop.offsetHeight-8))+"px";imgPopPinned=true});
+        var end=function(event){if(drag&&event.pointerId===drag.id)drag=null};head.addEventListener("pointerup",end);head.addEventListener("pointercancel",end);
+        $("imgPopClose").addEventListener("click",function(){imgSel=null;updateHandles()});
+        window.addEventListener("resize",function(){imgPopPinned=false;if(!pop.hidden)placeImgPop()});
+      })();
+      function selectImage(sel){if(!imgLayerBox(sel))return false;imgSel=sel;handlesOn=false;syncImgFields();updateHandles();return true}
       var handlesOn=false,handleDrag=null,touchPts={},pinch=null,emptyTap=null;
       document.querySelectorAll("#layerHandles [data-handle]").forEach(function(el){
         el.addEventListener("pointerdown",function(event){
@@ -2294,7 +2381,9 @@
         document.querySelectorAll("[data-sheet-font]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetFont===fontKey(l))});
         var sOff=currentLayer!=="title"&&layerFrame(currentLayer,l).box===false;document.querySelectorAll("[data-sheet-box]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetBox===(sOff?"none":(BOX_COLORS[l.boxColor]?l.boxColor:"auto")))});
         $("sheetBoxRow").hidden=currentLayer==="title";
-        $("sheetEdgeRow").hidden=currentLayer==="title"||layerFrame(currentLayer,l).box===false;
+        $("sheetEdgeRow").hidden=currentLayer==="title";
+        var hlOk=currentLayer==="title"||currentLayer.indexOf("bubble")===0||currentLayer.indexOf("tag")===0;$("sheetHlRow").hidden=$("sheetHotRow").hidden=!hlOk;
+        if(document.activeElement!==$("sheetHl"))$("sheetHl").value=l.highlight||"";
         document.querySelectorAll("[data-sheet-edge]").forEach(function(b){b.classList.toggle("is-active",b.dataset.sheetEdge===edgeKey(l))});
         $("sheetBubbleRows").hidden=currentLayer.indexOf("bubble")!==0;
         $("sheetSize").value=String(l.size);$("sheetSizeValue").textContent=String(l.size);
@@ -2344,6 +2433,9 @@
       document.querySelectorAll("[data-sheet-box]").forEach(function(button){button.addEventListener("click",function(){setBoxColor(button.dataset.sheetBox)})});
       document.querySelectorAll("[data-sheet-style]").forEach(function(button){button.addEventListener("click",function(){setLayerStyle(button.dataset.sheetStyle)})});
       document.querySelectorAll("[data-sheet-font]").forEach(function(button){button.addEventListener("click",function(){setLayerFont(button.dataset.sheetFont)})});
+      document.querySelectorAll("[data-sheet-hot]").forEach(function(button){button.addEventListener("click",function(){setHotColor(button.dataset.sheetHot)})});
+      document.querySelectorAll("[data-sheet-align]").forEach(function(button){button.addEventListener("click",function(){setLayerAlign(button.dataset.sheetAlign)})});
+      $("sheetHl").addEventListener("input",function(){$("layerHighlight").value=this.value;$("layerHighlight").dispatchEvent(new Event("input"));syncSheet()});
       $("sheetText").addEventListener("input",function(){
         $("layerText").value=this.value;
         $("layerText").dispatchEvent(new Event("input"));
@@ -2393,7 +2485,7 @@
       });
       (function(){
         var bar=document.querySelector(".export-bar"),btn=$("exportToggle");if(!bar||!btn)return;
-        function host(){var h=document.querySelector(".preview-panel .one-workspace-export")||bar;if(btn.parentElement!==h)h.insertBefore(btn,h.firstChild);if(h!==bar){bar.classList.remove("is-collapsed");if(!bar.children.length)bar.style.setProperty("display","none","important")}return h}
+        function host(){var h=document.querySelector(".preview-panel .one-workspace-export")||bar;if(btn.parentElement!==h)h.insertBefore(btn,h.firstChild);var lb=$("layersBtn"),q=h.querySelector("[data-one-project-quick]");if(lb&&q&&lb.nextSibling!==q){lb.className="one-workspace-export-button secondary layers-btn";q.parentElement.insertBefore(lb,q)}if(h!==bar){bar.classList.remove("is-collapsed");if(!bar.children.length)bar.style.setProperty("display","none","important")}return h}
         function setFold(fold){host().classList.toggle("is-collapsed",fold);btn.setAttribute("aria-expanded",String(!fold));btn.textContent=fold?"⬇ 輸出／存檔 ▾":"⬇ 輸出／存檔 ▴"}
         btn.addEventListener("click",function(){setFold(!host().classList.contains("is-collapsed"))});
         host();window.addEventListener("load",function(){host();if(window.matchMedia("(max-width:1120px)").matches)setFold(true)});if(window.matchMedia("(max-width:1120px)").matches)setFold(true);
@@ -2474,13 +2566,15 @@
       $("libAdd").addEventListener("change",function(e){var fs=Array.prototype.slice.call(e.target.files||[]);e.target.value="";Promise.all(fs.map(libAdd)).then(function(r){var n=r.filter(Boolean).length;setStatus(n?"已加 "+n+" 張到素材庫。":"這些圖素材庫裡已經有了。",false);libRender()}).catch(function(err){setStatus(err.message,true)})});
       function loadSubject(file,idx,fromLib){
         if(!file||!/^image\/(png|webp)$/.test(file.type)){setStatus("主體請用去背的 PNG 或 WEBP。",true);return}
-        var slot=subjects[idx===undefined?sIdx:idx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;if(fromLib&&fromLib.builtin){slot.scale=clampNum(Math.round(im.naturalHeight/HEIGHT*100*1.3),10,250);slot.rot=0;slot.flip=false;slot.outline=0}slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();setStatus("主體已放進自己的圖層。",false);if(!fromLib)libAdd(file).then(function(added){if(added)libRender()}).catch(function(){})}).catch(function(e){setStatus(e.message,true)});
+        var slot=subjects[idx===undefined?sIdx:idx];blobToImage(file).then(function(im){slot.image=im;slot.blob=file;if(fromLib&&fromLib.builtin){slot.scale=clampNum(Math.round(im.naturalHeight/HEIGHT*100*1.3),10,250);slot.rot=0;slot.flip=false;slot.outline=0}slot.name=(file.name||"主體")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncSubjectFields();draw();selectImage({kind:"subject",i:subjects.indexOf(slot)});setStatus("主體已放進自己的圖層，設定在圖旁邊。",false);if(!fromLib)libAdd(file).then(function(added){if(added)libRender()}).catch(function(){})}).catch(function(e){setStatus(e.message,true)});
       }
       libRender();
       ["subjectInput","subjectInput2","subjectInput3"].forEach(function(id,i){$(id).addEventListener("change",function(e){loadSubject(e.target.files[0],i);e.target.value=""})});
       ["subjectScale","subjectX","subjectY","subjectRot","subjectOutline"].forEach(function(id){$(id).addEventListener("input",function(){var subject=subjects[sIdx];subject.scale=Number($("subjectScale").value);subject.x=Number($("subjectX").value);subject.y=Number($("subjectY").value);subject.rot=Number($("subjectRot").value);subject.outline=Number($("subjectOutline").value);syncSubjectFields();draw()})});
       $("subjectFlip").addEventListener("click",function(){subjects[sIdx].flip=!subjects[sIdx].flip;syncSubjectFields();draw()});
-      document.querySelectorAll("[data-subject-slot]").forEach(function(b){b.addEventListener("click",function(){sIdx=Number(b.dataset.subjectSlot);syncSubjectFields()})});
+      document.querySelectorAll("[data-subject-slot]").forEach(function(b){b.addEventListener("click",function(){sIdx=Number(b.dataset.subjectSlot);syncSubjectFields();if(subjects[sIdx].image)selectImage({kind:"subject",i:sIdx})})});
+      $("subjectReplace").addEventListener("click",function(){$(["subjectInput","subjectInput2","subjectInput3"][sIdx]).click()});
+      $("activityReplace").addEventListener("click",function(){$("activityInput").click()});
       document.querySelectorAll("[data-subject-order]").forEach(function(b){b.addEventListener("click",function(){subjects[sIdx].front=b.dataset.subjectOrder==="front";syncSubjectFields();draw()})});
       function syncActivityFields(){
         $("activityCircle").classList.toggle("is-active",Boolean(activity.circle));
@@ -2493,15 +2587,15 @@
       $("activityInput").addEventListener("change",function(e){
         var file=e.target.files[0];e.target.value="";
         if(!file||!/^image\/(png|webp|jpeg)$/.test(file.type)){setStatus("獎品圖請用 PNG、WEBP 或 JPG。",true);return}
-        blobToImage(file).then(function(im){activityImage=im;activityBlob=file;activity.on=true;$("activityName").textContent=(file.name||"獎品")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncActivityFields();draw();setStatus("獎品圖已放進活動層。",false)}).catch(function(err){setStatus(err.message,true)});
+        blobToImage(file).then(function(im){activityImage=im;activityBlob=file;activity.on=true;$("activityName").textContent=(file.name||"獎品")+"｜"+im.naturalWidth+"×"+im.naturalHeight;syncActivityFields();draw();selectImage({kind:"activity"});setStatus("獎品圖已放進活動層，設定在圖旁邊。",false)}).catch(function(err){setStatus(err.message,true)});
       });
       ["activityScale","activityX","activityY","activityRot","activityOutline"].forEach(function(id){$(id).addEventListener("input",function(){activity.scale=Number($("activityScale").value);activity.x=Number($("activityX").value);activity.y=Number($("activityY").value);activity.rot=Number($("activityRot").value);activity.outline=Number($("activityOutline").value);syncActivityFields();draw()})});
       $("activityFlip").addEventListener("click",function(){activity.flip=!activity.flip;syncActivityFields();draw()});
       $("activityCircle").addEventListener("click",function(){activity.circle=!activity.circle;if(activity.circle)activity.on=true;syncActivityFields();draw()});
       $("activityBadgeText").addEventListener("input",function(){activity.badge=this.value.slice(0,8);draw()});
-      document.querySelectorAll("[data-activity-on]").forEach(function(b){b.addEventListener("click",function(){activity.on=b.dataset.activityOn==="1";syncActivityFields();draw()})});
-      $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;activity.circle=false;$("activityName").textContent="未放獎品圖";syncActivityFields();draw()});
-      $("removeSubject").addEventListener("click",function(){subjects[sIdx].image=null;subjects[sIdx].blob=null;subjects[sIdx].name="";syncSubjectFields();draw()});
+      document.querySelectorAll("[data-activity-on]").forEach(function(b){b.addEventListener("click",function(){activity.on=b.dataset.activityOn==="1";syncActivityFields();draw();if(activity.on){if(!selectImage({kind:"activity"}))selectImage({kind:"badge"})}else if(imgSel&&imgSel.kind!=="subject"){imgSel=null;updateHandles()}})});
+      $("removeActivity").addEventListener("click",function(){activityImage=null;activityBlob=null;activity.on=false;activity.circle=false;$("activityName").textContent="未放獎品圖";imgSel=null;syncActivityFields();draw();updateHandles()});
+      $("removeSubject").addEventListener("click",function(){subjects[sIdx].image=null;subjects[sIdx].blob=null;subjects[sIdx].name="";imgSel=null;syncSubjectFields();draw();updateHandles()});
       function blobToDataUrl(blob){
         return new Promise(function(resolve,reject){if(!blob){resolve(null);return}var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error("圖片打包失敗"))};r.readAsDataURL(blob)});
       }
@@ -2517,54 +2611,110 @@
         }).catch(function(e){setStatus(e.message,true)});
       }
       function dataUrlToBlob(u){return fetch(u).then(function(res){return res.blob()})}
-      function openProject(file){
-        if(!file)return;
-        if(file.size>80*1024*1024){setStatus("原始檔太大（超過 80MB），請確認選對檔案。",true);return}
-        file.text().then(function(t){
-          var p=JSON.parse(t);
-          if(!p||p.schema!=="o-ne.thumbnail-project.v1"||!p.snapshot||!p.images)throw new Error("這不是 O-Ne 縮圖原始檔。");
-          validateThumbnailSnapshot(p.snapshot);
-          var ok=function(u){return u===null||u===undefined||(typeof u==="string"&&/^data:image\/(png|jpeg|webp);base64,/.test(u))};
-          var sImgs=p.images.subjects===undefined?[p.images.subject]:p.images.subjects;
-          if(!Array.isArray(sImgs)||sImgs.length>3||!sImgs.every(ok)||!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner)||!ok(p.images.activity))throw new Error("原始檔裡的圖片格式不對。");
-          var get=function(u){return u?dataUrlToBlob(u).then(function(b){return blobToImage(b).then(function(im){return {blob:b,image:im}})}):Promise.resolve(null)};
-          return Promise.all([get(p.images.background),get(sImgs[0]),get(p.images.corner),get(p.images.activity),get(sImgs[1]),get(sImgs[2])]).then(function(r){
-            releaseSource();
-            sourceImage=r[0]?r[0].image:null;sourceBlob=r[0]?r[0].blob:null;
-            $("fileName").textContent=sourceImage?"原始檔底圖｜"+sourceImage.naturalWidth+"×"+sourceImage.naturalHeight:"未選擇底圖｜將輸出透明背景";
-            [r[1],r[4],r[5]].forEach(function(v,i){subjects[i].image=v?v.image:null;subjects[i].blob=v?v.blob:null;subjects[i].name=v?"原始檔主體｜"+v.image.naturalWidth+"×"+v.image.naturalHeight:""});
-            sIdx=0;
-            cornerCustomImage=r[2]?r[2].image:null;cornerBlob=r[2]?r[2].blob:null;if(cornerCustomImage)$("cornerImageName").textContent="原始檔角標圖｜"+cornerCustomImage.naturalWidth+"×"+cornerCustomImage.naturalHeight;
-            activityImage=r[3]?r[3].image:null;activityBlob=r[3]?r[3].blob:null;
-            $("activityName").textContent=activityImage?"原始檔獎品圖｜"+activityImage.naturalWidth+"×"+activityImage.naturalHeight:"未放獎品圖";
-            applyThumbnailSnapshot(p.snapshot);syncSubjectFields();syncActivityFields();draw();
-            setStatus("原始檔已打開，可以接著改。",false);
+      // 開檔一律先清掉畫面上所有圖，再放進這份專案的圖：不會跟上一個專案混在一起（12-07 整體檢查）
+      function setProjectImages(imgs){
+        var get=function(b){return b?blobToImage(b).then(function(im){return {blob:b,image:im}}):Promise.resolve(null)};
+        var sl=imgs.subjects||[];
+        return Promise.all([get(imgs.background),get(sl[0]),get(imgs.corner),get(imgs.activity),get(sl[1]),get(sl[2])]).then(function(r){
+          releaseSource();releaseCornerImage();
+          ["fileInput","subjectInput","subjectInput2","subjectInput3","activityInput","cornerImageInput"].forEach(function(id){try{$(id).value=""}catch(e){}});
+          var nm=function(v,fallback){return v?((v.blob.name||fallback)+"｜"+v.image.naturalWidth+"×"+v.image.naturalHeight):""};
+          sourceImage=r[0]?r[0].image:null;sourceBlob=r[0]?r[0].blob:null;
+          $("fileName").textContent=sourceImage?nm(r[0],"底圖"):"未選擇底圖｜將輸出透明背景";
+          [r[1],r[4],r[5]].forEach(function(v,i){subjects[i].image=v?v.image:null;subjects[i].blob=v?v.blob:null;subjects[i].name=nm(v,"主體 "+(i+1))});
+          sIdx=0;imgSel=null;
+          activity={on:false,scale:40,x:1560,y:760,badge:"抽獎",rot:0,flip:false,outline:0,bdx:0,bdy:0,bscale:100,brot:-8,circle:false};
+          cornerCustomImage=r[2]?r[2].image:null;cornerBlob=r[2]?r[2].blob:null;
+          $("cornerImageName").textContent=cornerCustomImage?nm(r[2],"角標圖"):"尚未選擇圖片";
+          activityImage=r[3]?r[3].image:null;activityBlob=r[3]?r[3].blob:null;
+          $("activityName").textContent=activityImage?nm(r[3],"獎品"):"未放獎品圖";
+          syncDownloadState();
+        });
+      }
+      function asFile(blob,base){
+        if(!blob)return null;if(blob.name)return blob;
+        var ext=({"image/png":".png","image/jpeg":".jpg","image/webp":".webp"})[blob.type]||".png";
+        return new File([blob],base+ext,{type:blob.type||"image/png"});
+      }
+      function finishOpen(snapshot,msg){applyThumbnailSnapshot(snapshot);syncSubjectFields();syncActivityFields();draw();updateHandles();setStatus(msg,false);return msg}
+      function openLegacyProject(p){
+        if(!p||p.schema!=="o-ne.thumbnail-project.v1"||!p.snapshot||!p.images)throw new Error("這不是 O-Ne 縮圖原始檔。");
+        validateThumbnailSnapshot(p.snapshot);
+        var ok=function(u){return u===null||u===undefined||(typeof u==="string"&&/^data:image\/(png|jpeg|webp);base64,/.test(u))};
+        var sImgs=p.images.subjects===undefined?[p.images.subject]:p.images.subjects;
+        if(!Array.isArray(sImgs)||sImgs.length>3||!sImgs.every(ok)||!ok(p.images.background)||!ok(p.images.subject)||!ok(p.images.corner)||!ok(p.images.activity))throw new Error("原始檔裡的圖片格式不對。");
+        var b=function(u,name){return u?dataUrlToBlob(u).then(function(x){return asFile(x,name)}):Promise.resolve(null)};
+        return Promise.all([b(p.images.background,"底圖"),b(sImgs[0],"主體1"),b(sImgs[1],"主體2"),b(sImgs[2],"主體3"),b(p.images.corner,"角標圖"),b(p.images.activity,"獎品")]).then(function(r){
+          return setProjectImages({background:r[0],subjects:[r[1],r[2],r[3]],corner:r[4],activity:r[5]});
+        }).then(function(){return finishOpen(p.snapshot,"舊原始檔已打開，可以接著改；之後請用「存專案 ZIP」存。")});
+      }
+      var ASSET_SLOTS={"id:fileInput":"background","id:subjectInput":"s0","id:subjectInput2":"s1","id:subjectInput3":"s2","id:activityInput":"activity","id:cornerImageInput":"corner"};
+      function openZipProject(file){
+        var PP=window.ONEProjectPackage;if(!PP||!PP.readZip)return Promise.reject(new Error("專案包功能還沒載入，請重新整理再試。"));
+        return PP.readZip(file).then(function(entries){
+          var names=Object.keys(entries).filter(function(n){return /\.json$/i.test(n)&&n.indexOf("/")<0});
+          if(!names.length)throw new Error("ZIP 裡找不到專案 JSON。");
+          var project=JSON.parse(new TextDecoder("utf-8").decode(entries[names[0]]));
+          if(!project||project.schema!=="o-ne.project-package.v1")throw new Error("這不是 O-Ne 專案包。");
+          if(project.tool_id!=="thumbnail-frame")throw new Error("這份專案包屬於其他工具（"+(project.tool_name||project.tool_id||"未知")+"）。");
+          validateThumbnailSnapshot(project.data);
+          var imgs={background:null,subjects:[null,null,null],corner:null,activity:null},missing=0,count=0;
+          (Array.isArray(project.assets)?project.assets:[]).forEach(function(m){
+            var slot=ASSET_SLOTS[m.input_key],bytes=entries[m.zip_path];
+            if(!slot)return;if(!bytes){missing++;return}
+            var f=new File([bytes],m.file_name||"image",{type:m.mime_type||"image/png"});count++;
+            if(slot.charAt(0)==="s"&&slot.length===2)imgs.subjects[Number(slot.charAt(1))]=f;else imgs[slot]=f;
           });
-        }).catch(function(e){setStatus("開原始檔失敗："+e.message,true)});
+          return setProjectImages(imgs).then(function(){return finishOpen(project.data,"專案已打開｜圖片 "+count+" 張"+(missing?"，有 "+missing+" 張在 ZIP 裡找不到":"")+"，可以接著改。")});
+        });
+      }
+      function openProject(file){
+        if(!file)return Promise.resolve();
+        if(file.size>200*1024*1024){setStatus("檔案太大（超過 200MB），請確認選對檔案。",true);return Promise.resolve()}
+        var isZip=/\.zip$/i.test(file.name||"")||/zip/.test(file.type||"");
+        var job=isZip?openZipProject(file):file.text().then(function(t){return openLegacyProject(JSON.parse(t))});
+        return job.catch(function(e){var msg="開檔失敗："+e.message+"（目前內容沒有被覆蓋）";setStatus(msg,true);throw e});
       }
       function canvasBlob(c){return new Promise(function(resolve){c.toBlob(resolve,"image/png")})}
+      // 分層 PNG：一次在同一個時間點畫好全部，跟輸出 PNG 用同一套規則（不印佔位字、等圓體載完、蓋在字上的主體另成一層）
       function exportLayers(){
         if(!frameAssetsReady())return;
-        draw();
+        if(roundGlyphJob){var wait=roundGlyphJob;setStatus("圓體字載入中，載完自動輸出…");wait.then(function(){exportLayers()});return}
+        exportMode=true;draw();
         var mk=function(fn){var c=document.createElement("canvas");c.width=WIDTH;c.height=HEIGHT;fn(c.getContext("2d"));return c};
         var parts=[];
         if(sourceImage)parts.push(["1背景",mk(function(c){drawBackground(c)})]);
-        if(subjects.some(function(sj){return sj.image}))parts.push(["2主體",mk(function(c){drawSubject(c)})]);
+        if(subjects.some(function(sj){return sj.image&&!sj.front}))parts.push(["2主體_字後面",mk(function(c){drawSubject(c,false)})]);
         parts.push(["3字",mk(function(c){drawTextLayers(c)})]);
-        if(activity.on&&(activityImage||String(activity.badge).trim()))parts.push(["4活動",mk(function(c){drawActivity(c)})]);
+        if(subjects.some(function(sj){return sj.image&&sj.front}))parts.push(["3b主體_蓋在字上",mk(function(c){drawSubject(c,true)})]);
+        if(activity.on&&(activityImage||activity.circle||String(activity.badge).trim()))parts.push(["4活動",mk(function(c){drawActivity(c)})]);
         if(assetState.formal)parts.push(["5框",mk(function(c){c.drawImage(frameCanvas,0,0,WIDTH,HEIGHT)})]);
-        parts.push(["0合成",canvas]);
+        parts.push(["0合成",mk(function(c){c.drawImage(canvas,0,0)})]);
+        exportMode=false;draw();
         var stamp=fileStamp(),i=0;
         (function next(){
-          if(i>=parts.length){setStatus("分層 PNG 已輸出 "+parts.length+" 張（背景／主體／字／活動／框／合成）。",false);return}
+          if(i>=parts.length){setStatus("分層 PNG 已輸出 "+parts.length+" 張（背景／主體／字／活動／框／合成），由下往上疊就是成品。",false);return}
           var part=parts[i++];
           canvasBlob(part[1]).then(function(b){if(b)saveDownload(b,"O-Ne縮圖_"+stamp+"_"+part[0]+".png");setTimeout(next,450)});
         })();
       }
-      $("projectSave").addEventListener("click",saveProject);
-      $("projectInput").addEventListener("change",function(e){openProject(e.target.files[0]);e.target.value=""});
+      $("projectInput").addEventListener("change",function(e){openProject(e.target.files[0]).catch(function(){});e.target.value=""});
       $("layersBtn").addEventListener("click",exportLayers);
-      ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.4.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail});
+      ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.4.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail,
+        getTitle:function(){var t=["title","subtitle","bubble1","tag1"].map(function(k){var l=textLayers[k];return l&&l.style!=="none"?String(l.text||"").replace(/\s+/g,""):""}).filter(Boolean)[0];return t||""},
+        getStatus:function(){return sourceImage?"含底圖":"透明底"}});
+      // 專案 ZIP 存的是「畫面上真正的圖」，不是選檔按鈕裡殘留的檔：素材庫、上一步換圖、開舊檔、刪掉的圖都對得上（12-07 整體檢查）
+      (function bindPackage(tries){
+        var PP=window.ONEProjectPackage;
+        if(!PP||!PP.setAssetAdapter||!PP.setAssetAdapter("thumbnail-frame",{
+          exportAssets:function(){
+            var list=[["id:fileInput",asFile(sourceBlob,"底圖")],["id:subjectInput",asFile(subjects[0].blob,"主體1")],["id:subjectInput2",asFile(subjects[1].blob,"主體2")],["id:subjectInput3",asFile(subjects[2].blob,"主體3")],["id:activityInput",asFile(activityBlob,"獎品")],["id:cornerImageInput",asFile(cornerBlob,"角標圖")]];
+            return {assets:list.filter(function(x){return x[1]}).map(function(x){return {key:x[0],file:x[1]}}),excludeKeyPrefixes:["id:","name:","slot:","index:"]};
+          },
+          importPackage:function(file){return openProject(file)}
+        })){if(tries<40)setTimeout(function(){bindPackage(tries+1)},150);return}
+        document.querySelectorAll("[data-one-project-package-ui] input[type=file]").forEach(function(inp){inp.accept=".zip,.json,application/zip,application/json"});
+      })(0);
     })();
   </script>
 </body>
