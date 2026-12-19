@@ -25,6 +25,7 @@ O-Ne 字卡工具入口與編輯器集合。
 - 每則錯誤列 `layerId／field／got／expected`，能自動修的附 `patch`（`{op:"update",layerId,set}`），`applyPatch` 套上去。`autoFix` 會自修，同一個錯連 2 輪還在就停下來轉給人。
 - 門檻與擋／提醒都能用第三個參數調；待 Omi 確認的暫定值寫在檔頭。
 - CLI：`node O-Ne-Tools/thumbnail-check-v1.js 專案.json [meta.json]`，可直接吃專案包 JSON 或 AI 給的 THUMBNAIL-FRAME 設定。
+- 第二步（12/19）接進縮圖品牌框：預覽下方顯示檢查結果（⛔ 錯誤、⚠ 提醒）和「🔧 一鍵修正」；有錯誤就不輸出 PNG／分層 PNG／交付圖。字框用畫面實際量到的、主體用去背後不透明範圍。預覽右下虛線框是片長區留空提示，不會進輸出。新增「交付圖 1280×720」，PNG 超過 2MB 自動改 JPG 降畫質。主體「放在字前面」目前只提醒，第五步改貼圖預設後再改成擋。
 
 ## 使用方式
 1. 開啟 `index.html`。

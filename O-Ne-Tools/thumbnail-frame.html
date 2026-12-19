@@ -62,6 +62,14 @@
     .title-swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #2A1F17}
     textarea.field{min-height:64px;resize:vertical;line-height:1.5;padding-top:8px}
     .title-warn{color:var(--danger);font-size:12px;line-height:1.6;margin-top:6px}
+    .check-panel{margin:6px 10px 0;padding:6px 10px;border:1px solid #2c4250;border-radius:8px;background:#0d151d;max-height:120px;overflow:auto}
+    .check-panel[hidden]{display:none}
+    .title-warn .chk-warn{color:#F2B632}
+    .title-warn .chk-err{color:#ff8a7a;font-weight:700}
+    .title-warn .chk-fix{margin-top:6px;padding:4px 10px;border-radius:8px;border:1px solid #1FA59A;background:#13262b;color:#FFF6E3;font:inherit;cursor:pointer}
+    .duration-guide{position:absolute;z-index:3;pointer-events:none;border:2px dashed rgba(255,246,227,.75);border-radius:6px;background:rgba(42,31,23,.28);display:flex;align-items:flex-end;justify-content:flex-end;box-sizing:border-box}
+    .duration-guide span{font-size:11px;color:#FFF6E3;background:rgba(42,31,23,.8);padding:1px 6px;border-radius:4px;margin:3px}
+    .duration-guide[hidden]{display:none}
     #canvas.text-drag-ready{cursor:move;touch-action:none}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
@@ -835,7 +843,6 @@
             <label for="layerSkew">斜體（字往右倒）</label>
             <div class="range-row"><input id="layerSkew" type="range" min="-20" max="20" step="1" value="0"><output id="layerSkewValue">0°</output></div>
           </div>
-          <div id="titleWarn" class="title-warn" hidden></div>
           <div class="mini-previews" aria-label="手機小圖預覽">
             <figure><canvas id="mini160" width="160" height="90"></canvas><figcaption>160×90 小圖：主副標要讀得到</figcaption></figure>
             <figure><canvas id="mini120" width="120" height="68"></canvas><figcaption>120×68</figcaption></figure>
@@ -906,11 +913,14 @@
         <div id="stage" class="stage">
           <canvas id="canvas" width="1920" height="1080" aria-label="縮圖品牌框預覽"></canvas>
           <div id="layerHandles" class="layer-handles" hidden><i class="lh-frame"></i><button type="button" class="lh lh-rot" data-handle="rot" aria-label="拖著旋轉">↻</button><button type="button" class="lh lh-skew" data-handle="skew" aria-label="左右拖著傾斜">⇆</button><button type="button" class="lh lh-size" data-handle="size" aria-label="拖著放大縮小">⤡</button><button type="button" class="lh lh-mirror" data-handle="mirror" aria-label="左右鏡射" hidden>⇋</button></div>
+          <div id="durationGuide" class="duration-guide" aria-hidden="true"><span>片長區留空</span></div>
           <div id="emptyHint" class="empty-hint">目前為透明背景；可直接輸出品牌框，也可再加入底圖。</div>
         </div>
+        <div id="titleWarn" class="title-warn check-panel" hidden></div>
         <div class="export-bar">
           <button id="exportToggle" class="export-toggle" type="button" aria-expanded="true">⬇ 輸出／存檔 ▴</button>
           <button id="download" class="export-button" type="button" disabled>輸出透明底框 PNG</button>
+          <button id="deliverBtn" class="export-button secondary" type="button" title="上傳 YouTube 用：1280×720、小於 2MB">交付圖 1280×720</button>
           <button id="layersBtn" class="export-button secondary layers-btn" type="button" title="背景／主體／字／活動／框各一張透明 PNG，加一張合成圖">分層 PNG</button>
           <button id="jsonBtn" class="export-button secondary" type="button">輸出設定 JSON</button>
           <div id="status" class="status" aria-live="polite">品牌框載入中…</div>
@@ -951,6 +961,7 @@
   </div>
 
   <script src="./edit-backup-v1.js?v=1312"></script>
+  <script src="./thumbnail-check-v1.js?v=1"></script>
   <script>
     (function(){
       "use strict";
@@ -1602,16 +1613,33 @@
         LAYER_ORDER.forEach(function(key){var box=drawTextLayer(target,key);if(box)boxes[key]=box});
         return boxes;
       }
+      // 檢查迴路（施工第二步，12/19）：規則在 thumbnail-check-v1.js，這裡把畫面量到的字框、主體不透明外框交給它
+      var lastCheck=null;
+      function rotBox(key,box){
+        var l=textLayers[key],t=box.tight||box,w=t.right-t.left,h=t.bottom-t.top,cx=(t.left+t.right)/2,cy=(t.top+t.bottom)/2;
+        var a=Math.abs(Number(l.tilt)||0)*Math.PI/180,sk=Math.abs(Number(l.skew)||0)*Math.PI/180,w2=w+h*Math.tan(sk);
+        var rw=w2*Math.cos(a)+h*Math.sin(a),rh=w2*Math.sin(a)+h*Math.cos(a),ring=key==="title"?l.size*0.16:0;rw+=ring*2;rh+=ring*2;
+        return {left:cx-rw/2,top:cy-rh/2,right:cx+rw/2,bottom:cy+rh/2};
+      }
+      function opaqueBox(sj){
+        var m=alphaMask(sj.image);if(!m.data)return null;
+        var x0=m.w,y0=m.h,x1=-1,y1=-1;
+        for(var y=0;y<m.h;y++)for(var x=0;x<m.w;x++)if(m.data[(y*m.w+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+        if(x1<0)return null;
+        var sc=HEIGHT/sj.image.height*sj.scale/100,w=sj.image.width*sc,h=sj.image.height*sc,l=sj.x-w/2,t=sj.y-h/2;
+        if(sj.flip){var f0=m.w-1-x1;x1=m.w-1-x0;x0=f0}
+        return {x:l+x0/m.w*w,y:t+y0/m.h*h,w:(x1-x0+1)/m.w*w,h:(y1-y0+1)/m.h*h};
+      }
+      function runCheck(boxes){
+        if(!window.OneThumbCheck)return null;
+        var tb={},sb={};Object.keys(boxes||layerBoxes).forEach(function(k){tb[k]=rotBox(k,(boxes||layerBoxes)[k])});
+        subjects.forEach(function(sj,i){if(sj.image&&!sj.sticker){var b=opaqueBox(sj);if(b)sb["subject"+(i+1)]=b}});
+        var snap=thumbnailSnapshot();snap.subjects=snap.subjects.map(function(v,i){return subjects[i].image?v:null});
+        // 暫定（12/19）：工具現有「主體放在字前面」先只提醒不擋，第五步改貼圖預設後再升成擋
+        try{return OneThumbCheck.check(snap,{textBoxes:tb,subjectBoxes:sb},{stackOrder:{level:"warn"}})}catch(e){return null}
+      }
       function checkTextBoxes(boxes){
         var issues=[];
-        Object.keys(boxes).forEach(function(key){
-          var box=boxes[key],name=LAYER_NAMES[key],own=[];
-          var edge=box.tight||box;if(edge.left<60||edge.top<50||edge.right>WIDTH-60||edge.bottom>HEIGHT-50)own.push("太靠邊");
-          if(box.right>WIDTH-CORNER_WIDTH&&box.top<CORNER_HEIGHT)own.push("壓到右上 Logo");
-          if(box.right>WIDTH-360&&box.bottom>HEIGHT-160)own.push("壓到右下片長區");
-          var l=textLayers[key],kind=key.indexOf("tag")===0?"tag":(key.indexOf("bubble")===0?"bubble":key);
-          if(own.length)issues.push(name+own.join("、"));
-        });
         var keys=Object.keys(boxes);
         keys.forEach(function(a,i){keys.slice(i+1).forEach(function(b){
           var A=boxes[a].tight,B=boxes[b].tight;
@@ -1619,10 +1647,49 @@
         })});
         var used=Object.keys(boxes),tags=used.filter(function(k){return k.indexOf("tag")===0}).length;
         if(used.length>3||tags>2)issues.push("資訊有點多（目前 "+used.length+" 組字、"+tags+" 個標籤），一般縮圖建議 2～3 組字就好");
-        $("titleWarn").textContent=issues.length?"⚠ "+issues.join("；"):"";
-        $("titleWarn").hidden=!issues.length;
+        var rep=runCheck(boxes);lastCheck=rep;
+        var box=$("titleWarn");box.textContent="";
+        var rows=(rep?rep.errors.map(function(e){return ["err",e.message]}).concat(rep.warnings.map(function(e){return ["warn",e.message]})):[]).concat(issues.map(function(t){return ["warn",t]}));
+        rows.forEach(function(r){var d=document.createElement("div");d.className="chk-"+r[0];d.textContent=(r[0]==="err"?"⛔ ":"⚠ ")+r[1];box.appendChild(d)});
+        if(rep&&OneThumbCheck.patchesOf(rep).length){var fx=document.createElement("button");fx.type="button";fx.className="chk-fix";fx.textContent="🔧 一鍵修正";fx.addEventListener("click",applyCheckFix);box.appendChild(fx)}
+        box.hidden=!rows.length;
         document.querySelectorAll("[data-text-layer]").forEach(function(button){var k=button.dataset.textLayer,l=textLayers[k],t=String(l.text||"").split("\n")[0];button.classList.toggle("has-content",l.style!=="none"&&Boolean(t));button.textContent=l.style!=="none"&&t?(t.length>5?t.slice(0,5)+"…":t):LAYER_NAMES[k];button.title=LAYER_NAMES[k]});
         $("canvas").classList.toggle("text-drag-ready",Object.keys(boxes).length>0);
+      }
+      function applyCheckFix(){
+        if(!lastCheck)return;
+        var patches=OneThumbCheck.patchesOf(lastCheck);if(!patches.length)return;
+        try{var snap=thumbnailSnapshot();applyThumbnailSnapshot(OneThumbCheck.applyPatch(snap,patches));setStatus("已套用 "+patches.length+" 個修正；不滿意按「上一步」。",false)}
+        catch(e){setStatus("修正套不上："+e.message,true)}
+      }
+      // 有錯誤級問題就不輸出（規格 12/19：錯誤級擋匯出，警告級可匯出）
+      function exportBlocked(){
+        draw();var rep=lastCheck;if(!rep||!rep.errors.length)return false;
+        setStatus("⛔ 還有 "+rep.errors.length+" 個問題要先修才能輸出："+rep.errors.slice(0,3).map(function(e){return e.message}).join("；")+(OneThumbCheck.patchesOf(rep).length?"（按檢查區的「一鍵修正」）":""),true);
+        var w=$("titleWarn");if(w&&w.scrollIntoView)w.scrollIntoView({block:"nearest"});
+        return true;
+      }
+      // 交付圖：1280×720、小於 2MB（YouTube 縮圖上限）。PNG 太大就改 JPG 逐步降畫質
+      function exportDelivery(){
+        if(!frameAssetsReady())return;
+        if(roundGlyphJob){var wait=roundGlyphJob;setStatus("圓體字載入中，載完自動輸出…");wait.then(function(){exportDelivery()});return}
+        if(exportBlocked())return;
+        exportMode=true;draw();
+        var c=document.createElement("canvas");c.width=1280;c.height=720;var x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(canvas,0,0,1280,720);
+        exportMode=false;draw();
+        var tries=[["image/png",undefined,".png"],["image/jpeg",0.95,".jpg"],["image/jpeg",0.9,".jpg"],["image/jpeg",0.85,".jpg"],["image/jpeg",0.78,".jpg"]],i=0;
+        (function next(){
+          var t=tries[i++];
+          c.toBlob(function(b){
+            if(!b){setStatus("交付圖產生失敗，請重新整理後再試。",true);return}
+            var rep=OneThumbCheck.check(thumbnailSnapshot(),{export:{width:c.width,height:c.height,bytes:b.size}},{});
+            var bad=rep.errors.filter(function(e){return e.rule==="exportSpec"});
+            if(bad.length&&i<tries.length)return next();
+            if(bad.length){setStatus("⛔ 交付圖壓到 "+(b.size/1048576).toFixed(2)+"MB 還是超過 2MB，請換張較單純的底圖。",true);return}
+            saveDownload(b,"O-Ne縮圖_交付_1280x720_"+fileStamp()+t[2]);
+            setStatus("已輸出交付圖 1280×720"+(t[2]===".jpg"?" JPG":" PNG")+"，"+(b.size/1048576).toFixed(2)+"MB（< 2MB）。",false);
+          },t[0],t[1]);
+        })();
       }
       function drawFrameLayer(){
         frameCtx.clearRect(0,0,WIDTH,HEIGHT);
@@ -1723,10 +1790,18 @@
           ctx.drawImage(frameCanvas,0,0,WIDTH,HEIGHT);
         }
         $("emptyHint").hidden=Boolean(sourceImage);
+        placeDurationGuide();
         drawMiniPreviews();
         updateHandles();
         histSchedule();
       }
+      // 右下片長區留空提示（只畫在畫面上，不進輸出）：360×160，跟檢查器 safeArea 同一組數字
+      function placeDurationGuide(){
+        var g=$("durationGuide"),cv=$("canvas");if(!g||!cv)return;var st=g.parentElement,cr=cv.getBoundingClientRect(),sr=st.getBoundingClientRect();if(!cr.width){g.hidden=true;return}
+        var k=cr.width/WIDTH,dz=window.OneThumbCheck?OneThumbCheck.DEFAULT_RULES.safeArea:{durationW:360,durationH:160};g.hidden=false;
+        g.style.left=(cr.left-sr.left+st.scrollLeft+(WIDTH-dz.durationW)*k)+"px";g.style.top=(cr.top-sr.top+st.scrollTop+(HEIGHT-dz.durationH)*k)+"px";g.style.width=(dz.durationW*k)+"px";g.style.height=(dz.durationH*k)+"px";
+      }
+      window.addEventListener("resize",function(){placeDurationGuide()});
       function drawBackground(ctx){
         if(sourceImage){
           ctx.fillStyle=$("backgroundColor").value;
@@ -1845,7 +1920,7 @@
       }
       function download(){
         if(!frameAssetsReady())return;
-        draw();
+        if(exportBlocked())return;
         if(roundGlyphJob){var wait=roundGlyphJob;setStatus("圓體字載入中，載完自動輸出…");wait.then(function(){download()});return}
         var needClean=activity.on&&activity.circle&&!activityImage;if(needClean){exportMode=true;draw()}
         canvas.toBlob(function(blob){
@@ -2527,7 +2602,7 @@
       });
       (function(){
         var bar=document.querySelector(".export-bar"),btn=$("exportToggle");if(!bar||!btn)return;
-        function host(){var h=document.querySelector(".preview-panel .one-workspace-export")||bar;if(btn.parentElement!==h)h.insertBefore(btn,h.firstChild);var lb=$("layersBtn"),q=h.querySelector("[data-one-project-quick]");if(lb&&q&&lb.nextSibling!==q){lb.className="one-workspace-export-button secondary layers-btn";q.parentElement.insertBefore(lb,q)}if(h!==bar){bar.classList.remove("is-collapsed");if(!bar.children.length)bar.style.setProperty("display","none","important")}return h}
+        function host(){var h=document.querySelector(".preview-panel .one-workspace-export")||bar;if(btn.parentElement!==h)h.insertBefore(btn,h.firstChild);var lb=$("layersBtn"),q=h.querySelector("[data-one-project-quick]");if(lb&&q&&lb.nextSibling!==q){lb.className="one-workspace-export-button secondary layers-btn";q.parentElement.insertBefore(lb,q)}var db=$("deliverBtn");if(db&&lb&&lb.parentElement&&db.nextSibling!==lb){db.className="one-workspace-export-button secondary";lb.parentElement.insertBefore(db,lb)}if(h!==bar){bar.classList.remove("is-collapsed");if(!bar.children.length)bar.style.setProperty("display","none","important")}return h}
         function setFold(fold){host().classList.toggle("is-collapsed",fold);btn.setAttribute("aria-expanded",String(!fold));btn.textContent=fold?"⬇ 輸出／存檔 ▾":"⬇ 輸出／存檔 ▴"}
         btn.addEventListener("click",function(){setFold(!host().classList.contains("is-collapsed"))});
         host();window.addEventListener("load",function(){host();if(window.matchMedia("(max-width:1120px)").matches)setFold(true)});if(window.matchMedia("(max-width:1120px)").matches)setFold(true);
@@ -2726,6 +2801,7 @@
       function exportLayers(){
         if(!frameAssetsReady())return;
         if(roundGlyphJob){var wait=roundGlyphJob;setStatus("圓體字載入中，載完自動輸出…");wait.then(function(){exportLayers()});return}
+        if(exportBlocked())return;
         exportMode=true;draw();
         var mk=function(fn){var c=document.createElement("canvas");c.width=WIDTH;c.height=HEIGHT;fn(c.getContext("2d"));return c};
         var parts=[];
@@ -2746,6 +2822,7 @@
       }
       $("projectInput").addEventListener("change",function(e){openProject(e.target.files[0]).catch(function(){});e.target.value=""});
       $("layersBtn").addEventListener("click",exportLayers);
+      $("deliverBtn").addEventListener("click",exportDelivery);
       ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.4.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail,
         getTitle:function(){var t=["title","subtitle","bubble1","tag1"].map(function(k){var l=textLayers[k];return l&&l.style!=="none"?String(l.text||"").replace(/\s+/g,""):""}).filter(Boolean)[0];return t||""},
         getStatus:function(){return sourceImage?"含底圖":"透明底"}});
