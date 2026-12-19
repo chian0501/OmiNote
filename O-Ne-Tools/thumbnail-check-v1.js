@@ -1,0 +1,584 @@
+/*
+ * O-Ne 縮圖品牌框：檢查器 V1（第一步，純函式，不動畫面）
+ *
+ * 用法
+ *   瀏覽器：<script src="thumbnail-check-v1.js"></script> → window.OneThumbCheck.check(snapshot, meta, options)
+ *   Node：  const OneThumbCheck = require('./thumbnail-check-v1.js')
+ *   CLI：   node O-Ne-Tools/thumbnail-check-v1.js 專案.json [meta.json]
+ *           （專案.json 可以是工具的 snapshot、o-ne.project-package.v1 的 JSON，或 THUMBNAIL-FRAME 設定 JSON 的 text_layers）
+ *
+ * 輸入
+ *   snapshot：縮圖品牌框存檔的 data（mode、cornerContent、cornerPosition、fields、textLayers、subjects、activity）。
+ *   meta（都可省，省了那條規則就跳過並寫在 skipped）：
+ *     videoTitle     影片標題（主標不重複影片標題用）
+ *     approvedText   { layerId: "核准文字" }（逐字比對用）
+ *     faces          [{x,y,w,h}] 臉的位置，座標以 1920×1080 計（標籤不蓋臉用）
+ *     subjectBoxes   { subject1: {x,y,w,h} } 主體不透明部分外框（工具量到就給，沒給就用 imageAspect 估）
+ *     imageAspect    { subject1: 寬/高 }（沒有 subjectBoxes 時估主體大小用）
+ *     notPerson      ["subject2"] 不是人的主體格（商品、景物），不算進人物面積；內建貼圖本來就不算
+ *     textBoxes      { layerId: {left,top,right,bottom} } 工具實際量到的字框（沒給就用字數估）
+ *     export         { width, height, bytes } 交付檔（交付規格用）
+ *   options：覆寫 DEFAULT_RULES 的門檻或 level（"error" 擋、"warn" 只提醒、"off" 關掉）。
+ *
+ * 輸出
+ *   { ok, errors:[...], warnings:[...], skipped:[...], rulesVersion }
+ *   每一則：{ rule, level, layerId, field, got, expected, message, patch }
+ *   patch 是陣列，每個元素 { op:"update", layerId, set:{欄位:值} }，可直接丟給 applyPatch。
+ *   沒辦法自動修的（例如主標要重寫）patch 是 null，message 會說要誰改。
+ *
+ * 暫定（規格沒寫死、待 Omi 確認，都做成 options 可調；改了要回寫這裡）2026-12-19：
+ *   - readable160：只提醒不擋（Omi 11/30「不要管建議大小，字大整張醜」）；主標縮到 160 寬後字高 ≥ 8px。
+ *   - titleNotVideoTitle：去空白標點後，主標有 ≥ 80% 的字依序出現在影片標題裡就提醒（規格第 72 行：相似屬警告級）。
+ *   - labelOverFace：臉的位置由 meta.faces 提供，沒提供就跳過。
+ *   - subjectArea：人物（不含內建貼圖）不透明外框聯集 ≤ 畫面 1/3 擋，超過 9 成上限（30%）提醒；鎖品質不鎖位置；比例可調。
+ *     規格要「去背實際像素優先」：第五步接進工具時改用畫布 alpha 實算，純函式先用外框（偏大、偏保守）。
+ *   - 安全區沿用原工具 checkTextBoxes：離邊左右 60、上下 50；角標區 420×220（跟著角標位置走）；右下片長區 360×160。
+ *   - stackOrder：主體或圖案勾「放在字前面」就擋（規格第 70、72 行）。工具目前貼圖預設 front:true，第五步要一起改。
+ *   - ribbon（警告條）不算對話框；對話框只算 talk／think。
+ *   - CI 色只檢查字層顏色與 spans；底圖填色、角標字色不檢查（工具預設值本來就不是 CI 色）。
+ */
+(function (root, factory) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.OneThumbCheck = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var RULES_VERSION = 'o-ne.thumbnail-check.v1';
+  var W = 1920, H = 1080;
+
+  // 頻道 CI 六色（Omi 2026-12-07：藍字、藍底、藍圖案都能用，不加限制）＋大標重點字亮金
+  var CI = {
+    brown: '#2A1F17', cream: '#FFF6E3', gold: '#F2B632', red: '#E0453A', teal: '#1FA59A', blue: '#3F8FB7'
+  };
+  var CI_EXTRA = { titleHot: '#FFCC33' };
+  var CI_NAMES = { brown: '深咖啡', cream: '奶油白', gold: '金黃', red: '紅橘', teal: '青綠', blue: '藍' };
+
+  var LAYER_ORDER = ['title', 'subtitle', 'tag1', 'tag2', 'tag3', 'bubble1', 'bubble2'];
+  var LAYER_NAMES = { title: '大標題', subtitle: '小標題', tag1: '小標籤 1', tag2: '小標籤 2', tag3: '小標籤 3', bubble1: '對話框 1', bubble2: '對話框 2' };
+  // 工具 thumbnail-frame.html 目前認得的字層欄位（未知欄位要報錯，AI 寫錯字段才不會被默默吃掉）
+  var LAYER_FIELDS = ['style', 'text', 'highlight', 'align', 'size', 'x', 'y', 'tilt', 'skew', 'hotColor', 'font', 'weight',
+    'boxColor', 'edge', 'hotSize', 'frame', 'shape', 'tail', 'spans'];
+
+  var DEFAULT_RULES = {
+    readable160: { level: 'warn', previewWidth: 160, titleMinPx: 8, otherMinPx: 5 },
+    overflow: { level: 'error' },
+    safeArea: { level: 'error', marginX: 60, marginY: 50, logoW: 420, logoH: 220, durationW: 360, durationH: 160 },
+    subjectArea: { level: 'error', maxRatio: 1 / 3, nearLevel: 'warn', nearRatio: 0.9 },
+    titleNotVideoTitle: { level: 'warn', maxOverlap: 0.8 },
+    labelOverFace: { level: 'error' },
+    frameCount: { level: 'error', maxShout: 1, maxTalk: 1 },
+    ciColors: { level: 'error' },
+    exactText: { level: 'error' },
+    exportSpec: { level: 'error', width: 1280, height: 720, maxBytes: 2 * 1024 * 1024 },
+    unknownField: { level: 'error' },
+    spans: { level: 'error' },
+    stackOrder: { level: 'error' }
+  };
+
+  // ---------- 小工具 ----------
+  function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+  function merge(base, over) {
+    var out = clone(base);
+    Object.keys(over || {}).forEach(function (k) {
+      if (out[k] && typeof out[k] === 'object' && over[k] && typeof over[k] === 'object') Object.assign(out[k], over[k]);
+      else out[k] = over[k];
+    });
+    return out;
+  }
+  function round(n) { return Math.round(n); }
+  function layerLines(layer) {
+    return String(layer && layer.text || '').split(/\r?\n/).map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 2);
+  }
+  function isActive(layer) { return Boolean(layer && layer.style && layer.style !== 'none' && layerLines(layer).length); }
+  function kindOf(key) { return key === 'title' ? 'title' : key === 'subtitle' ? 'subtitle' : key.indexOf('tag') === 0 ? 'tag' : 'bubble'; }
+  function hotScale(layer) { var v = Number(layer && layer.hotSize); return (isFinite(v) && v > 0) ? Math.max(50, Math.min(200, v)) / 100 : 1; }
+  function charWidth(ch) {
+    if (/\s/.test(ch)) return 0.3;
+    if (/[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]/.test(ch)) return 1;
+    if (/[A-Z0-9]/.test(ch)) return 0.62;
+    return 0.55;
+  }
+  function lineWidth(line, size, layer) {
+    var hl = String(layer.highlight || '').trim(), hs = hotScale(layer), w = 0, i = 0;
+    while (i < line.length) {
+      if (hl && line.indexOf(hl, i) === i) { for (var j = 0; j < hl.length; j++) w += charWidth(hl[j]) * size * hs; i += hl.length; continue; }
+      w += charWidth(line[i]) * size; i++;
+    }
+    return w;
+  }
+  // 跟 thumbnail-frame.html baseLayerSpec 的留白一致（只估外框，不畫）
+  function specPad(key, layer) {
+    var s = num(layer.size, 60), k = kindOf(key), boxOff = layer.frame && layer.frame.box === false;
+    if (k === 'title') return { padX: 0, padY: 0, lead: 0, lh: s * 1.14, ring: s * 0.32 / 2 };
+    if (boxOff) return { padX: 0, padY: 0, lead: 0, lh: s * (k === 'bubble' ? 1.18 : k === 'tag' ? 1.16 : 1.2), ring: 0 };
+    if (k === 'subtitle') {
+      if (layer.style === 'A') return { padX: s * 0.30, padY: s * 0.13, lead: 0, lh: s * 1.2, ring: 0 };
+      if (layer.style === 'B') return { padX: s * 0.44, padY: s * 0.13, lead: 0, lh: s * 1.2, ring: 0 };
+      return { padX: s * 0.26, padY: s * 0.13, lead: s * 0.95, lh: s * 1.2, ring: 0 };
+    }
+    if (k === 'bubble') {
+      var sh = layer.shape || 'talk';
+      return { padX: sh === 'shout' ? s * 0.66 : sh === 'ribbon' ? s * 0.50 : sh === 'think' ? s * 0.48 : s * 0.28,
+        padY: sh === 'shout' ? s * 0.52 : sh === 'think' ? s * 0.26 : s * 0.13, lead: 0, lh: s * 1.18, ring: 0 };
+    }
+    return { padX: s * 0.22, padY: s * 0.12, lead: 0, lh: s * 1.16, ring: 0 };
+  }
+  // 估字框（沒有工具實測值時）。傾斜用外接矩形，大標加外圈寬度。
+  function estimateBox(key, layer) {
+    var lines = layerLines(layer); if (!lines.length) return null;
+    var s = num(layer.size, 60), p = specPad(key, layer), hl = String(layer.highlight || '').trim(), hs = hotScale(layer);
+    var widths = lines.map(function (l) { return lineWidth(l, s, layer); });
+    var textW = Math.max.apply(null, widths);
+    var textH = lines.reduce(function (sum, l) { return sum + p.lh * ((hs > 1 && hl && l.indexOf(hl) >= 0) ? hs : 1); }, 0);
+    var bw = textW + p.padX * 2 + p.lead, bh = textH + p.padY * 2;
+    var x = num(layer.x, 0), y = num(layer.y, 0), align = layer.align || 'center';
+    var left = align === 'left' ? x : align === 'center' ? x - bw / 2 : x - bw;
+    var cx = left + bw / 2, cy = y + bh / 2;
+    var a = Math.abs(num(layer.tilt, 0)) * Math.PI / 180, sk = Math.abs(num(layer.skew, 0)) * Math.PI / 180;
+    var w2 = bw + bh * Math.tan(sk);
+    var rw = w2 * Math.cos(a) + bh * Math.sin(a), rh = w2 * Math.sin(a) + bh * Math.cos(a);
+    rw += p.ring * 2; rh += p.ring * 2;
+    return { left: cx - rw / 2, top: cy - rh / 2, right: cx + rw / 2, bottom: cy + rh / 2, estimated: true };
+  }
+  function boxOf(key, layer, meta) {
+    var tb = meta && meta.textBoxes && meta.textBoxes[key];
+    if (tb && ['left', 'top', 'right', 'bottom'].every(function (f) { return isFinite(Number(tb[f])); }))
+      return { left: +tb.left, top: +tb.top, right: +tb.right, bottom: +tb.bottom, estimated: false };
+    return estimateBox(key, layer);
+  }
+  function hit(a, b) { return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }
+  function rectOf(r) { return { left: +r.x, top: +r.y, right: +r.x + +r.w, bottom: +r.y + +r.h }; }
+  function fmtBox(b) { return [round(b.left), round(b.top), round(b.right), round(b.bottom)].join(','); }
+
+  function normalizeSnapshot(input) {
+    if (!input || typeof input !== 'object') throw new Error('檢查器收到的不是物件。');
+    if (input.schema === 'o-ne.project-package.v1') { if (input.tool_id && input.tool_id !== 'thumbnail-frame') throw new Error('這個專案包不是縮圖品牌框。'); input = input.data; }
+    if (input && input.component_id === 'THUMBNAIL-FRAME') {
+      return { cornerContent: input.corner && input.corner.content || 'logo', cornerPosition: input.corner && input.corner.position || 'top-right',
+        textLayers: input.text_layers || {}, subjects: input.subjects || [], activity: input.activity };
+    }
+    return input;
+  }
+  function subjectList(snap) {
+    if (Array.isArray(snap.subjects)) return snap.subjects;
+    return snap.subject ? [snap.subject] : [];
+  }
+
+  // ---------- 規則 ----------
+  function push(report, cfg, item) {
+    if (cfg.level === 'off') return;
+    item.level = cfg.level;
+    (cfg.level === 'error' ? report.errors : report.warnings).push(item);
+  }
+  function shiftPatch(key, layer, dx, dy) {
+    var set = {};
+    if (dx) set.x = round(num(layer.x, 0) + dx);
+    if (dy) set.y = round(num(layer.y, 0) + dy);
+    return Object.keys(set).length ? [{ op: 'update', layerId: key, set: set }] : null;
+  }
+
+  function ruleUnknownField(snap, cfg, report) {
+    var layers = snap.textLayers || {};
+    Object.keys(layers).forEach(function (key) {
+      if (LAYER_ORDER.indexOf(key) < 0) {
+        push(report, cfg, { rule: 'unknownField', layerId: key, field: '(layer)', got: key, expected: LAYER_ORDER.join('|'),
+          message: '沒有「' + key + '」這個字層，工具只有 ' + LAYER_ORDER.join('、') + '。', patch: null });
+        return;
+      }
+      Object.keys(layers[key] || {}).forEach(function (f) {
+        if (LAYER_FIELDS.indexOf(f) < 0) push(report, cfg, { rule: 'unknownField', layerId: key, field: f, got: f, expected: LAYER_FIELDS.join('|'),
+          message: LAYER_NAMES[key] + '有工具不認得的欄位「' + f + '」，會被忽略。', patch: null });
+      });
+    });
+  }
+
+  function ruleReadable(key, layer, cfg, report) {
+    var ratio = cfg.previewWidth / W, px = num(layer.size, 0) * ratio, min = key === 'title' ? cfg.titleMinPx : cfg.otherMinPx;
+    if (px + 1e-9 >= min) return;
+    var need = Math.ceil(min / ratio);
+    push(report, cfg, { rule: 'readable160', layerId: key, field: 'size', got: num(layer.size, 0), expected: '>=' + need,
+      message: LAYER_NAMES[key] + '縮成 ' + cfg.previewWidth + '×90 時字高約 ' + px.toFixed(1) + 'px，可能看不清楚（建議 ≥ ' + min + 'px）。',
+      patch: [{ op: 'update', layerId: key, set: { size: need } }] });
+  }
+
+  function logoZone(snap, cfg) {
+    if (snap.cornerContent === 'none') return null;
+    var pos = snap.cornerPosition || 'top-right';
+    var x = pos.indexOf('left') >= 0 ? 0 : W - cfg.logoW, y = pos.indexOf('top') === 0 ? 0 : H - cfg.logoH;
+    return { left: x, top: y, right: x + cfg.logoW, bottom: y + cfg.logoH, name: '角標' };
+  }
+  // 算出把字框推進安全區、避開角標與右下片長區要移多少（一次到位，AI 套一次 patch 就好）
+  function fitShift(snap, box, cfg) {
+    var inner = { left: cfg.marginX, top: cfg.marginY, right: W - cfg.marginX, bottom: H - cfg.marginY };
+    var dx = 0, dy = 0, hits = [];
+    if (box.left < inner.left) dx = inner.left - box.left; else if (box.right > inner.right) dx = inner.right - box.right;
+    if (box.top < inner.top) dy = inner.top - box.top; else if (box.bottom > inner.bottom) dy = inner.bottom - box.bottom;
+    var edge = Boolean(dx || dy);
+    var zones = [logoZone(snap, cfg), { left: W - cfg.durationW, top: H - cfg.durationH, right: W, bottom: H, name: '右下片長區' }].filter(Boolean);
+    zones.forEach(function (z) {
+      var b = { left: box.left + dx, top: box.top + dy, right: box.right + dx, bottom: box.bottom + dy };
+      if (!hit(b, z)) return;
+      hits.push(z);
+      var moveX = z.left === 0 ? z.right - b.left : z.left - b.right;
+      var moveY = z.top === 0 ? z.bottom - b.top : z.top - b.bottom;
+      if (Math.abs(moveX) <= Math.abs(moveY)) dx += moveX; else dy += moveY;
+    });
+    return { dx: Math.round(dx), dy: Math.round(dy), edge: edge, zones: hits };
+  }
+  function ruleOverflow(snap, key, layer, box, cfg, safeCfg, report) {
+    if (box.right - box.left > W - safeCfg.marginX * 2 || box.bottom - box.top > H - safeCfg.marginY * 2) {
+      var k = Math.min((W - safeCfg.marginX * 2) / (box.right - box.left), (H - safeCfg.marginY * 2) / (box.bottom - box.top));
+      push(report, cfg, { rule: 'overflow', layerId: key, field: 'size', got: num(layer.size, 0), expected: '字框塞得進安全區',
+        message: LAYER_NAMES[key] + '字太多或太大，框比安全區還大，要縮字或分兩行。',
+        patch: [{ op: 'update', layerId: key, set: { size: Math.max(30, Math.floor(num(layer.size, 60) * k * 0.95)), x: W / 2, y: Math.round(H / 2 - (box.bottom - box.top) * k * 0.95 / 2), align: 'center' } }] });
+      return true;
+    }
+    if (box.left >= 0 && box.top >= 0 && box.right <= W && box.bottom <= H) return false;
+    var f = fitShift(snap, box, safeCfg);
+    push(report, cfg, { rule: 'overflow', layerId: key, field: f.dx ? 'x' : 'y', got: fmtBox(box), expected: '0,0,1920,1080 以內（並進安全區）',
+      message: LAYER_NAMES[key] + '超出畫面，字會被切掉。', patch: shiftPatch(key, layer, f.dx, f.dy) });
+    return true;
+  }
+  function ruleSafeArea(snap, key, layer, box, cfg, report) {
+    var f = fitShift(snap, box, cfg);
+    if (!f.dx && !f.dy) return;
+    var what = (f.edge ? ['太靠邊'] : []).concat(f.zones.map(function (z) { return '壓到' + z.name; })).join('、');
+    push(report, cfg, { rule: 'safeArea', layerId: key, field: f.dx ? 'x' : 'y', got: fmtBox(box),
+      expected: '離邊 ' + cfg.marginX + '/' + cfg.marginY + 'px 以上、避開角標與右下片長區',
+      message: LAYER_NAMES[key] + what + '。', patch: shiftPatch(key, layer, f.dx, f.dy) });
+  }
+
+  function moved(b, dx, dy) { return { left: b.left + dx, top: b.top + dy, right: b.right + dx, bottom: b.bottom + dy }; }
+  function ruleLabelOverFace(snap, key, layer, box, faces, cfg, safeCfg, report) {
+    var rects = faces.map(rectOf);
+    var touched = rects.map(function (r, i) { return hit(box, r) ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (!touched.length) return;
+    // 往四個方向讓開，讓開後再推進安全區；挑「不碰任何臉、移最少」的那個
+    var best = null;
+    touched.forEach(function (i) {
+      var r = rects[i];
+      [[r.left - box.right - 12, 0], [r.right - box.left + 12, 0], [0, r.top - box.bottom - 12], [0, r.bottom - box.top + 12]].forEach(function (d) {
+        var f = fitShift(snap, moved(box, d[0], d[1]), safeCfg), dx = d[0] + f.dx, dy = d[1] + f.dy, nb = moved(box, dx, dy);
+        if (rects.some(function (q) { return hit(nb, q); })) return;
+        if (fitShift(snap, nb, safeCfg).dx || fitShift(snap, nb, safeCfg).dy) return;
+        var cost = Math.abs(dx) + Math.abs(dy);
+        if (!best || cost < best.cost) best = { dx: dx, dy: dy, cost: cost };
+      });
+    });
+    var patch = best ? shiftPatch(key, layer, best.dx, best.dy)
+      : [{ op: 'update', layerId: key, set: { size: Math.max(30, Math.floor(num(layer.size, 60) * 0.8)) } }];
+    push(report, cfg, { rule: 'labelOverFace', layerId: key, field: best ? (best.dx ? 'x' : 'y') : 'size', got: fmtBox(box),
+      expected: '不碰臉 ' + touched.map(function (i) { return fmtBox(rects[i]); }).join(' '),
+      message: LAYER_NAMES[key] + '蓋到第 ' + touched.map(function (i) { return i + 1; }).join('、') + ' 張臉，字和標籤不能壓臉' + (best ? '。' : '；四周都放不下，先縮小 20%。'),
+      patch: patch });
+  }
+
+  function ruleFrameCount(snap, cfg, report) {
+    var layers = snap.textLayers || {}, shout = [], talk = [];
+    ['bubble1', 'bubble2'].forEach(function (k) {
+      var l = layers[k]; if (!isActive(l) || (l.frame && l.frame.box === false)) return;
+      var sh = l.shape || 'talk';
+      if (sh === 'shout') shout.push(k); else if (sh === 'talk' || sh === 'think') talk.push(k);
+    });
+    [[shout, cfg.maxShout, '爆炸框'], [talk, cfg.maxTalk, '對話框']].forEach(function (g) {
+      g[0].slice(g[1]).forEach(function (k) {
+        push(report, cfg, { rule: 'frameCount', layerId: k, field: 'frame.box', got: g[0].length, expected: '<=' + g[1],
+          message: g[2] + '最多 ' + g[1] + ' 個，' + LAYER_NAMES[k] + '改純字（框太多像傳單）。',
+          patch: [{ op: 'update', layerId: k, set: { frame: Object.assign({}, layers[k].frame || {}, { box: false }) } }] });
+      });
+    });
+  }
+
+  function hexOk(v) {
+    var u = String(v || '').toUpperCase();
+    return Object.keys(CI).some(function (k) { return CI[k] === u; }) || CI_EXTRA.titleHot === u;
+  }
+  function nearestCi(v) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(v || '')); if (!m) return 'cream';
+    var n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, best = 'cream', bd = Infinity;
+    Object.keys(CI).forEach(function (k) {
+      var c = parseInt(CI[k].slice(1), 16), d = Math.pow(r - (c >> 16), 2) + Math.pow(g - ((c >> 8) & 255), 2) + Math.pow(b - (c & 255), 2);
+      if (d < bd) { bd = d; best = k; }
+    });
+    return best;
+  }
+  function ruleCiColors(key, layer, cfg, report) {
+    [['hotColor', ['auto', '', 'gold', 'red', 'teal', 'blue', 'cream']], ['boxColor', ['auto', '', 'red', 'gold', 'teal', 'blue', 'brown', 'cream']],
+      ['edge', ['auto', '', 'none', 'brown', 'gold', 'red', 'teal', 'blue', 'cream']]].forEach(function (pair) {
+      var f = pair[0], v = layer[f]; if (v === undefined || v === null) return;
+      if (pair[1].indexOf(v) >= 0) return;
+      var fix = /^#/.test(String(v)) ? nearestCi(v) : 'auto';
+      if (pair[1].indexOf(fix) < 0) fix = 'auto';
+      var set = {}; set[f] = fix;
+      push(report, cfg, { rule: 'ciColors', layerId: key, field: f, got: v, expected: pair[1].filter(Boolean).join('|'),
+        message: LAYER_NAMES[key] + '的' + f + '不是頻道色，只能用 ' + Object.keys(CI).map(function (k) { return CI_NAMES[k]; }).join('、') + '。', patch: [{ op: 'update', layerId: key, set: set }] });
+    });
+    var spansFixed = Array.isArray(layer.spans) ? clone(layer.spans) : [], colorHits = [];
+    (Array.isArray(layer.spans) ? layer.spans : []).forEach(function (sp, i) {
+      if (!sp || sp.color === undefined) return;
+      var c = String(sp.color);
+      if (CI[c] || hexOk(c)) return;
+      spansFixed[i].color = nearestCi(c);
+      colorHits.push({ rule: 'ciColors', layerId: key, field: 'spans[' + i + '].color', got: c, expected: Object.keys(CI).join('|') + ' 或 ' + Object.keys(CI).map(function (k) { return CI[k]; }).join('|'),
+        message: LAYER_NAMES[key] + '第 ' + (i + 1) + ' 段局部改色不是頻道色。' });
+    });
+    colorHits.forEach(function (e) { e.patch = [{ op: 'update', layerId: key, set: { spans: spansFixed } }]; push(report, cfg, e); });
+  }
+
+  function normText(t) { return String(t == null ? '' : t).replace(/\r\n?/g, '\n').split('\n').map(function (s) { return s.trim(); }).join('\n').trim(); }
+  function ruleExactText(snap, approved, cfg, report) {
+    var layers = snap.textLayers || {};
+    Object.keys(approved).forEach(function (key) {
+      var want = normText(approved[key]), l = layers[key] || {}, got = normText(isActive(l) || l.text ? l.text : '');
+      if (want === got) return;
+      var diffAt = 0; while (diffAt < want.length && want[diffAt] === got[diffAt]) diffAt++;
+      push(report, cfg, { rule: 'exactText', layerId: key, field: 'text', got: got, expected: want,
+        message: (LAYER_NAMES[key] || key) + '跟核准文字不一樣（第 ' + (diffAt + 1) + ' 個字開始不同）。',
+        patch: [{ op: 'update', layerId: key, set: Object.assign({ text: String(approved[key]) }, (!l.style || l.style === 'none') && want ? { style: 'A' } : {}) }] });
+    });
+  }
+
+  function compact(s) { return String(s || '').replace(/[\s\p{P}\p{S}]/gu, '').toLowerCase(); }
+  function lcsLen(a, b) {
+    var prev = new Array(b.length + 1).fill(0);
+    for (var i = 1; i <= a.length; i++) {
+      var cur = [0];
+      for (var j = 1; j <= b.length; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function ruleTitleNotVideoTitle(snap, videoTitle, cfg, report) {
+    var l = (snap.textLayers || {}).title; if (!isActive(l)) return;
+    var t = compact(l.text), v = compact(videoTitle); if (!t || !v) return;
+    var overlap = lcsLen(t, v) / t.length;
+    if (overlap < cfg.maxOverlap) return;
+    push(report, cfg, { rule: 'titleNotVideoTitle', layerId: 'title', field: 'text', got: l.text, expected: '跟影片標題重疊 < ' + Math.round(cfg.maxOverlap * 100) + '%',
+      message: '主標跟影片標題重疊 ' + Math.round(overlap * 100) + '%，縮圖會跟標題講同一句。主標要換一個點擊理由（AI 重寫或 Omi 定）。', patch: null });
+  }
+
+  function subjectBox(sj, idx, meta) {
+    var id = 'subject' + (idx + 1), b = meta && meta.subjectBoxes && meta.subjectBoxes[id];
+    if (b) return { left: +b.x, top: +b.y, right: +b.x + +b.w, bottom: +b.y + +b.h, estimated: false };
+    var asp = meta && meta.imageAspect && Number(meta.imageAspect[id]);
+    if (!(asp > 0)) return null;
+    var h = H * num(sj.scale, 100) / 100, w = h * asp, cx = num(sj.x, 960), cy = num(sj.y, 540);
+    return { left: cx - w / 2, top: cy - h / 2, right: cx + w / 2, bottom: cy + h / 2, estimated: true };
+  }
+  function unionArea(rects) {
+    rects = rects.map(function (r) { return { left: Math.max(0, r.left), top: Math.max(0, r.top), right: Math.min(W, r.right), bottom: Math.min(H, r.bottom) }; })
+      .filter(function (r) { return r.right > r.left && r.bottom > r.top; });
+    var xs = []; rects.forEach(function (r) { xs.push(r.left, r.right); });
+    xs = xs.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+    var area = 0;
+    for (var i = 0; i + 1 < xs.length; i++) {
+      var x0 = xs[i], x1 = xs[i + 1], spans = rects.filter(function (r) { return r.left <= x0 && r.right >= x1; })
+        .map(function (r) { return [r.top, r.bottom]; }).sort(function (a, b) { return a[0] - b[0]; });
+      var cov = 0, cs = -1, ce = -1;
+      spans.forEach(function (s) { if (s[0] > ce) { if (ce > cs) cov += ce - cs; cs = s[0]; ce = s[1]; } else ce = Math.max(ce, s[1]); });
+      if (ce > cs) cov += ce - cs;
+      area += cov * (x1 - x0);
+    }
+    return area;
+  }
+  function ruleSubjectArea(snap, meta, cfg, report) {
+    var people = [], missing = [];
+    var notPerson = Array.isArray(meta.notPerson) ? meta.notPerson : [];
+    subjectList(snap).forEach(function (sj, i) {
+      var id = 'subject' + (i + 1);
+      if (!sj || sj.sticker || notPerson.indexOf(id) >= 0) return;
+      var known = (meta.subjectBoxes && meta.subjectBoxes[id]) || (meta.imageAspect && meta.imageAspect[id]);
+      if (!sj.image && !known) return; // 工具存檔不帶圖，沒給尺寸的空格不算
+      var b = subjectBox(sj, i, meta);
+      if (b) people.push({ i: i, sj: sj, box: b }); else missing.push(id);
+    });
+    if (missing.length) report.skipped.push({ rule: 'subjectArea', reason: missing.join('、') + ' 沒給 subjectBoxes 或 imageAspect，量不到大小' });
+    else if (!people.length) report.skipped.push({ rule: 'subjectArea', reason: '沒有可量的人物（沒給 subjectBoxes／imageAspect）' });
+    if (!people.length) return;
+    var ratio = unionArea(people.map(function (p) { return p.box; })) / (W * H);
+    if (ratio <= cfg.maxRatio + 1e-9) {
+      if (ratio > cfg.maxRatio * cfg.nearRatio) push(report, { level: cfg.nearLevel }, { rule: 'subjectArea', layerId: people.map(function (p) { return 'subject' + (p.i + 1); }).join(','), field: 'scale',
+        got: Math.round(ratio * 1000) / 10 + '%', expected: '<=' + Math.round(cfg.maxRatio * 1000) / 10 + '%',
+        message: '人物合計占畫面 ' + Math.round(ratio * 100) + '%，接近上限，可以再小一點。', patch: null });
+      return;
+    }
+    // 找等比縮小倍率（中心不動，出畫面的部分不算），二分法求壓到「接近上限」提醒線以下，一次修乾淨
+    var lo = 0.1, hi = 1;
+    for (var it = 0; it < 30; it++) {
+      var mid = (lo + hi) / 2;
+      var area = unionArea(people.map(function (p) {
+        var b = p.box, cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2, hw = (b.right - b.left) * mid / 2, hh = (b.bottom - b.top) * mid / 2;
+        return { left: cx - hw, top: cy - hh, right: cx + hw, bottom: cy + hh };
+      })) / (W * H);
+      if (area <= cfg.maxRatio * Math.min(1, cfg.nearRatio || 1)) lo = mid; else hi = mid;
+    }
+    var k = lo * 0.99;
+    var patch = people.map(function (p) {
+      return { op: 'update', layerId: 'subject' + (p.i + 1), set: { scale: Math.max(10, Math.floor(num(p.sj.scale, 100) * k)) } };
+    });
+    push(report, cfg, { rule: 'subjectArea', layerId: people.map(function (p) { return 'subject' + (p.i + 1); }).join(','), field: 'scale',
+      got: Math.round(ratio * 1000) / 10 + '%', expected: '<=' + Math.round(cfg.maxRatio * 1000) / 10 + '%',
+      message: '人物合計占畫面 ' + Math.round(ratio * 100) + '%，超過 ' + Math.round(cfg.maxRatio * 100) + '%；等比縮小，位置不動。', patch: patch });
+  }
+
+  function ruleExport(exp, cfg, report) {
+    var w = num(exp.width, 0), h = num(exp.height, 0), bytes = num(exp.bytes, 0);
+    if (w !== cfg.width || h !== cfg.height) push(report, cfg, { rule: 'exportSpec', layerId: '(export)', field: 'size', got: w + '×' + h, expected: cfg.width + '×' + cfg.height,
+      message: '交付檔要 ' + cfg.width + '×' + cfg.height + '。', patch: null });
+    if (!(bytes > 0) || bytes >= cfg.maxBytes) push(report, cfg, { rule: 'exportSpec', layerId: '(export)', field: 'bytes', got: bytes, expected: '<' + cfg.maxBytes,
+      message: '交付檔要小於 2MB（YouTube 縮圖上限），現在 ' + (bytes / 1048576).toFixed(2) + 'MB。', patch: null });
+  }
+
+  // 局部改字 spans：{start,end,color,scale,mode}；mode 省略＝填色（規格 12/19）
+  var SPAN_MODES = ['fill', 'whiteOutline', 'whiteBacking'];
+  var SPAN_FIELDS = ['start', 'end', 'color', 'scale', 'mode'];
+  function ruleSpans(key, layer, cfg, report) {
+    if (layer.spans === undefined) return;
+    if (!Array.isArray(layer.spans)) {
+      push(report, cfg, { rule: 'spans', layerId: key, field: 'spans', got: typeof layer.spans, expected: 'array', message: LAYER_NAMES[key] + '的 spans 要是陣列。', patch: [{ op: 'update', layerId: key, set: { spans: [] } }] });
+      return;
+    }
+    var len = String(layer.text || '').length, fixed = clone(layer.spans), drop = {}, found = [];
+    layer.spans.forEach(function (sp, i) {
+      var f = 'spans[' + i + ']';
+      function bad(field, got, expected, msg, fix) {
+        if (fix === null) drop[i] = true; else Object.keys(fix).forEach(function (k) { if (fix[k] === undefined) delete fixed[i][k]; else fixed[i][k] = fix[k]; });
+        found.push({ rule: 'spans', layerId: key, field: f + (field ? '.' + field : ''), got: got, expected: expected, message: LAYER_NAMES[key] + '第 ' + (i + 1) + ' 段局部改字' + msg });
+      }
+      if (!sp || typeof sp !== 'object') return bad('', sp, 'object', '格式不對，會被拿掉。', null);
+      Object.keys(sp).forEach(function (k) { if (SPAN_FIELDS.indexOf(k) < 0) { var fx = {}; fx[k] = undefined; bad(k, k, SPAN_FIELDS.join('|'), '有不認得的欄位「' + k + '」。', fx); } });
+      var st = Number(sp.start), en = Number(sp.end);
+      if (!Number.isInteger(st) || !Number.isInteger(en) || st < 0 || en <= st || en > len)
+        bad('start', sp.start + '-' + sp.end, '0 ≤ start < end ≤ ' + len, '的範圍超出文字（共 ' + len + ' 個字）。', Number.isInteger(st) && st >= 0 && st < len ? { end: Math.min(len, Math.max(st + 1, Number.isInteger(en) ? en : st + 1)) } : null);
+      if (sp.scale !== undefined && !(Number(sp.scale) >= 50 && Number(sp.scale) <= 200))
+        bad('scale', sp.scale, '50–200', '大小只能 50%～200%。', { scale: Math.max(50, Math.min(200, Number(sp.scale) || 100)) });
+      if (sp.mode !== undefined && SPAN_MODES.indexOf(sp.mode) < 0)
+        bad('mode', sp.mode, SPAN_MODES.join('|'), '的樣式只能是填色 fill／白框字 whiteOutline／白底色塊 whiteBacking。', { mode: 'fill' });
+    });
+    // 顏色錯由 ciColors 報，這裡順手一起修，避免兩個 patch 互相蓋掉
+    fixed.forEach(function (x) { if (x && x.color !== undefined && !CI[String(x.color)] && !hexOk(x.color)) x.color = nearestCi(x.color); });
+    // 同一層的 spans 錯誤共用一份修好的整串 spans，patch 重複套也不會互相蓋掉
+    var whole = [{ op: 'update', layerId: key, set: { spans: fixed.filter(function (x, i) { return !drop[i]; }) } }];
+    found.forEach(function (e) { e.patch = whole; push(report, cfg, e); });
+  }
+
+  // 疊放順序：背景 → 主體 → 字 → 活動 → 框。主體（含頭像、貼圖）放到字前面（front:true）就違反。
+  var STACK = ['background', 'subject', 'text', 'activity', 'frame'];
+  function ruleStackOrder(snap, cfg, report) {
+    subjectList(snap).forEach(function (sj, i) {
+      if (!sj || !sj.front) return;
+      push(report, cfg, { rule: 'stackOrder', layerId: 'subject' + (i + 1), field: 'front', got: true, expected: false,
+        message: '第 ' + (i + 1) + ' 格' + (sj.sticker ? '圖案' : '主體') + '放在字前面，疊放順序要 背景→主體→字→活動→框。', patch: [{ op: 'update', layerId: 'subject' + (i + 1), set: { front: false } }] });
+    });
+    if (Array.isArray(snap.layers)) {
+      var last = -1;
+      snap.layers.forEach(function (l, i) {
+        var k = STACK.indexOf(l && l.kind);
+        if (k < 0) return;
+        if (k < last) push(report, cfg, { rule: 'stackOrder', layerId: String(l.id || l.layerId || i), field: 'order', got: i, expected: STACK.join('→'),
+          message: '圖層 ' + (l.id || i) + '（' + l.kind + '）排在比它上層的東西後面，順序要 ' + STACK.join('→') + '。', patch: null });
+        last = Math.max(last, k);
+      });
+    }
+  }
+
+  // ---------- 主程式 ----------
+  function check(input, meta, options) {
+    meta = meta || {};
+    var cfg = merge(DEFAULT_RULES, options || {});
+    var snap = normalizeSnapshot(input);
+    var report = { rulesVersion: RULES_VERSION, ok: true, errors: [], warnings: [], skipped: [] };
+    var layers = snap.textLayers || {};
+    ruleUnknownField(snap, cfg.unknownField, report);
+    var faces = Array.isArray(meta.faces) ? meta.faces : null;
+    if (!faces) report.skipped.push({ rule: 'labelOverFace', reason: '沒給 faces（臉的位置），這條沒檢查' });
+    LAYER_ORDER.forEach(function (key) {
+      var l = layers[key]; if (!isActive(l)) return;
+      ruleReadable(key, l, cfg.readable160, report);
+      ruleCiColors(key, l, cfg.ciColors, report);
+      ruleSpans(key, l, cfg.spans, report);
+      var box = boxOf(key, l, meta); if (!box) return;
+      var over = ruleOverflow(snap, key, l, box, cfg.overflow, cfg.safeArea, report);
+      if (!over) ruleSafeArea(snap, key, l, box, cfg.safeArea, report);
+      if (faces) ruleLabelOverFace(snap, key, l, box, faces, cfg.labelOverFace, cfg.safeArea, report);
+    });
+    ruleFrameCount(snap, cfg.frameCount, report);
+    ruleStackOrder(snap, cfg.stackOrder, report);
+    if (meta.approvedText && typeof meta.approvedText === 'object') ruleExactText(snap, meta.approvedText, cfg.exactText, report);
+    else report.skipped.push({ rule: 'exactText', reason: '沒給 approvedText（核准文字），這條沒檢查' });
+    if (meta.videoTitle) ruleTitleNotVideoTitle(snap, meta.videoTitle, cfg.titleNotVideoTitle, report);
+    else report.skipped.push({ rule: 'titleNotVideoTitle', reason: '沒給 videoTitle（影片標題），這條沒檢查' });
+    ruleSubjectArea(snap, meta, cfg.subjectArea, report);
+    if (meta.export) ruleExport(meta.export, cfg.exportSpec, report);
+    else report.skipped.push({ rule: 'exportSpec', reason: '還沒輸出交付檔，這條沒檢查' });
+    report.ok = report.errors.length === 0;
+    return report;
+  }
+
+  // ---------- patch（第一步只做 update；add／move／remove 在第三步） ----------
+  function applyPatch(input, patches) {
+    var snap = clone(normalizeSnapshot(input));
+    snap.textLayers = snap.textLayers || {};
+    (patches || []).forEach(function (p, n) {
+      if (!p || p.op !== 'update') throw new Error('第 ' + (n + 1) + ' 個 patch：第一步只支援 op "update"。');
+      var id = String(p.layerId || ''), set = p.set || {}, target;
+      var m = /^subject(\d+)$/.exec(id);
+      if (m) {
+        if (!Array.isArray(snap.subjects)) snap.subjects = snap.subject ? [snap.subject] : [];
+        target = snap.subjects[Number(m[1]) - 1];
+        if (!target) throw new Error('第 ' + (n + 1) + ' 個 patch：沒有 ' + id + '。');
+      } else if (id === 'activity') {
+        target = snap.activity = snap.activity || {};
+      } else if (LAYER_ORDER.indexOf(id) >= 0) {
+        target = snap.textLayers[id] = snap.textLayers[id] || { style: 'none', text: '', align: 'center', size: 60, x: 960, y: 540, tilt: 0 };
+      } else throw new Error('第 ' + (n + 1) + ' 個 patch：不認得 layerId「' + id + '」。');
+      Object.keys(set).forEach(function (f) { target[f] = clone(set[f]); });
+    });
+    return snap;
+  }
+  function patchesOf(report) {
+    var out = [];
+    report.errors.concat(report.warnings).forEach(function (e) { if (e.patch) out = out.concat(e.patch); });
+    return out;
+  }
+  function signature(e) { return e.rule + '|' + e.layerId + '|' + e.field; }
+
+  // AI 自修迴路：最多跑 maxRounds 輪；同一個錯（規則＋圖層＋欄位）連續 2 輪都還在，就停下來轉給人。
+  function autoFix(input, meta, options, maxRounds) {
+    maxRounds = maxRounds || 4;
+    var snap = clone(normalizeSnapshot(input)), seen = {}, rounds = [];
+    for (var r = 0; r < maxRounds; r++) {
+      var rep = check(snap, meta, options);
+      rounds.push({ round: r + 1, errors: rep.errors.length, warnings: rep.warnings.length });
+      if (rep.ok) return { ok: true, snapshot: snap, report: rep, rounds: rounds, needsHuman: [] };
+      var repeat = rep.errors.filter(function (e) { var s = signature(e); seen[s] = (seen[s] || 0) + 1; return seen[s] >= 2; });
+      var unfixable = rep.errors.filter(function (e) { return !e.patch; });
+      if (repeat.length || unfixable.length === rep.errors.length) {
+        return { ok: false, snapshot: snap, report: rep, rounds: rounds, needsHuman: repeat.concat(unfixable).filter(function (e, i, a) { return a.indexOf(e) === i; }) };
+      }
+      snap = applyPatch(snap, patchesOf({ errors: rep.errors, warnings: [] }));
+    }
+    var last = check(snap, meta, options);
+    return { ok: last.ok, snapshot: snap, report: last, rounds: rounds, needsHuman: last.errors };
+  }
+
+  return {
+    RULES_VERSION: RULES_VERSION, CI: CI, DEFAULT_RULES: DEFAULT_RULES, LAYER_ORDER: LAYER_ORDER, LAYER_FIELDS: LAYER_FIELDS,
+    check: check, applyPatch: applyPatch, patchesOf: patchesOf, autoFix: autoFix,
+    estimateBox: estimateBox, unionArea: unionArea, normalizeSnapshot: normalizeSnapshot
+  };
+}));
+
+// CLI：node O-Ne-Tools/thumbnail-check-v1.js 專案.json [meta.json]
+if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) {
+  (function () {
+    var fs = require('fs'), api = module.exports, args = process.argv.slice(2);
+    if (!args[0]) { console.error('用法：node thumbnail-check-v1.js 專案.json [meta.json]'); process.exit(2); }
+    var project = JSON.parse(fs.readFileSync(args[0], 'utf8')), meta = args[1] ? JSON.parse(fs.readFileSync(args[1], 'utf8')) : {};
+    var rep = api.check(project, meta.meta || meta, meta.options);
+    console.log(JSON.stringify(rep, null, 2));
+    process.exit(rep.ok ? 0 : 1);
+  }());
+}

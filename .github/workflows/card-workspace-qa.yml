@@ -51,6 +51,8 @@ jobs:
         run: |
           node O-Ne-Tools/tests/card-canonical-regression.cjs
           node O-Ne-Tools/tests/ai-json-guide-regression.cjs
+      - name: Check the thumbnail checker rules and patches
+        run: node O-Ne-Tools/tests/thumbnail-check-regression.cjs
       - name: Install Chromium and Traditional Chinese fonts
         run: |
           npx playwright install --with-deps chromium
