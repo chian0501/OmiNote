@@ -2851,7 +2851,7 @@
         setStatus("已輸出圖層 JSON（不含圖片）。AI 回 patch 後用「匯入 JSON」或 AI 貼上套用，人物和底圖不會動。",false);
       }
       $("layerJsonBtn").addEventListener("click",downloadLayerJson);
-      (function keepLayerJsonBtn(tries){var a=$("jsonBtn"),b=$("layerJsonBtn");if(a&&b&&a.parentElement&&b.previousSibling!==a){b.className=a.className;a.parentElement.insertBefore(b,a.nextSibling)}if(tries<40)setTimeout(function(){keepLayerJsonBtn(tries+1)},250)})(0);
+      (function keepLayerJsonBtn(tries){var a=$("jsonBtn"),b=$("layerJsonBtn");if(a&&b&&a.parentElement&&b.previousSibling!==a){var from=b.parentElement;b.className=a.className;a.parentElement.insertBefore(b,a.nextSibling);if(from&&from.classList.contains("export-bar")&&!from.children.length&&document.querySelector(".preview-panel .one-workspace-export"))from.style.setProperty("display","none","important")}if(tries<40)setTimeout(function(){keepLayerJsonBtn(tries+1)},250)})(0);
       ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.4.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail,
         getTitle:function(){var t=["title","subtitle","bubble1","tag1"].map(function(k){var l=textLayers[k];return l&&l.style!=="none"?String(l.text||"").replace(/\s+/g,""):""}).filter(Boolean)[0];return t||""},
         getStatus:function(){return sourceImage?"含底圖":"透明底"}});
