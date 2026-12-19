@@ -17,6 +17,15 @@ O-Ne 字卡工具入口與編輯器集合。
 - 說明卡單一編輯 V3.5（工具版本 V0.4.9）：一般說明與純圖片卡在同一編輯器切換，主標／副標／內文預設為 7／3／4 級。
 - 片尾結算卡 V0.1.3 READY：QST-03／FORMAL V1.1＋Omi 核准擴充，支援 1–8 列自由增減、Icon 替換、欄位名稱預設／自訂、左側觀眾互動問題／下一影片模式。
 
+## 縮圖檢查器 V1（第一步，2026-12-19）
+
+`thumbnail-check-v1.js` 是縮圖品牌框的檢查器純函式，瀏覽器和 node 都能跑，還沒接上 `thumbnail-frame.html` 畫面。格式在 `thumbnail-check.schema.json`，測試在 `tests/thumbnail-check-regression.cjs`。
+
+- 檢查：160×90 可讀（只提醒）、溢字、安全區（離邊、角標、右下片長區）、人物合計 ≤ 1/3、主標不重複影片標題、字不蓋臉、爆炸框與對話框各最多 1、CI 六色（含藍 #3F8FB7）、逐字比對、交付 1280×720 且 < 2MB、不認得的欄位。
+- 每則錯誤列 `layerId／field／got／expected`，能自動修的附 `patch`（`{op:"update",layerId,set}`），`applyPatch` 套上去。`autoFix` 會自修，同一個錯連 2 輪還在就停下來轉給人。
+- 門檻與擋／提醒都能用第三個參數調；待 Omi 確認的暫定值寫在檔頭。
+- CLI：`node O-Ne-Tools/thumbnail-check-v1.js 專案.json [meta.json]`，可直接吃專案包 JSON 或 AI 給的 THUMBNAIL-FRAME 設定。
+
 ## 使用方式
 1. 開啟 `index.html`。
 2. 在入口頁選想表達的情境或搜尋，開到要製作的字卡。
