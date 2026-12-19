@@ -27,6 +27,33 @@ O-Ne 字卡工具入口與編輯器集合。
 - CLI：`node O-Ne-Tools/thumbnail-check-v1.js 專案.json [meta.json]`，可直接吃專案包 JSON 或 AI 給的 THUMBNAIL-FRAME 設定。
 - 第二步（12/19）接進縮圖品牌框：預覽下方顯示檢查結果（⛔ 錯誤、⚠ 提醒）和「🔧 一鍵修正」；有錯誤就不輸出 PNG／分層 PNG／交付圖。字框用畫面實際量到的、主體用去背後不透明範圍。預覽右下虛線框是片長區留空提示，不會進輸出。新增「交付圖 1280×720」，PNG 超過 2MB 自動改 JPG 降畫質。主體「放在字前面」目前只提醒，第五步改貼圖預設後再改成擋。
 
+- 第三步（12/19）圖層 JSON＋patch：AI 改稿只交 patch，人物和底圖一個數字都不動。
+
+### AI 改縮圖：圖層 JSON 與 patch（第三步）
+
+工具「輸出圖層 JSON（給 AI 改）」會給一份 `o-ne.thumbnail-layers.v1`，`layers` 由下往上固定是 背景 → 主體 → 字 → 活動 → 框，不含圖片。AI 看完回一份 patch，貼進「檔案 → AI」或「匯入 JSON」就套上；套錯可以按上一步。整份圖層 JSON 匯回來也可以，匯出再匯入不會掉東西。
+
+patch 格式：`{"schema":"o-ne.thumbnail-patch.v1","patches":[…]}`，或直接一個陣列。每一個依 `layerId` 做一件事：
+
+| op | 寫法 | 做什麼 |
+|---|---|---|
+| update | `{"op":"update","layerId":"title","set":{"text":"免排隊秘技"}}` | 改欄位，只寫要改的 |
+| add | `{"op":"add","kind":"tag","set":{"text":"出發必看"}}` | 加一層：kind＝title／subtitle／tag／bubble 會找空的字層；kind＝sticker 會找空格放內建圖案（`set.sticker` 必填，人物照片要在工具裡放）；也可以直接寫 `layerId` |
+| move | `{"op":"move","layerId":"tag1","dx":-80}` | 換位置：`x`、`y` 是新位置，`dx`、`dy` 是移多少 |
+| remove | `{"op":"remove","layerId":"bubble1"}` | 字層清空、主體格清空、活動層關掉 |
+
+- `layerId`：字層 `title` 大標、`subtitle` 小標、`tag1`～`tag3` 標籤、`bubble1`～`bubble2` 對話框；`subject1`～`subject10` 主體與圖案（第 1～3 格是人物）；`activity` 活動層；`background` 底圖擺放（`mode`、`zoom`、`positionX`、`positionY`、`backgroundColor`）。
+- 字層欄位跟原本的設定 JSON 一樣（`text`、`highlight`、`style` A／B／C、`size`、`x`、`y`、`tilt`、`skew`、`boxColor`、`hotColor`、`edge`、`hotSize`、`frame`、`shape`、`tail`、`font`、`weight`、`align`）；顏色只寫頻道色代號 brown／cream／gold／red／teal／blue。
+- 主體與圖案欄位：`scale`、`x`、`y`、`rot`、`flip`、`outline`、`front`、`sticker`。`x`、`y` 是圖的中心；`scale` 100＝圖高等於畫面高，小圖案建議 15～30。
+- 選項欄位只能寫這些（寫錯會報錯）：`style` none／A 金圈／B 紅橘圈／C 青綠圈；`shape` talk 對話／think 想法／shout 爆炸框／ribbon 警告條；`tail` bl／br／l／r／tl／tr／none；`align` left／center／right；`font` round 圓體／black 黑體／soft 柔黑。
+- 內建圖案 `sticker`：emo-sweat 汗滴、emo-sweat-fly 飛汗、emo-gloom 三條線、emo-worry 煩惱圈圈、emo-anger 生氣青筋、emo-shock 驚嚇線、emo-exclaim 驚嘆號、emo-question 問號、emo-sparkle 閃亮、emo-heart 愛心、emo-cloud 烏雲、emo-idea 靈光燈泡、emo-music 音符；頻道貼紙 cp-check 高CP值、quest-bar、hp-bar、gift-lottery 抽好禮。
+- 字：`text` 換第二行寫 `\n`（最多兩行）；`highlight` 是 text 裡要變色的那幾個字，顏色寫在 `hotColor`，大小 `hotSize` 50～200（%）。字層 `x` 是字的中心（align center 時）、`y` 是字的頂端。新加的字層沒寫 `style` 會用 A，沒寫的欄位用工具預設。
+- 活動層（抽獎角標）：開關用 `{"op":"update","layerId":"activity","set":{"on":true,"badge":"抽好禮"}}`；`badge` 是角標字（最多 8 字），關掉用 remove。
+- 底圖擺放：`positionX`、`positionY` 是 -100～100（0＝置中），`positionX` 越大圖往左、`positionY` 越大圖往上；`zoom` 20～220（%）。
+- 臉、人物和片長區的位置由工具量，AI 不用算：先照意思擺，套上後檢查會指出壓到臉或出界，並附修正 patch。
+- 不能做的會直接報錯，並寫出第幾個 patch、哪一層、哪個欄位：`frame`（品牌框、角標）是標準層不能改；大標不能刪；不認得的欄位、op、layerId；已經有字的層用 add；空的層用 update。
+- 套上後照樣跑檢查，有錯就看預覽下方的錯誤和「🔧 一鍵修正」。程式端用 `OneThumbCheck.applyPatch(存檔或圖層 JSON 或專案包, patch)`，丟什麼格式進去就回什麼格式。
+
 ## 使用方式
 1. 開啟 `index.html`。
 2. 在入口頁選想表達的情境或搜尋，開到要製作的字卡。
