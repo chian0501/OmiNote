@@ -16,6 +16,7 @@
  *     subjectBoxes   { subject1: {x,y,w,h} } 主體不透明部分外框（工具量到就給，沒給就用 imageAspect 估）
  *     imageAspect    { subject1: 寬/高 }（沒有 subjectBoxes 時估主體大小用）
  *     notPerson      ["subject2"] 不是人的主體格（商品、景物），不算進人物面積；內建貼圖本來就不算
+ *     personRatio    人物實際不透明像素 ÷ 畫面（0～1）；工具用畫布 alpha 量到就給，優先於外框估算（第五步）
  *     textBoxes      { layerId: {left,top,right,bottom} } 工具實際量到的字框（沒給就用字數估）
  *     export         { width, height, bytes } 交付檔（交付規格用）
  *   options：覆寫 DEFAULT_RULES 的門檻或 level（"error" 擋、"warn" 只提醒、"off" 關掉）。
@@ -40,9 +41,10 @@
  *   - titleNotVideoTitle：去空白標點後，主標有 ≥ 80% 的字依序出現在影片標題裡就提醒（規格第 72 行：相似屬警告級）。
  *   - labelOverFace：臉的位置由 meta.faces 提供，沒提供就跳過。
  *   - subjectArea：人物（不含內建貼圖）不透明外框聯集 ≤ 畫面 1/3 擋，超過 9 成上限（30%）提醒；鎖品質不鎖位置；比例可調。
- *     規格要「去背實際像素優先」：第五步接進工具時改用畫布 alpha 實算，純函式先用外框（偏大、偏保守）。
+ *     規格要「去背實際像素優先」：工具給 meta.personRatio（畫布 alpha 實算）就用它；沒給才用外框（偏大、偏保守）。
  *   - 安全區沿用原工具 checkTextBoxes：離邊左右 60、上下 50；角標區 420×220（跟著角標位置走）；右下片長區 360×160。
- *   - stackOrder：主體或圖案勾「放在字前面」就擋（規格第 70、72 行）。工具目前貼圖預設 front:true，第五步要一起改。
+ *   - stackOrder：主體或圖案勾「放在字前面」就擋（規格第 70、72 行）。工具貼圖預設已改成字後面（第五步）。
+ *   - avatar:true＝圓形頭像（照片裁成圓）；大小＝圖短邊，人物面積照圓外框算。
  *   - ribbon（警告條）不算對話框；對話框只算 talk／think。
  *   - CI 色只檢查字層顏色與 spans；底圖填色、角標字色不檢查（工具預設值本來就不是 CI 色）。
  */
@@ -407,6 +409,7 @@
     var asp = meta && meta.imageAspect && Number(meta.imageAspect[id]);
     if (!(asp > 0)) return null;
     var h = H * num(sj.scale, 100) / 100, w = h * asp, cx = num(sj.x, 960), cy = num(sj.y, 540);
+    if (sj.avatar) { var d = Math.min(w, h) * 1.12 + 8; w = d; h = d; }
     return { left: cx - w / 2, top: cy - h / 2, right: cx + w / 2, bottom: cy + h / 2, estimated: true };
   }
   function unionArea(rects) {
@@ -439,7 +442,8 @@
     if (missing.length) report.skipped.push({ rule: 'subjectArea', reason: missing.join('、') + ' 沒給 subjectBoxes 或 imageAspect，量不到大小' });
     else if (!people.length) report.skipped.push({ rule: 'subjectArea', reason: '沒有可量的人物（沒給 subjectBoxes／imageAspect）' });
     if (!people.length) return;
-    var ratio = unionArea(people.map(function (p) { return p.box; })) / (W * H);
+    var px = typeof meta.personRatio === 'number' && isFinite(meta.personRatio) && meta.personRatio >= 0;
+    var ratio = px ? meta.personRatio : unionArea(people.map(function (p) { return p.box; })) / (W * H);
     if (ratio <= cfg.maxRatio + 1e-9) {
       if (ratio > cfg.maxRatio * cfg.nearRatio) push(report, { level: cfg.nearLevel }, { rule: 'subjectArea', layerId: people.map(function (p) { return 'subject' + (p.i + 1); }).join(','), field: 'scale',
         got: Math.round(ratio * 1000) / 10 + '%', expected: '<=' + Math.round(cfg.maxRatio * 1000) / 10 + '%',
@@ -448,7 +452,8 @@
     }
     // 找等比縮小倍率（中心不動，出畫面的部分不算），二分法求壓到「接近上限」提醒線以下，一次修乾淨
     var lo = 0.1, hi = 1;
-    for (var it = 0; it < 30; it++) {
+    if (px) { lo = Math.sqrt(cfg.maxRatio * Math.min(1, cfg.nearRatio || 1) / ratio); hi = lo; } // 面積跟邊長平方走
+    else for (var it = 0; it < 30; it++) {
       var mid = (lo + hi) / 2;
       var area = unionArea(people.map(function (p) {
         var b = p.box, cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2, hw = (b.right - b.left) * mid / 2, hh = (b.bottom - b.top) * mid / 2;
@@ -563,7 +568,7 @@
   // o-ne.thumbnail-layers.v1：把工具存檔攤成一張由下往上的圖層表，順序固定 背景→主體→字→活動→框。
   // 跟工具存檔（snapshot）可以互轉，轉過去再轉回來不掉東西；專案包（o-ne.project-package.v1）的 data 照舊存 snapshot。
   var LAYERS_SCHEMA = 'o-ne.thumbnail-layers.v1', PATCH_SCHEMA = 'o-ne.thumbnail-patch.v1';
-  var SUBJECT_FIELDS = ['scale', 'x', 'y', 'front', 'rot', 'flip', 'outline', 'sticker'];
+  var SUBJECT_FIELDS = ['scale', 'x', 'y', 'front', 'rot', 'flip', 'outline', 'sticker', 'avatar'];
   var ACTIVITY_FIELDS = ['on', 'scale', 'x', 'y', 'badge', 'rot', 'flip', 'outline', 'bdx', 'bdy', 'bscale', 'brot', 'circle'];
   var BACKGROUND_FIELDS = ['mode', 'zoom', 'positionX', 'positionY', 'backgroundColor'];
   var FRAME_FIELDS = ['cornerContent', 'cornerPosition', 'cornerText', 'cornerTextColor'];
@@ -672,6 +677,7 @@
     Object.keys(set).forEach(function (k) {
       if (en[k] && en[k].indexOf(set[k]) < 0) throw PatchError(n, id, k, set[k], en[k].filter(Boolean).join('／'), '圖層「' + id + '」的 ' + k + ' 不能是「' + set[k] + '」，只能選：' + en[k].filter(Boolean).join('、') + '。');
     });
+    ['front', 'flip', 'avatar', 'on', 'circle'].forEach(function (k) { if (set[k] !== undefined && typeof set[k] !== 'boolean') throw PatchError(n, id, k, set[k], 'true／false', '圖層「' + id + '」的 ' + k + ' 只能是 true 或 false。'); });
     if (type === 'text' && set.text !== undefined && typeof set.text !== 'string') throw PatchError(n, id, 'text', set.text, '字串', 'text 要是字串，換行寫 \\n。');
   }
   function writeSet(t, set) {

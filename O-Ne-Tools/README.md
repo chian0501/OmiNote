@@ -29,6 +29,7 @@ O-Ne 字卡工具入口與編輯器集合。
 
 - 第三步（12/19）圖層 JSON＋patch：AI 改稿只交 patch，人物和底圖一個數字都不動。
 - 第四步（12/19）局部改字：在文字框選幾個字，按「套用到選取的字」改成填色（頻道色＋大小 50～200%）、白框字或白底色塊；大標、小標、標籤、對話框都能用。白框字＝奶油白取代那幾個字的內層深咖啡描邊（粗細一樣），色環照整行一起畫所以連續不斷，字心深咖啡。改字時局部設定會跟著字走。存在字層的 `spans`：`[{"start":3,"end":5,"mode":"whiteOutline"}]`，start／end 是 text 的字位置（換行也算一個字），mode 省略＝填色，`color` 寫頻道色代號，`scale` 50～200。
+- 第五步（12/20）拖移與頭像：點人、圖案、獎品就能直接拖；選中的圖四個角（左上是鏡射）都能拖著縮放，桌機滾輪縮放、方向鍵微移（Shift 一次 20）、Delete 清掉選中的主體格、Esc 取消選取，都能按「上一步」。選中的人被字蓋住時，按著字拖會拖人、只點一下會選字；字已選中時再點一下會換選字下面的圖。主體設定多了「⭕ 圓形頭像」（照片裁成圓、米白外圈＋咖啡描邊）。貼圖預設改放在字後面；勾「蓋在字上面」會被檢查擋（附一鍵修正）。人物面積改用去背後實際像素量。
 
 ### AI 改縮圖：圖層 JSON 與 patch（第三步）
 
@@ -45,7 +46,7 @@ patch 格式：`{"schema":"o-ne.thumbnail-patch.v1","patches":[…]}`，或直�
 
 - `layerId`：字層 `title` 大標、`subtitle` 小標、`tag1`～`tag3` 標籤、`bubble1`～`bubble2` 對話框；`subject1`～`subject10` 主體與圖案（第 1～3 格是人物）；`activity` 活動層；`background` 底圖擺放（`mode`、`zoom`、`positionX`、`positionY`、`backgroundColor`）。
 - 字層欄位跟原本的設定 JSON 一樣（`text`、`highlight`、`style` A／B／C、`size`、`x`、`y`、`tilt`、`skew`、`boxColor`、`hotColor`、`edge`、`hotSize`、`frame`、`shape`、`tail`、`font`、`weight`、`align`）；顏色只寫頻道色代號 brown／cream／gold／red／teal／blue。
-- 主體與圖案欄位：`scale`、`x`、`y`、`rot`、`flip`、`outline`、`front`、`sticker`。`x`、`y` 是圖的中心；`scale` 100＝圖高等於畫面高，小圖案建議 15～30。
+- 主體與圖案欄位：`scale`、`x`、`y`、`rot`、`flip`、`outline`、`front`、`sticker`、`avatar`。`front`、`flip`、`avatar` 只能寫 true／false；`front` 要是 false（主體在字後面，true 會被擋）；`avatar` true＝圓形頭像（只給人物照片，圖案不行）。`x`、`y` 是圖的中心；`scale` 100＝圖高等於畫面高，小圖案建議 15～30。
 - 選項欄位只能寫這些（寫錯會報錯）：`style` none／A 金圈／B 紅橘圈／C 青綠圈；`shape` talk 對話／think 想法／shout 爆炸框／ribbon 警告條；`tail` bl／br／l／r／tl／tr／none；`align` left／center／right；`font` round 圓體／black 黑體／soft 柔黑。
 - 內建圖案 `sticker`：emo-sweat 汗滴、emo-sweat-fly 飛汗、emo-gloom 三條線、emo-worry 煩惱圈圈、emo-anger 生氣青筋、emo-shock 驚嚇線、emo-exclaim 驚嘆號、emo-question 問號、emo-sparkle 閃亮、emo-heart 愛心、emo-cloud 烏雲、emo-idea 靈光燈泡、emo-music 音符；頻道貼紙 cp-check 高CP值、quest-bar、hp-bar、gift-lottery 抽好禮。
 - 字：`text` 換第二行寫 `\n`（最多兩行）；`highlight` 是 text 裡要變色的那幾個字，顏色寫在 `hotColor`，大小 `hotSize` 50～200（%）。字層 `x` 是字的中心（align center 時）、`y` 是字的頂端。新加的字層沒寫 `style` 會用 A，沒寫的欄位用工具預設。

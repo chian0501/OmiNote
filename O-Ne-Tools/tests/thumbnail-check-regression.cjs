@@ -399,4 +399,43 @@ function full() {
   assert.equal(r.patched.textLayers.title.spans[0].mode, 'fill');
 }
 
+// ---------- 第五步：頭像、實際像素面積、疊放 ----------
+// 25. avatar 走 patch、圖層 JSON 來回不掉；布林欄位亂填要擋
+{
+  const s = full();
+  const out = C.applyPatch(s, [{ op: 'update', layerId: 'subject1', set: { avatar: true } }]);
+  assert.equal(out.subjects[0].avatar, true);
+  const back = C.fromLayers(C.toLayers(out));
+  assert.equal(back.subjects[0].avatar, true, '圖層 JSON 來回 avatar 要留著');
+  assert.throws(() => C.applyPatch(s, [{ op: 'update', layerId: 'subject1', set: { avatar: 'yes' } }]), /只能是 true 或 false/);
+  assert.throws(() => C.applyPatch(s, [{ op: 'update', layerId: 'subject1', set: { front: 1 } }]), /只能是 true 或 false/);
+  // 頭像的人物面積照圓外框（短邊）算：寬圖變頭像後要變小
+  const wide = { mode: 'cover', cornerContent: 'none', cornerPosition: 'top-right', fields: s.fields, textLayers: {}, subjects: [{ scale: 60, x: 960, y: 540, front: false }] };
+  const m = { imageAspect: { subject1: 2 } };
+  const g = r => (r.errors.concat(r.warnings).find(e => e.rule === 'subjectArea') || {}).got;
+  const before = parseFloat(g(C.check(wide, m)));
+  const av = JSON.parse(JSON.stringify(wide)); av.subjects[0].avatar = true;
+  const after = parseFloat(g(C.check(av, m)) || '0');
+  assert(before > after, '頭像面積要比原寬圖小：' + before + ' vs ' + after);
+}
+// 26. personRatio（工具量的實際像素）優先；修正倍率照面積開根號
+{
+  const s = full();
+  const r1 = C.check(s, Object.assign({}, META, { personRatio: 0.1 }));
+  assert(!r1.errors.concat(r1.warnings).some(e => e.rule === 'subjectArea'), '實際只占 10% 不該報');
+  const r2 = C.check(s, Object.assign({}, META, { personRatio: 0.6 }));
+  const e = r2.errors.find(x => x.rule === 'subjectArea'); assert(e, '占 60% 要擋');
+  assert.equal(e.got, '60%');
+  const k = e.patch[0].set.scale / (s.subjects[0].scale || 100);
+  assert(k > 0.6 && k < 0.72, '倍率約 √(0.3/0.6)≈0.70，拿到 ' + k);
+}
+// 27. 疊放：主體放字前面就擋（第五步升成擋），一鍵修正改回字後面
+{
+  const s = full(); s.subjects[0].front = true;
+  const r = C.check(s, META);
+  const e = r.errors.find(x => x.rule === 'stackOrder'); assert(e, '主體放字前面要擋');
+  const fx = C.applyPatch(s, C.patchesOf(r).filter(p => p.layerId === 'subject1'));
+  assert.equal(fx.subjects[0].front, false);
+}
+
 console.log('thumbnail-check-regression: all checks passed');
