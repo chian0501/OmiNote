@@ -28,9 +28,12 @@
  *
  * 暫定（規格沒寫死、待 Omi 確認，都做成 options 可調；改了要回寫這裡）2026-12-19：
  *   - readable160：只提醒不擋（Omi 11/30「不要管建議大小，字大整張醜」）；主標縮到 160 寬後字高 ≥ 8px。
- *   - titleNotVideoTitle：去空白標點後，主標有 ≥ 80% 的字依序出現在影片標題裡就擋。
+ *   - titleNotVideoTitle：去空白標點後，主標有 ≥ 80% 的字依序出現在影片標題裡就提醒（規格第 72 行：相似屬警告級）。
  *   - labelOverFace：臉的位置由 meta.faces 提供，沒提供就跳過。
- *   - subjectArea：人物（不含內建貼圖）不透明外框聯集 ≤ 畫面 1/3，鎖品質不鎖位置；比例可調。
+ *   - subjectArea：人物（不含內建貼圖）不透明外框聯集 ≤ 畫面 1/3 擋，超過 9 成上限（30%）提醒；鎖品質不鎖位置；比例可調。
+ *     規格要「去背實際像素優先」：第五步接進工具時改用畫布 alpha 實算，純函式先用外框（偏大、偏保守）。
+ *   - 安全區沿用原工具 checkTextBoxes：離邊左右 60、上下 50；角標區 420×220（跟著角標位置走）；右下片長區 360×160。
+ *   - stackOrder：主體或圖案勾「放在字前面」就擋（規格第 70、72 行）。工具目前貼圖預設 front:true，第五步要一起改。
  *   - ribbon（警告條）不算對話框；對話框只算 talk／think。
  *   - CI 色只檢查字層顏色與 spans；底圖填色、角標字色不檢查（工具預設值本來就不是 CI 色）。
  */
@@ -61,14 +64,16 @@
     readable160: { level: 'warn', previewWidth: 160, titleMinPx: 8, otherMinPx: 5 },
     overflow: { level: 'error' },
     safeArea: { level: 'error', marginX: 60, marginY: 50, logoW: 420, logoH: 220, durationW: 360, durationH: 160 },
-    subjectArea: { level: 'error', maxRatio: 1 / 3 },
-    titleNotVideoTitle: { level: 'error', maxOverlap: 0.8 },
+    subjectArea: { level: 'error', maxRatio: 1 / 3, nearLevel: 'warn', nearRatio: 0.9 },
+    titleNotVideoTitle: { level: 'warn', maxOverlap: 0.8 },
     labelOverFace: { level: 'error' },
     frameCount: { level: 'error', maxShout: 1, maxTalk: 1 },
     ciColors: { level: 'error' },
     exactText: { level: 'error' },
     exportSpec: { level: 'error', width: 1280, height: 720, maxBytes: 2 * 1024 * 1024 },
-    unknownField: { level: 'error' }
+    unknownField: { level: 'error' },
+    spans: { level: 'error' },
+    stackOrder: { level: 'error' }
   };
 
   // ---------- 小工具 ----------
@@ -310,14 +315,16 @@
       push(report, cfg, { rule: 'ciColors', layerId: key, field: f, got: v, expected: pair[1].filter(Boolean).join('|'),
         message: LAYER_NAMES[key] + '的' + f + '不是頻道色，只能用 ' + Object.keys(CI).map(function (k) { return CI_NAMES[k]; }).join('、') + '。', patch: [{ op: 'update', layerId: key, set: set }] });
     });
+    var spansFixed = Array.isArray(layer.spans) ? clone(layer.spans) : [], colorHits = [];
     (Array.isArray(layer.spans) ? layer.spans : []).forEach(function (sp, i) {
       if (!sp || sp.color === undefined) return;
       var c = String(sp.color);
       if (CI[c] || hexOk(c)) return;
-      var spans = clone(layer.spans); spans[i].color = nearestCi(c);
-      push(report, cfg, { rule: 'ciColors', layerId: key, field: 'spans[' + i + '].color', got: c, expected: Object.keys(CI).join('|') + ' 或 ' + Object.keys(CI).map(function (k) { return CI[k]; }).join('|'),
-        message: LAYER_NAMES[key] + '第 ' + (i + 1) + ' 段局部改色不是頻道色。', patch: [{ op: 'update', layerId: key, set: { spans: spans } }] });
+      spansFixed[i].color = nearestCi(c);
+      colorHits.push({ rule: 'ciColors', layerId: key, field: 'spans[' + i + '].color', got: c, expected: Object.keys(CI).join('|') + ' 或 ' + Object.keys(CI).map(function (k) { return CI[k]; }).join('|'),
+        message: LAYER_NAMES[key] + '第 ' + (i + 1) + ' 段局部改色不是頻道色。' });
     });
+    colorHits.forEach(function (e) { e.patch = [{ op: 'update', layerId: key, set: { spans: spansFixed } }]; push(report, cfg, e); });
   }
 
   function normText(t) { return String(t == null ? '' : t).replace(/\r\n?/g, '\n').split('\n').map(function (s) { return s.trim(); }).join('\n').trim(); }
@@ -391,8 +398,13 @@
     else if (!people.length) report.skipped.push({ rule: 'subjectArea', reason: '沒有可量的人物（沒給 subjectBoxes／imageAspect）' });
     if (!people.length) return;
     var ratio = unionArea(people.map(function (p) { return p.box; })) / (W * H);
-    if (ratio <= cfg.maxRatio + 1e-9) return;
-    // 找等比縮小倍率（中心不動，出畫面的部分不算），二分法求剛好壓到門檻內
+    if (ratio <= cfg.maxRatio + 1e-9) {
+      if (ratio > cfg.maxRatio * cfg.nearRatio) push(report, { level: cfg.nearLevel }, { rule: 'subjectArea', layerId: people.map(function (p) { return 'subject' + (p.i + 1); }).join(','), field: 'scale',
+        got: Math.round(ratio * 1000) / 10 + '%', expected: '<=' + Math.round(cfg.maxRatio * 1000) / 10 + '%',
+        message: '人物合計占畫面 ' + Math.round(ratio * 100) + '%，接近上限，可以再小一點。', patch: null });
+      return;
+    }
+    // 找等比縮小倍率（中心不動，出畫面的部分不算），二分法求壓到「接近上限」提醒線以下，一次修乾淨
     var lo = 0.1, hi = 1;
     for (var it = 0; it < 30; it++) {
       var mid = (lo + hi) / 2;
@@ -400,7 +412,7 @@
         var b = p.box, cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2, hw = (b.right - b.left) * mid / 2, hh = (b.bottom - b.top) * mid / 2;
         return { left: cx - hw, top: cy - hh, right: cx + hw, bottom: cy + hh };
       })) / (W * H);
-      if (area <= cfg.maxRatio) lo = mid; else hi = mid;
+      if (area <= cfg.maxRatio * Math.min(1, cfg.nearRatio || 1)) lo = mid; else hi = mid;
     }
     var k = lo * 0.99;
     var patch = people.map(function (p) {
@@ -419,6 +431,59 @@
       message: '交付檔要小於 2MB（YouTube 縮圖上限），現在 ' + (bytes / 1048576).toFixed(2) + 'MB。', patch: null });
   }
 
+  // 局部改字 spans：{start,end,color,scale,mode}；mode 省略＝填色（規格 12/19）
+  var SPAN_MODES = ['fill', 'whiteOutline', 'whiteBacking'];
+  var SPAN_FIELDS = ['start', 'end', 'color', 'scale', 'mode'];
+  function ruleSpans(key, layer, cfg, report) {
+    if (layer.spans === undefined) return;
+    if (!Array.isArray(layer.spans)) {
+      push(report, cfg, { rule: 'spans', layerId: key, field: 'spans', got: typeof layer.spans, expected: 'array', message: LAYER_NAMES[key] + '的 spans 要是陣列。', patch: [{ op: 'update', layerId: key, set: { spans: [] } }] });
+      return;
+    }
+    var len = String(layer.text || '').length, fixed = clone(layer.spans), drop = {}, found = [];
+    layer.spans.forEach(function (sp, i) {
+      var f = 'spans[' + i + ']';
+      function bad(field, got, expected, msg, fix) {
+        if (fix === null) drop[i] = true; else Object.keys(fix).forEach(function (k) { if (fix[k] === undefined) delete fixed[i][k]; else fixed[i][k] = fix[k]; });
+        found.push({ rule: 'spans', layerId: key, field: f + (field ? '.' + field : ''), got: got, expected: expected, message: LAYER_NAMES[key] + '第 ' + (i + 1) + ' 段局部改字' + msg });
+      }
+      if (!sp || typeof sp !== 'object') return bad('', sp, 'object', '格式不對，會被拿掉。', null);
+      Object.keys(sp).forEach(function (k) { if (SPAN_FIELDS.indexOf(k) < 0) { var fx = {}; fx[k] = undefined; bad(k, k, SPAN_FIELDS.join('|'), '有不認得的欄位「' + k + '」。', fx); } });
+      var st = Number(sp.start), en = Number(sp.end);
+      if (!Number.isInteger(st) || !Number.isInteger(en) || st < 0 || en <= st || en > len)
+        bad('start', sp.start + '-' + sp.end, '0 ≤ start < end ≤ ' + len, '的範圍超出文字（共 ' + len + ' 個字）。', Number.isInteger(st) && st >= 0 && st < len ? { end: Math.min(len, Math.max(st + 1, Number.isInteger(en) ? en : st + 1)) } : null);
+      if (sp.scale !== undefined && !(Number(sp.scale) >= 50 && Number(sp.scale) <= 200))
+        bad('scale', sp.scale, '50–200', '大小只能 50%～200%。', { scale: Math.max(50, Math.min(200, Number(sp.scale) || 100)) });
+      if (sp.mode !== undefined && SPAN_MODES.indexOf(sp.mode) < 0)
+        bad('mode', sp.mode, SPAN_MODES.join('|'), '的樣式只能是填色 fill／白框字 whiteOutline／白底色塊 whiteBacking。', { mode: 'fill' });
+    });
+    // 顏色錯由 ciColors 報，這裡順手一起修，避免兩個 patch 互相蓋掉
+    fixed.forEach(function (x) { if (x && x.color !== undefined && !CI[String(x.color)] && !hexOk(x.color)) x.color = nearestCi(x.color); });
+    // 同一層的 spans 錯誤共用一份修好的整串 spans，patch 重複套也不會互相蓋掉
+    var whole = [{ op: 'update', layerId: key, set: { spans: fixed.filter(function (x, i) { return !drop[i]; }) } }];
+    found.forEach(function (e) { e.patch = whole; push(report, cfg, e); });
+  }
+
+  // 疊放順序：背景 → 主體 → 字 → 活動 → 框。主體（含頭像、貼圖）放到字前面（front:true）就違反。
+  var STACK = ['background', 'subject', 'text', 'activity', 'frame'];
+  function ruleStackOrder(snap, cfg, report) {
+    subjectList(snap).forEach(function (sj, i) {
+      if (!sj || !sj.front) return;
+      push(report, cfg, { rule: 'stackOrder', layerId: 'subject' + (i + 1), field: 'front', got: true, expected: false,
+        message: '第 ' + (i + 1) + ' 格' + (sj.sticker ? '圖案' : '主體') + '放在字前面，疊放順序要 背景→主體→字→活動→框。', patch: [{ op: 'update', layerId: 'subject' + (i + 1), set: { front: false } }] });
+    });
+    if (Array.isArray(snap.layers)) {
+      var last = -1;
+      snap.layers.forEach(function (l, i) {
+        var k = STACK.indexOf(l && l.kind);
+        if (k < 0) return;
+        if (k < last) push(report, cfg, { rule: 'stackOrder', layerId: String(l.id || l.layerId || i), field: 'order', got: i, expected: STACK.join('→'),
+          message: '圖層 ' + (l.id || i) + '（' + l.kind + '）排在比它上層的東西後面，順序要 ' + STACK.join('→') + '。', patch: null });
+        last = Math.max(last, k);
+      });
+    }
+  }
+
   // ---------- 主程式 ----------
   function check(input, meta, options) {
     meta = meta || {};
@@ -433,12 +498,14 @@
       var l = layers[key]; if (!isActive(l)) return;
       ruleReadable(key, l, cfg.readable160, report);
       ruleCiColors(key, l, cfg.ciColors, report);
+      ruleSpans(key, l, cfg.spans, report);
       var box = boxOf(key, l, meta); if (!box) return;
       var over = ruleOverflow(snap, key, l, box, cfg.overflow, cfg.safeArea, report);
       if (!over) ruleSafeArea(snap, key, l, box, cfg.safeArea, report);
       if (faces) ruleLabelOverFace(snap, key, l, box, faces, cfg.labelOverFace, cfg.safeArea, report);
     });
     ruleFrameCount(snap, cfg.frameCount, report);
+    ruleStackOrder(snap, cfg.stackOrder, report);
     if (meta.approvedText && typeof meta.approvedText === 'object') ruleExactText(snap, meta.approvedText, cfg.exactText, report);
     else report.skipped.push({ rule: 'exactText', reason: '沒給 approvedText（核准文字），這條沒檢查' });
     if (meta.videoTitle) ruleTitleNotVideoTitle(snap, meta.videoTitle, cfg.titleNotVideoTitle, report);

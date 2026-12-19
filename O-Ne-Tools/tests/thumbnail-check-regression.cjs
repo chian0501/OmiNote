@@ -101,6 +101,7 @@ for (const [x, y, why] of [[205, 500, '太靠邊'], [1700, 80, '角標'], [1700,
   const s = base(); s.textLayers.title.text = 'USJ一日攻略';
   const r = fixed(s, META, 'titleNotVideoTitle');
   assert.equal(r.hits[0].patch, null, '主標要人或 AI 重寫，不給自動 patch');
+  assert.equal(r.hits[0].level, 'warn', '規格：主標與片名相似是警告級');
   assert.equal(C.check(base(), META).errors.filter(e => e.rule === 'titleNotVideoTitle').length, 0, '「人少又便宜？」跟片名不同要過');
 }
 
@@ -187,10 +188,10 @@ for (const [x, y, why] of [[205, 500, '太靠邊'], [1700, 80, '角標'], [1700,
 
 // 14. 自修迴路：同錯連 2 輪就轉給人；能修的修到好
 {
-  const s = base(); s.textLayers.title.text = 'USJ一日攻略';
-  const out = C.autoFix(s, Object.assign({}, META, { approvedText: undefined }));
+  const s = base(); s.layers = [{ id: 'frame', kind: 'frame' }, { id: 'bg', kind: 'background' }];
+  const out = C.autoFix(s, META);
   assert.equal(out.ok, false);
-  assert.deepEqual(out.needsHuman.map(e => e.rule), ['titleNotVideoTitle'], '改不了的轉給人');
+  assert.deepEqual(out.needsHuman.map(e => e.rule), ['stackOrder'], '改不了的轉給人');
   const s2 = base(); s2.textLayers.tag1.x = 1880; s2.textLayers.tag1.y = 1040; s2.textLayers.tag1.boxColor = '#123456';
   const out2 = C.autoFix(s2, META);
   assert.equal(out2.ok, true, JSON.stringify(out2.report.errors));
@@ -221,6 +222,36 @@ for (const [x, y, why] of [[205, 500, '太靠邊'], [1700, 80, '角標'], [1700,
   }
   console.log('隨機 20 組自修成功率：' + ok + '/20 = ' + (ok * 5) + '%' + (fails.length ? '（轉給人：' + fails.join('；') + '）' : ''));
   assert(ok >= 16, '自修成功率太低：' + ok + '/20');
+}
+
+// 16. 局部改字 spans：mode 只有 fill／whiteOutline／whiteBacking，省略＝填色；範圍、大小檢查
+{
+  const s = base(); s.textLayers.title.spans = [{ start: 0, end: 2, color: 'gold', scale: 150 }, { start: 2, end: 4, mode: 'whiteOutline' }, { start: 4, end: 5, mode: 'whiteBacking', color: 'cream' }];
+  assert.equal(C.check(s, META).errors.filter(e => e.rule === 'spans').length, 0, '合法 spans 要放行');
+  s.textLayers.title.spans = [{ start: 0, end: 2, mode: 'whiteframe' }, { start: 3, end: 99 }, { start: 0, end: 1, scale: 300 }, { start: 0, end: 1, colour: 'red' }];
+  const r = fixed(s, META, 'spans');
+  assert.deepEqual(r.hits.map(e => e.field), ['spans[0].mode', 'spans[1].start', 'spans[2].scale', 'spans[3].colour']);
+  assert.equal(r.again.length, 0, '套 patch 後 spans 要合法');
+}
+
+// 17. 疊放順序：主體／圖案放到字前面要擋；圖層清單順序錯要擋
+{
+  const s = base(); s.subjects[0].front = true;
+  const r = fixed(s, META, 'stackOrder');
+  assert.equal(r.again.length, 0);
+  const s2 = base(); s2.layers = [{ id: 'bg', kind: 'background' }, { id: 'p1', kind: 'subject' }, { id: 't', kind: 'text' }, { id: 'act', kind: 'activity' }, { id: 'f', kind: 'frame' }];
+  assert.equal(C.check(s2, META).errors.filter(e => e.rule === 'stackOrder').length, 0, '正確順序要過');
+  s2.layers = [{ id: 'bg', kind: 'background' }, { id: 'act', kind: 'activity' }, { id: 't', kind: 'text' }];
+  assert.equal(C.check(s2, META).errors.filter(e => e.rule === 'stackOrder').length, 1);
+}
+
+// 18. 人物接近上限（>30%）提醒、不擋
+{
+  const s = base(); s.subjects = [{ scale: 100, x: 1300, y: 540 }];
+  const rep = C.check(s, Object.assign({}, META, { imageAspect: { subject1: 0.57 }, faces: [] }));
+  const hit = rep.warnings.filter(e => e.rule === 'subjectArea');
+  assert.equal(hit.length, 1, JSON.stringify(rep));
+  assert.equal(rep.errors.filter(e => e.rule === 'subjectArea').length, 0);
 }
 
 console.log('thumbnail-check-regression: all checks passed');

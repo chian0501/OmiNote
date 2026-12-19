@@ -26,7 +26,7 @@
         "end": { "type": "integer", "minimum": 1 },
         "color": { "anyOf": [{ "$ref": "#/$defs/ciKey" }, { "$ref": "#/$defs/ciHex" }] },
         "scale": { "type": "number", "minimum": 50, "maximum": 200, "description": "字大小百分比" },
-        "mode": { "enum": ["fill", "whiteframe", "block"], "description": "填色／白框字／白底色塊" }
+        "mode": { "enum": ["fill", "whiteOutline", "whiteBacking"], "description": "填色／白框字／白底色塊；省略＝填色" }
       },
       "additionalProperties": false
     },
@@ -88,7 +88,7 @@
       "type": "object",
       "required": ["rule", "level", "layerId", "field", "got", "expected", "message", "patch"],
       "properties": {
-        "rule": { "enum": ["readable160", "overflow", "safeArea", "subjectArea", "titleNotVideoTitle", "labelOverFace", "frameCount", "ciColors", "exactText", "exportSpec", "unknownField"] },
+        "rule": { "enum": ["readable160", "overflow", "safeArea", "subjectArea", "titleNotVideoTitle", "labelOverFace", "frameCount", "ciColors", "exactText", "exportSpec", "unknownField", "spans", "stackOrder"] },
         "level": { "enum": ["error", "warn"] },
         "layerId": { "type": "string" },
         "field": { "type": "string" },
@@ -115,7 +115,8 @@
           "additionalProperties": { "$ref": "#/$defs/textLayer" }
         },
         "subjects": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/subject" } },
-        "activity": { "type": "object" }
+        "activity": { "type": "object" },
+        "layers": { "type": "array", "description": "第三步的圖層清單（由下往上），每個 {id, kind}，kind 為 background/subject/text/activity/frame", "items": { "type": "object", "properties": { "id": { "type": "string" }, "kind": { "enum": ["background", "subject", "text", "activity", "frame"] } } } }
       }
     },
     "meta": {
