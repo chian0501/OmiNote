@@ -341,6 +341,30 @@
     .edit-pop[hidden]{display:none}
     /* 圖片圖層（主體、獎品）的設定只在點圖後出現在旁邊，側欄只留選圖（Omi 2026-12-01 原則，12-07 補齊） */
     #subjectSection>#subjectControls,#activitySection>#activityControls{display:none!important}
+    .ex-lib{position:fixed;inset:0;z-index:60;background:rgba(20,14,10,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+    .ex-lib[hidden]{display:none}
+    .ex-lib-box{background:#FFF6E3;color:#2A1F17;border:3px solid #2A1F17;border-radius:16px;width:min(1100px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:14px 16px}
+    .ex-lib-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px}
+    .ex-close{border:2px solid #2A1F17;background:#fff;border-radius:50%;width:34px;height:34px;font-weight:900;cursor:pointer}
+    .ex-note{font-size:12px;color:#6b5848;margin:6px 0}
+    .ex-cats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+    .ex-cats button{border:2px solid #2A1F17;background:#fff;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+    .ex-cats button.is-active{background:#F2B632}
+    .ex-cats button.is-empty{opacity:.55;border-style:dashed}
+    .ex-top{font-size:13px;background:#fff;border:2px dashed #F2B632;border-radius:10px;padding:8px 10px;margin:6px 0}
+    .ex-top ol{margin:4px 0 0 18px;padding:0}
+    .ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
+    .ex-card{border:2px solid #2A1F17;border-radius:10px;background:#fff;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit}
+    .ex-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#3a2a20}
+    .ex-card span{display:block;padding:6px 8px;font-size:12px;line-height:1.35}
+    .ex-card b{font-size:13px}
+    .ex-card.is-top{border-color:#E0453A;box-shadow:0 0 0 2px #F2B632}
+    .ex-empty{grid-column:1/-1;font-size:13px;padding:14px;border:2px dashed #2A1F17;border-radius:10px;background:#fff}
+    .ex-detail{margin-top:10px;background:#fff;border:2px solid #2A1F17;border-radius:12px;padding:10px 12px;font-size:13px}
+    .ex-detail img{width:100%;max-width:520px;border-radius:8px;display:block;margin-bottom:8px}
+    .ex-detail dl{display:grid;grid-template-columns:7em 1fr;gap:4px 10px;margin:0}
+    .ex-detail dt{font-weight:900}
+    .ex-detail dd{margin:0}
     .img-pop{width:340px;max-height:calc(100vh - 16px);overflow:auto}
     .img-pop-body label{display:block;margin:8px 0 4px;font-size:12px;color:var(--muted)}
     .img-pop-body .button-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -614,7 +638,9 @@
             <button type="button" data-template="unbox">開箱</button>
             <button type="button" data-template="travel">旅遊攻略</button>
             <button type="button" data-template="event">活動攻略</button>
+            <button type="button" data-template="price" title="照頻道觀看數前五的共同點：大數字主鉤子＋兩人在下方">數字鉤子（前五）</button>
           </div>
+          <div class="button-row"><button id="exLibBtn" class="button secondary" type="button" title="頻道已上架縮圖的拆解：鉤子、人物、標籤、為什麼有效、不要學什麼">📚 範例庫（頻道真圖）</button></div>
           <label>一鍵版型（只放大標＋小標題的起始位置，套完還能拖）</label>
           <div class="segmented layout-presets" role="group" aria-label="一鍵版型">
             <button type="button" data-layout-preset="row">橫向大標</button>
@@ -933,6 +959,7 @@
           <button id="deliverBtn" class="export-button secondary" type="button" title="上傳 YouTube 用：1280×720、小於 2MB">交付圖 1280×720</button>
           <button id="layersBtn" class="export-button secondary layers-btn" type="button" title="背景／主體／字／活動／框各一張透明 PNG，加一張合成圖">分層 PNG</button>
           <button id="jsonBtn" class="export-button secondary" type="button">輸出設定 JSON</button>
+          <button id="textPngBtn" class="export-button secondary" type="button" title="只有字層（大標、小標、標籤、對話框）的透明 PNG，底圖和人物不在裡面">只輸出字層 PNG</button>
           <button id="layerJsonBtn" class="export-button secondary" type="button" title="由下往上的圖層表（背景→主體→字→活動→框），給 AI 看了寫 patch 回來改">輸出圖層 JSON（給 AI 改）</button>
           <div id="status" class="status" aria-live="polite">品牌框載入中…</div>
         </div>
@@ -940,6 +967,7 @@
     </section>
   </main>
   <div id="editPop" class="edit-pop" data-tab="text" hidden role="dialog" aria-label="這層字的設定"><div class="edit-pop-head"><strong><span id="editPopName">大標題</span><small>　拖這裡可以移開</small></strong><span class="pop-head-btns"><button type="button" id="editPopDelete" class="pop-del" title="刪除這層字（可按上一步救回）">🗑 刪除這層</button><button type="button" id="editPopClose" aria-label="關閉設定">完成 ✕</button></span></div><div class="pop-tabs" role="tablist" aria-label="設定分頁"><button type="button" class="is-active" data-pop-tab="text">文字</button><button type="button" data-pop-tab="color">顏色・框</button><button type="button" data-pop-tab="shape" id="popTabShape">對話框外形</button></div><div id="editPopBody"></div></div>
+  <div id="exLib" class="ex-lib" hidden role="dialog" aria-label="範例庫"><div class="ex-lib-box"><div class="ex-lib-head"><strong>📚 範例庫｜頻道已上架縮圖</strong><button type="button" id="exLibClose" class="ex-close" aria-label="關閉">✕</button></div><div id="exLibNote" class="ex-note"></div><div id="exLibCats" class="ex-cats"></div><div id="exLibTop" class="ex-top"></div><div id="exLibGrid" class="ex-grid"></div><div id="exLibDetail" class="ex-detail" hidden></div></div></div>
   <div id="imgPop" class="edit-pop img-pop" hidden role="dialog" aria-label="這張圖的設定"><div class="edit-pop-head"><strong><span id="imgPopName">主體 1</span><small>　拖這裡可以移開</small></strong><span class="pop-head-btns"><button type="button" id="imgPopClose" aria-label="關閉設定">完成 ✕</button></span></div><div id="imgPopBody" class="img-pop-body"></div></div>
   <div id="mobileDock" class="mobile-dock" aria-label="新增字">
     <button type="button" data-add="title">＋大標</button>
@@ -1295,13 +1323,18 @@
           title:{style:"A",text:"這裡放大標\n第二行",align:"center",size:132,x:620,y:240,tilt:-3,skew:6,weight:900,font:"round",hotColor:"gold"},
           tag2:{style:"C",text:"攻略標籤",align:"center",size:44,x:960,y:440,tilt:-3,boxColor:"teal",weight:700,font:"round"}},
           activity:{badge:"",x:1350,y:280,circle:true,scale:31}},
+        // 前五骨架（第六步，2026-12-20）：觀看數前五共同點＝大數字或二選一鉤子、大標上半中間、兩人在下方側邊、小標 1～2 組
+        price:{label:"數字鉤子（前五）",layers:{
+          subtitle:{style:"A",text:"副標放這裡",align:"center",size:54,x:560,y:96,tilt:-2,boxColor:"cream",weight:700,font:"round"},
+          title:{style:"A",text:"只花 $000\n玩什麼",align:"center",size:166,x:600,y:180,tilt:-3,skew:6,weight:900,font:"round",hotColor:"gold"},
+          tag1:{style:"A",text:"攻略標籤",align:"center",size:50,x:420,y:860,tilt:-2,boxColor:"gold",weight:700,font:"round"}}},
         travel:{label:"旅遊攻略",layers:{
           title:{style:"A",text:"這裡放大標\n第二行",align:"right",size:130,x:1800,y:300,tilt:-3,skew:6,weight:900},
           subtitle:{style:"C",text:"副標放這裡",align:"right",size:58,x:1790,y:640,tilt:-2,boxColor:"teal",weight:500},
           tag1:{style:"A",text:"地點標籤",align:"left",size:54,x:110,y:96,tilt:-2,boxColor:"gold",weight:500},
           bubble1:{style:"A",text:"對話框",align:"left",size:52,x:260,y:420,tilt:0,shape:"talk",tail:"br",boxColor:"cream",weight:500}}}
       };
-      var TEMPLATE_PLACEHOLDERS=["","輸入文字","這裡放大標\n第二行","這裡放大標","副標放這裡","左邊標籤","右邊標籤","標籤一","標籤二","標籤三","地點標籤","對話框","VS","第二句","❄活動名稱","X聯名","攻略標籤"];
+      var TEMPLATE_PLACEHOLDERS=["","輸入文字","這裡放大標\n第二行","這裡放大標","副標放這裡","左邊標籤","右邊標籤","標籤一","標籤二","標籤三","地點標籤","對話框","VS","第二句","❄活動名稱","X聯名","攻略標籤","只花 $000\n玩什麼"];
       function applyTemplate(name){
         var t=TEMPLATES[name];if(!t)return;
         LAYER_ORDER.forEach(function(key){
@@ -2967,6 +3000,60 @@
       }
       $("projectInput").addEventListener("change",function(e){openProject(e.target.files[0]).catch(function(){});e.target.value=""});
       $("layersBtn").addEventListener("click",exportLayers);
+      // 只輸出字層：標題字單獨一張透明 PNG（Omi 12/20：標題字一層、底圖一層，改字只換標題層）
+      function exportTextLayer(){
+        if(roundGlyphJob){var wait=roundGlyphJob;setStatus("圓體字載入中，載完自動輸出…");wait.then(function(){exportTextLayer()});return}
+        if(exportBlocked())return;
+        exportMode=true;draw();
+        var c=document.createElement("canvas");c.width=WIDTH;c.height=HEIGHT;drawTextLayers(c.getContext("2d"));
+        exportMode=false;draw();
+        canvasBlob(c).then(function(b){if(b){saveDownload(b,"O-Ne縮圖_"+fileStamp()+"_3字層_透明.png");setStatus("字層 PNG 已輸出（透明底，只有字）；疊回底圖＋人物＋框就是成品。",false)}});
+      }
+      $("textPngBtn").addEventListener("click",exportTextLayer);
+      // 範例庫（第六步）：頻道已上架縮圖＋拆解欄位；圖直接讀 YouTube 公開縮圖，資料在 thumbnail-examples-v1.json（分類可改）
+      var exData=null,exCat="all",exSel=null;
+      function exLoad(){if(exData)return Promise.resolve(exData);return fetch("./thumbnail-examples-v1.json?v=1").then(function(r){if(!r.ok)throw new Error("範例庫讀取失敗");return r.json()}).then(function(d){if(!d||d.schema!=="o-ne.thumbnail-examples.v1"||!Array.isArray(d.items))throw new Error("範例庫格式不對");exData=d;return d})}
+      function exThumb(it,size){return /^[A-Za-z0-9_-]{11}$/.test(String(it.videoId||""))?"https://i.ytimg.com/vi/"+it.videoId+"/"+(size||"mqdefault")+".jpg":""}
+      function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+      function exRender(){
+        var d=exData,cats=$("exLibCats"),grid=$("exLibGrid"),top=$("exLibTop"),note=$("exLibNote");
+        note.textContent=[d.source].concat(d.notes||[]).join("　");
+        cats.textContent="";
+        var count=function(id){return d.items.filter(function(it){return id==="all"||(id==="none"?!it.category:it.category===id)}).length};
+        [{id:"all",name:"全部"}].concat(d.categories||[]).concat(d.items.some(function(it){return !it.category})?[{id:"none",name:"未分類"}]:[]).forEach(function(c){
+          var n=count(c.id),b=el("button",(exCat===c.id?"is-active":"")+(n?"":" is-empty"),c.name+"（"+n+"）");b.type="button";b.title=c.note||c.missing||"";
+          b.addEventListener("click",function(){exCat=c.id;exSel=null;exRender()});cats.appendChild(b);
+        });
+        top.textContent="";
+        if(d.top5&&exCat==="all"){top.appendChild(el("strong","","觀看數前五的共同點（預設骨架＝「數字鉤子（前五）」樣板）"));var ol=el("ol");(d.top5.traits||[]).forEach(function(t){ol.appendChild(el("li","",t))});top.appendChild(ol);top.hidden=false}else top.hidden=true;
+        grid.textContent="";
+        var list=d.items.filter(function(it){return exCat==="all"||(exCat==="none"?!it.category:it.category===exCat)}).sort(function(a,b){return (b.views||0)-(a.views||0)});
+        if(!list.length){var cat=(d.categories||[]).filter(function(c){return c.id===exCat})[0];grid.appendChild(el("div","ex-empty","這一類還沒有範例。"+(cat&&cat.missing?cat.missing+"。":"")))}
+        var topIds=(d.top5&&d.top5.ids)||[];
+        list.forEach(function(it){
+          var b=el("button","ex-card"+(topIds.indexOf(it.id)>=0?" is-top":""));b.type="button";
+          var im=el("img");im.alt=it.thumbTitle||it.id;im.loading="lazy";im.src=exThumb(it);b.appendChild(im);
+          var sp=el("span");sp.appendChild(el("b","",(topIds.indexOf(it.id)>=0?"🏆 ":"")+(it.thumbTitle||it.id)));sp.appendChild(el("br"));
+          var cat=(d.categories||[]).filter(function(c){return c.id===it.category})[0];
+          sp.appendChild(document.createTextNode(it.id+"｜"+(cat?cat.name:"未分類")+"｜觀看 "+(it.views||0).toLocaleString()+(it.ctr==null?"｜CTR 待補":"｜CTR "+it.ctr)));b.appendChild(sp);
+          b.addEventListener("click",function(){exSel=it.id;exDetail()});grid.appendChild(b);
+        });
+        exDetail();
+      }
+      function exDetail(){
+        var box=$("exLibDetail"),it=exSel&&exData.items.filter(function(x){return x.id===exSel})[0];box.textContent="";
+        if(!it){box.hidden=true;return}box.hidden=false;
+        var im=el("img");im.alt=it.thumbTitle||it.id;im.src=exThumb(it,"hqdefault");box.appendChild(im);
+        var dl=el("dl"),f=it.fields||{};
+        [["主標",it.thumbTitle],["鉤子",f.hook],["主角佔比",f.subjectShare],["表情視線",f.faceGaze],["標籤層數",f.labelLayers],["片名與主標",f.titleRelation],["為什麼有效",f.whyWorks],["不要學什麼",f.dontCopy],["A/B 結果",(it.ab&&it.ab.length)?it.ab.map(function(a){return (a.result||"")+" "+(a.note||"")}).join("；"):"還沒有"]].forEach(function(r){dl.appendChild(el("dt","",r[0]));dl.appendChild(el("dd","",r[1]||"—"))});
+        box.appendChild(dl);
+        if(it.skeleton&&TEMPLATES[it.skeleton]){var bt=el("button","button secondary","套用這張的骨架（"+TEMPLATES[it.skeleton].label+"）");bt.type="button";bt.style.marginTop="8px";bt.addEventListener("click",function(){applyTemplate(it.skeleton);$("exLib").hidden=true});box.appendChild(bt)}
+        box.scrollIntoView({block:"nearest"});
+      }
+      $("exLibBtn").addEventListener("click",function(){exLoad().then(function(){$("exLib").hidden=false;exRender()}).catch(function(e){setStatus(e.message,true)})});
+      $("exLibClose").addEventListener("click",function(){$("exLib").hidden=true});
+      $("exLib").addEventListener("click",function(e){if(e.target===$("exLib"))$("exLib").hidden=true});
+      document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("exLib").hidden)$("exLib").hidden=true});
       $("deliverBtn").addEventListener("click",exportDelivery);
       function downloadLayerJson(){
         var CK=window.OneThumbCheck;if(!CK||!CK.toLayers){setStatus("檢查器還沒載入，請重新整理再試。",true);return}
@@ -2977,7 +3064,7 @@
         setStatus("已輸出圖層 JSON（不含圖片）。AI 回 patch 後用「匯入 JSON」或 AI 貼上套用，人物和底圖不會動。",false);
       }
       $("layerJsonBtn").addEventListener("click",downloadLayerJson);
-      (function keepLayerJsonBtn(tries){var a=$("jsonBtn"),b=$("layerJsonBtn");if(a&&b&&a.parentElement&&b.previousSibling!==a){var from=b.parentElement;b.className=a.className;a.parentElement.insertBefore(b,a.nextSibling);if(from&&from.classList.contains("export-bar")&&!from.children.length&&document.querySelector(".preview-panel .one-workspace-export"))from.style.setProperty("display","none","important")}if(tries<40)setTimeout(function(){keepLayerJsonBtn(tries+1)},250)})(0);
+      (function keepLayerJsonBtn(tries){var a=$("jsonBtn"),b=$("layerJsonBtn"),t=$("textPngBtn");if(a&&t&&a.parentElement&&t.parentElement!==a.parentElement){t.className=a.className;a.parentElement.insertBefore(t,a)}if(a&&b&&a.parentElement&&b.previousSibling!==a){var from=b.parentElement;b.className=a.className;a.parentElement.insertBefore(b,a.nextSibling);if(from&&from.classList.contains("export-bar")&&!from.children.length&&document.querySelector(".preview-panel .one-workspace-export"))from.style.setProperty("display","none","important")}if(tries<40)setTimeout(function(){keepLayerJsonBtn(tries+1)},250)})(0);
       ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.4.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail,
         getTitle:function(){var t=["title","subtitle","bubble1","tag1"].map(function(k){var l=textLayers[k];return l&&l.style!=="none"?String(l.text||"").replace(/\s+/g,""):""}).filter(Boolean)[0];return t||""},
         getStatus:function(){return sourceImage?"含底圖":"透明底"}});

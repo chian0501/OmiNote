@@ -1,0 +1,355 @@
+{
+ "schema": "o-ne.thumbnail-examples.v1",
+ "updated": "2026-12-20",
+ "source": "已上架長片 14 支（Notion 影片專案，觀看數＝Studio 累計至 2026-11-20）；縮圖圖片直接讀 YouTube 公開縮圖。",
+ "notes": [
+  "分類是 C貓 暫分（2026-12-20），待 Omi 確認；分類名稱、說明都可以直接改這個檔。",
+  "CTR（點閱率）待 Studio 數據補；觀看數只是初篩。",
+  "M-貓盤點是 15 支，這裡只對到 14 支（第 15 支待核對）。",
+  "上架未滿一個月的片（耶誕城、新北城市展、三妹）觀看數不能跟老片直接比。",
+  "發布後 A/B 結果寫進各片的 ab 陣列，贏輸都留。"
+ ],
+ "categories": [
+  {
+   "id": "price",
+   "name": "數字金額",
+   "note": "價格、天數、省多少當主鉤子"
+  },
+  {
+   "id": "versus",
+   "name": "二選一判決",
+   "note": "A vs B、哪個好、買哪邊"
+  },
+  {
+   "id": "unbox",
+   "name": "開箱實測",
+   "note": "買了什麼、值不值得"
+  },
+  {
+   "id": "guide",
+   "name": "景點攻略",
+   "note": "怎麼走、怎麼玩、避人潮"
+  },
+  {
+   "id": "warning",
+   "name": "警告／實測",
+   "note": "真的嗎？踩雷、環境提醒"
+  },
+  {
+   "id": "food",
+   "name": "餐飲",
+   "note": "吃什麼、免費餐廳",
+   "missing": "等 MSC 食物篇上片補"
+  },
+  {
+   "id": "port",
+   "name": "港口下船",
+   "note": "下島、靠港行程",
+   "missing": "等 MSC 下島篇上片補"
+  },
+  {
+   "id": "room",
+   "name": "房型",
+   "note": "艙房開箱",
+   "missing": "MSC 三集補不到；等日後房型影片或另議"
+  }
+ ],
+ "top5": {
+  "ids": [
+   "25CRU-01-1",
+   "26JP-01-1",
+   "26TW-04-2",
+   "26CRU-02-1",
+   "26TW-04-1"
+  ],
+  "traits": [
+   "主鉤子是一個大數字或一句二選一問句（前 2 名都是數字：2900、$0）",
+   "大標一組、最多兩行，奶油白粗字＋深咖啡描邊＋金黃重點字，放畫面上半中間",
+   "兩人真人入鏡、合計約 1/5～1/4 畫面、放下方或側邊，看鏡頭或用手指帶視線",
+   "真實場景或商品實物當背景，一看就知道在哪、賣什麼",
+   "小標 1～2 組就好；有抽獎時放一個抽獎角標，其他資訊交給片名"
+  ]
+ },
+ "items": [
+  {
+   "id": "25CRU-01-1",
+   "videoId": "6abRWSXEtIE",
+   "thumbTitle": "四天三夜 2900 包吃住/泊",
+   "category": "price",
+   "published": "2026-10-02",
+   "views": 45526,
+   "ctr": null,
+   "fields": {
+    "hook": "超大數字「2900」＋「包吃住」，一眼知道便宜多少",
+    "subjectShare": "約 1/4，兩人在右下",
+    "faceGaze": "兩人看鏡頭、Omi 手指向郵輪",
+    "labelLayers": "主標 1＋小標 3（探索星號、最懂台灣人、登船詳細攻略）",
+    "titleRelation": "片名講郵輪新片，主標只講價格，不重複",
+    "whyWorks": "數字大到 160×90 也看得到；藍海郵輪場景真；人臉清楚",
+    "dontCopy": "小標偏多（4 組字），再多就像傳單"
+   },
+   "skeleton": "price",
+   "ab": []
+  },
+  {
+   "id": "26JP-01-1",
+   "videoId": "yD0c98X7Z78",
+   "thumbTitle": "USJ $0 無快通攻略",
+   "category": "price",
+   "published": "2026-07-05",
+   "views": 41128,
+   "ctr": null,
+   "fields": {
+    "hook": "「$0」＝不用多花錢買快通",
+    "subjectShare": "約 1/4，兩人在左中",
+    "faceGaze": "兩人看鏡頭、比 YA",
+    "labelLayers": "主標 1＋小標 2（OSAKA JAPAN、MISSION NO EXPRESS PASS）",
+    "titleRelation": "片名寫 9+2 設施，主標改講 $0，互補",
+    "whyWorks": "$0 是最短的數字鉤子；園區地標（城堡、瑪利歐）一看就懂在哪",
+    "dontCopy": "英文小字在手機看不清，只當裝飾"
+   },
+   "skeleton": "price",
+   "ab": []
+  },
+  {
+   "id": "26TW-04-2",
+   "videoId": "8avl1H8knxo",
+   "thumbTitle": "日本缺貨款 台灣買到了?!",
+   "category": "unbox",
+   "published": "2026-11-07",
+   "views": 26347,
+   "ctr": null,
+   "fields": {
+    "hook": "稀缺＋驚訝：日本缺貨、台灣竟然買得到",
+    "subjectShare": "約 1/6，兩人在左下",
+    "faceGaze": "兩人看鏡頭、手指商品",
+    "labelLayers": "主標 1＋角標 2（3COINS 南西店開箱、留言抽台灣限定款）",
+    "titleRelation": "片名寫南西店開箱，主標講缺貨款，不重複",
+    "whyWorks": "商品實物排一排；問句結尾讓人想點；抽獎角標加分",
+    "dontCopy": "人物偏小，兩人表情不夠大"
+   },
+   "skeleton": "unbox",
+   "ab": []
+  },
+  {
+   "id": "26CRU-02-1",
+   "videoId": "gCKkjaRNlTU",
+   "thumbTitle": "第一次選哪艘？麗星 vs MSC",
+   "category": "versus",
+   "published": "2026-10-31",
+   "views": 24357,
+   "ctr": null,
+   "fields": {
+    "hook": "新手痛點問句＋二選一",
+    "subjectShare": "約 1/4，兩人在中下",
+    "faceGaze": "兩人看同一邊、手指郵輪帶視線",
+    "labelLayers": "主標 1＋對決條 1＋QA 標 1＋右側問題 3＋抽獎 1",
+    "titleRelation": "片名寫實際體驗比較，主標改成觀眾自己的問題",
+    "whyWorks": "兩艘船左右對照、紅藍對比一眼懂；兩人手指帶視線",
+    "dontCopy": "右側三個問題小字＋抽獎卡，元素偏多"
+   },
+   "skeleton": "vs",
+   "ab": []
+  },
+  {
+   "id": "26TW-04-1",
+   "videoId": "MJ8X5-t5hSg",
+   "thumbTitle": "3COINS 開箱 11 件實買心得",
+   "category": "unbox",
+   "published": "2026-09-17",
+   "views": 22351,
+   "ctr": null,
+   "fields": {
+    "hook": "品牌名＋件數＋「神器還是智商稅？」二選一",
+    "subjectShare": "約 1/5，兩人在左上",
+    "faceGaze": "Omi 皺眉看鏡頭、涅特手指",
+    "labelLayers": "主標 1＋小標 1＋爆炸框 1",
+    "titleRelation": "片名寫用後評價，主標寫件數，爆炸框問值不值",
+    "whyWorks": "商品去背排開、清楚；爆炸框問句製造好奇",
+    "dontCopy": "主標兩行都很長，160×90 只剩品牌名"
+   },
+   "skeleton": "unbox",
+   "ab": []
+  },
+  {
+   "id": "26JP-01-3",
+   "videoId": "Z4ad3eAkaLU",
+   "thumbTitle": "大阪 5 天 4 夜 NT$1,100/泊",
+   "category": "price",
+   "published": "2026-08-08",
+   "views": 17334,
+   "ctr": null,
+   "fields": {
+    "hook": "住宿價格數字",
+    "subjectShare": "約 1/4，兩人在右下",
+    "faceGaze": "涅特看鏡頭、Omi 撐傘看旁邊",
+    "labelLayers": "主標 2 行＋小標 1（雨天神級景點）",
+    "titleRelation": "片名寫夜衝大阪城、暴雨改道，主標只講住宿價",
+    "whyWorks": "數字鉤子；燒肉、雨傘點出內容",
+    "dontCopy": "兩行大標＋括號（含早餐）字太多"
+   },
+   "skeleton": "price",
+   "ab": []
+  },
+  {
+   "id": "26TW-02-1",
+   "videoId": "pM_NBMVn5tg",
+   "thumbTitle": "台灣買？vs 日本買？",
+   "category": "versus",
+   "published": "2026-09-08",
+   "views": 13616,
+   "ctr": null,
+   "fields": {
+    "hook": "同款日台價差二選一",
+    "subjectShare": "約 1/5，兩人在中間",
+    "faceGaze": "兩人互看、驚訝",
+    "labelLayers": "主標 1＋價格卡 2＋角標 3（85 折後、留言抽、試營運首日）",
+    "titleRelation": "片名寫台灣首店實測，主標寫二選一",
+    "whyWorks": "左右國旗＋價格卡對照很清楚",
+    "dontCopy": "角標和小字太多，手機看像傳單"
+   },
+   "skeleton": "vs",
+   "ab": []
+  },
+  {
+   "id": "26TW-01-1",
+   "videoId": "7jxl8AZd5J0",
+   "thumbTitle": "台灣人無感伴手禮 外國人卻當寶原因？",
+   "category": "unbox",
+   "published": "2026-08-31",
+   "views": 8087,
+   "ctr": null,
+   "fields": {
+    "hook": "反差：台灣人無感、外國人當寶",
+    "subjectShare": "約 1/5，兩人在右",
+    "faceGaze": "兩人手指購物車、看鏡頭",
+    "labelLayers": "主標 2 行＋小標 2（開箱、直擊 TOP5）＋下方問句",
+    "titleRelation": "片名寫九份開箱，主標寫反差原因",
+    "whyWorks": "購物車實物＋問號格讓人好奇",
+    "dontCopy": "主標兩行 + 下方問句太長，三組字搶眼"
+   },
+   "skeleton": "unbox",
+   "ab": []
+  },
+  {
+   "id": "26CRU-01-2",
+   "videoId": "9tnMZMU5Zlk",
+   "thumbTitle": "智商稅？還是神物！",
+   "category": "unbox",
+   "published": "2026-10-17",
+   "views": 6907,
+   "ctr": null,
+   "fields": {
+    "hook": "值不值得二選一",
+    "subjectShare": "約 1/5，兩人在右下",
+    "faceGaze": "兩人看鏡頭、手指商品",
+    "labelLayers": "主標 1＋小標 3＋商品標 2＋抽獎條 1",
+    "titleRelation": "片名寫開箱戰利品，主標跟 26TW-04-1 的爆炸框同一句",
+    "whyWorks": "米色底乾淨；商品去背",
+    "dontCopy": "鉤子跟 3COINS 開箱重複；小字多；點閱率偏低（待 Studio 核）"
+   },
+   "skeleton": "unbox",
+   "ab": []
+  },
+  {
+   "id": "26JP-01-2",
+   "videoId": "cBh0Yobs2Eo",
+   "thumbTitle": "只花 $310 玩京都 6 大景點",
+   "category": "price",
+   "published": "2026-07-24",
+   "views": 6473,
+   "ctr": null,
+   "fields": {
+    "hook": "金額＋景點數",
+    "subjectShare": "約 1/6，兩人在下中",
+    "faceGaze": "兩人看鏡頭、比手勢",
+    "labelLayers": "主標 2 行＋小標 1＋任務條＋HP 條＋票卡",
+    "titleRelation": "片名寫京阪一日券，主標寫花多少",
+    "whyWorks": "數字鉤子＋鳥居、竹林一看就懂京都",
+    "dontCopy": "遊戲 UI（QUEST、HP 條、票卡）太多，搶主標"
+   },
+   "skeleton": "price",
+   "ab": []
+  },
+  {
+   "id": "26TW-09-1",
+   "videoId": "f1L-ovVHK94",
+   "thumbTitle": "卡娜赫拉也來新北耶誕城了?!",
+   "category": "guide",
+   "published": "2026-11-29",
+   "views": 2056,
+   "ctr": null,
+   "fields": {
+    "hook": "聯名角色＋驚訝問句",
+    "subjectShare": "約 1/6，兩人在右下",
+    "faceGaze": "兩人看鏡頭、比 YA",
+    "labelLayers": "主標 2 行＋地點標 1",
+    "titleRelation": "片名寫怎麼走最順，主標寫聯名",
+    "whyWorks": "夜景燈海、角色地標辨識度高",
+    "dontCopy": "上架未滿一個月，觀看數不可跟老片比"
+   },
+   "skeleton": "event",
+   "ab": []
+  },
+  {
+   "id": "26TW-08-1",
+   "videoId": "bMg7RpDpHdw",
+   "thumbTitle": "以為很無聊？結果超好玩",
+   "category": "guide",
+   "published": "2026-11-21",
+   "views": 1771,
+   "ctr": null,
+   "fields": {
+    "hook": "反差：以為無聊 → 超好玩",
+    "subjectShare": "約 1/4，兩人在右下",
+    "faceGaze": "兩人看鏡頭（自拍）",
+    "labelLayers": "主標 2 行＋小標 1＋地點 1＋對話框 1＋小圖 2",
+    "titleRelation": "片名寫免費玩、集章，主標寫反差",
+    "whyWorks": "反差句好懂；室內彩色場景",
+    "dontCopy": "沒寫地點名稱，外地人不知道是哪；上架未滿一個月"
+   },
+   "skeleton": "travel",
+   "ab": []
+  },
+  {
+   "id": "26TW-05-1",
+   "videoId": "TWlWkjWvrHs",
+   "thumbTitle": "真的不塞嗎？淡江大橋",
+   "category": "warning",
+   "published": "2026-09-27",
+   "views": 833,
+   "ctr": null,
+   "fields": {
+    "hook": "質疑問句「真的不塞嗎？」",
+    "subjectShare": "約 1/4，兩人在車內",
+    "faceGaze": "兩人看鏡頭、手指",
+    "labelLayers": "主標 1＋小標 2（淡江大橋、連假開車實測）＋抽獎角標＋導航 UI",
+    "titleRelation": "片名寫實測，主標寫問句",
+    "whyWorks": "真實車內＋大橋夕陽",
+    "dontCopy": "題目地區性強；導航 UI 小字多"
+   },
+   "skeleton": "travel",
+   "ab": []
+  },
+  {
+   "id": "26TW-07-1",
+   "videoId": "S1I_LeMqu0A",
+   "thumbTitle": "天崩開局 350 里路 救安樂死小貓",
+   "category": null,
+   "published": "2026-12-12",
+   "views": 434,
+   "ctr": null,
+   "fields": {
+    "hook": "故事開局＋救援",
+    "subjectShare": "貓為主角約 1/3，兩人在中下",
+    "faceGaze": "兩人看鏡頭、擔心表情",
+    "labelLayers": "主標 2 行＋小標 1＋對話框 1",
+    "titleRelation": "片名寫三妹紀錄，主標寫故事鉤子",
+    "whyWorks": "貓臉大、情緒明確",
+    "dontCopy": "不在 8 類（貓咪支線），待 Omi 歸類；上架一週內"
+   },
+   "skeleton": "omi",
+   "ab": []
+  }
+ ]
+}
