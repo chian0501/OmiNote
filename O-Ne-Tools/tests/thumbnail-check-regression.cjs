@@ -177,12 +177,12 @@ for (const [x, y, why] of [[205, 500, '太靠邊'], [1700, 80, '角標'], [1700,
   assert.throws(() => C.check({ schema: 'o-ne.project-package.v1', tool_id: 'move-card', data: {} }), /不是縮圖品牌框/);
 }
 
-// 13. applyPatch 不改到原物件；第一步只收 update
+// 13. applyPatch 不改到原物件；op 寫錯、layerId 寫錯要擋
 {
   const s = base(); const before = JSON.stringify(s);
   C.applyPatch(s, [{ op: 'update', layerId: 'title', set: { x: 800 } }]);
   assert.equal(JSON.stringify(s), before, 'applyPatch 要回傳新物件');
-  assert.throws(() => C.applyPatch(s, [{ op: 'remove', layerId: 'tag1' }]), /只支援 op "update"/);
+  assert.throws(() => C.applyPatch(s, [{ op: 'delete', layerId: 'tag1' }]), /op 只能是/);
   assert.throws(() => C.applyPatch(s, [{ op: 'update', layerId: 'nope', set: {} }]), /不認得 layerId/);
 }
 
@@ -252,6 +252,121 @@ for (const [x, y, why] of [[205, 500, '太靠邊'], [1700, 80, '角標'], [1700,
   const hit = rep.warnings.filter(e => e.rule === 'subjectArea');
   assert.equal(hit.length, 1, JSON.stringify(rep));
   assert.equal(rep.errors.filter(e => e.rule === 'subjectArea').length, 0);
+}
+
+// ---------- 第三步：圖層 JSON＋patch ----------
+function full() {
+  const s = base();
+  s.fields = { zoom: '100', positionX: '0', positionY: '0', backgroundColor: '#151a23', cornerText: '', cornerTextColor: '#fdf3e7' };
+  s.textLayers = Object.assign(JSON.parse(JSON.stringify(C.TEXT_DEFAULTS)), s.textLayers);
+  s.subjects = [{ scale: 80, x: 1350, y: 600, front: false, rot: 0, flip: false, outline: 0 }, null, null, { scale: 20, x: 640, y: 420, front: false, rot: 15, flip: false, outline: 0, sticker: 'emo-sweat' }];
+  s.subject = JSON.parse(JSON.stringify(s.subjects[0]));
+  s.activity = { on: false, scale: 40, x: 1500, y: 700, badge: '抽獎', rot: 0, flip: false, outline: 0, bdx: 0, bdy: 0, bscale: 100, brot: -8, circle: false };
+  return s;
+}
+
+// 19. 圖層 JSON：順序固定 背景→主體→字→活動→框；轉過去再轉回來不掉東西；未知欄位、kind、id 要擋
+{
+  const s = full();
+  const doc = C.toLayers(s);
+  assert.equal(doc.schema, C.LAYERS_SCHEMA);
+  assert.deepEqual([...new Set(doc.layers.map(l => l.kind))], ['background', 'subject', 'text', 'activity', 'frame']);
+  assert.deepEqual(doc.layers.filter(l => l.kind === 'subject').map(l => l.id), ['subject1', 'subject4'], '空格（null）不列');
+  const back = C.fromLayers(JSON.parse(JSON.stringify(doc)));
+  delete back.layers;
+  assert.deepEqual(back, s, '圖層 JSON 轉回存檔要一模一樣');
+  assert.deepEqual(C.toLayers(back), doc, '再轉一次也一樣');
+  assert.equal(C.check(doc, META).errors.filter(e => e.rule === 'stackOrder').length, 0, '圖層 JSON 直接丟檢查器要能過');
+  const bad = JSON.parse(JSON.stringify(doc)); bad.layers[1].colour = 'red';
+  assert.throws(() => C.fromLayers(bad), e => e.detail && e.detail.layerId === 'subject1' && e.detail.field === 'colour');
+  const bad2 = JSON.parse(JSON.stringify(doc)); bad2.layers.push({ id: 'arrow', kind: 'shape' });
+  assert.throws(() => C.fromLayers(bad2), /kind 不認得/);
+  const bad3 = JSON.parse(JSON.stringify(doc)); bad3.layers.push({ id: 'title', kind: 'text', text: 'x' });
+  assert.throws(() => C.fromLayers(bad3), /重複/);
+  const bad4 = JSON.parse(JSON.stringify(doc)); bad4.extra = 1;
+  assert.throws(() => C.fromLayers(bad4), /不認得欄位「extra」/);
+  // 順序被改亂，檢查器要抓到
+  const swapped = JSON.parse(JSON.stringify(doc)); swapped.layers.push(swapped.layers.splice(1, 1)[0]);
+  assert.equal(C.check(swapped, META).errors.filter(e => e.rule === 'stackOrder').length, 1);
+}
+
+// 20. 四種 op：update／add／move／remove，丟什麼格式回什麼格式
+{
+  const s = full();
+  let out = C.applyPatch(s, { schema: C.PATCH_SCHEMA, patches: [
+    { op: 'add', kind: 'tag', set: { text: '免排隊', boxColor: 'teal' } },
+    { op: 'add', kind: 'bubble', set: { text: '真的假的', shape: 'shout' } },
+    { op: 'add', kind: 'sticker', set: { sticker: 'emo-exclaim', x: 1180, y: 300 } },
+    { op: 'move', layerId: 'title', dx: 40, dy: -10 },
+    { op: 'move', layerId: 'subject1', x: 1400 },
+    { op: 'update', layerId: 'background', set: { positionX: '10' } },
+    { op: 'remove', layerId: 'tag1' },
+    { op: 'add', layerId: 'activity', set: { badge: '抽好禮' } }
+  ] });
+  assert.equal(out.textLayers.tag2.text, '免排隊', 'tag1 有字，add tag 要找下一個空的 tag2');
+  assert.equal(out.textLayers.tag2.style, 'A', '有字沒寫樣式用 A');
+  assert.equal(out.textLayers.tag2.size, 66, '沒寫的欄位用工具預設');
+  assert.equal(out.textLayers.bubble1.shape, 'shout');
+  assert.equal(out.subjects[4].sticker, 'emo-exclaim', '圖案從第 4 格以後找空格（第 4 格有人用 → 第 5 格）');
+  assert.equal(out.subjects[1], null, '第 2、3 格留給人物，圖案不佔');
+  assert.equal(out.textLayers.title.x, 740); assert.equal(out.textLayers.title.y, 190);
+  assert.equal(out.subjects[0].x, 1400); assert.equal(out.subjects[0].y, 600, '只給 x 就只動 x');
+  assert.equal(out.fields.positionX, '10');
+  assert.equal(out.textLayers.tag1.style, 'none'); assert.equal(out.textLayers.tag1.text, '');
+  assert.equal(out.activity.on, true); assert.equal(out.activity.badge, '抽好禮');
+  out = C.applyPatch(out, [{ op: 'remove', layerId: 'subject4' }, { op: 'remove', layerId: 'activity' }]);
+  assert.equal(out.subjects[3], null); assert.equal(out.activity.on, false);
+  // 圖層 JSON、專案包進去，原格式出來
+  const doc = C.applyPatch(C.toLayers(s), [{ op: 'update', layerId: 'title', set: { text: '新標題' } }]);
+  assert.equal(doc.schema, C.LAYERS_SCHEMA); assert.equal(doc.layers.find(l => l.id === 'title').text, '新標題');
+  const pkg = { schema: 'o-ne.project-package.v1', tool_id: 'thumbnail-frame', assets: [{ input_key: 'id:fileInput', zip_path: 'assets/bg.png' }], data: s };
+  const pkg2 = C.applyPatch(pkg, [{ op: 'update', layerId: 'tag1', set: { text: '改了' } }]);
+  assert.equal(pkg2.schema, 'o-ne.project-package.v1'); assert.deepEqual(pkg2.assets, pkg.assets, '專案包的圖片清單不動');
+  assert.equal(pkg2.data.textLayers.tag1.text, '改了'); assert.equal(pkg.data.textLayers.tag1.text, '出發必看', '原專案包不被改');
+}
+
+// 21. 寫錯要擋，錯誤帶 第幾個／layerId／欄位／收到／應該
+{
+  const s = full();
+  const cases = [
+    [[{ op: 'update', layerId: 'title', set: { colour: 'red' } }], 'title', 'colour'],
+    [[{ op: 'update', layerId: 'subject1', set: { size: 30 } }], 'subject1', 'size'],
+    [[{ op: 'update', layerId: 'title', set: { x: 1 }, why: 'x' }], 'title', 'why'],
+    [[{ op: 'remove', layerId: 'title' }], 'title', 'op'],
+    [[{ op: 'update', layerId: 'frame', set: { cornerPosition: 'top-left' } }], 'frame', 'layerId'],
+    [[{ op: 'add', layerId: 'title', set: { text: 'x' } }], 'title', 'layerId'],
+    [[{ op: 'add', layerId: 'subject2', set: { x: 100 } }], 'subject2', 'set.sticker'],
+    [[{ op: 'update', layerId: 'subject2', set: { x: 100 } }], 'subject2', 'layerId'],
+    [[{ op: 'move', layerId: 'tag1' }], 'tag1', 'x'],
+    [[{ op: 'move', layerId: 'tag1', x: 10, dx: 5 }], 'tag1', 'dx'],
+    [[{ op: 'add', kind: 'arrow', set: {} }], null, 'kind'],
+    [[{ op: 'update', layerId: 'subject11', set: { x: 1 } }], 'subject11', 'layerId'],
+    [{ schema: 'o-ne.thumbnail-patch.v0', patches: [] }, null, 'schema'],
+    [[{ op: 'update', layerId: 'bubble1', set: { shape: 'burst' } }], 'bubble1', 'shape'],
+    [[{ op: 'add', kind: 'sticker', set: { sticker: 'emo-star' } }], 'subject5', 'sticker'],
+    [[{ op: 'update', layerId: 'title', set: { style: 'D' } }], 'title', 'style'],
+    [[{ op: 'update', layerId: 'title', set: { text: ['a', 'b'] } }], 'title', 'text']
+  ];
+  cases.forEach(([p, id, field], i) => {
+    assert.throws(() => C.applyPatch(s, p), e => {
+      assert(e.detail, '第 ' + i + ' 組要帶 detail');
+      assert.equal(e.detail.layerId, id, '第 ' + i + ' 組 layerId'); assert.equal(e.detail.field, field, '第 ' + i + ' 組 field：' + e.message);
+      return true;
+    });
+  });
+  // 標籤三個都滿了再 add tag 要擋
+  const s2 = C.applyPatch(s, [{ op: 'add', kind: 'tag', set: { text: 'a' } }, { op: 'add', kind: 'tag', set: { text: 'b' } }]);
+  assert.throws(() => C.applyPatch(s2, [{ op: 'add', kind: 'tag', set: { text: 'c' } }]), /都在用了/);
+}
+
+// 22. 連改 5 次標題，人物、底圖、圖案一個數字都不動
+{
+  let s = full(); const keep = JSON.stringify({ subjects: s.subjects, fields: s.fields, mode: s.mode, activity: s.activity });
+  ['大阪 USJ 攻略', '人少又便宜？', '免排隊秘技', '一日玩到飽', '出發前必看'].forEach(t => {
+    s = C.applyPatch(s, [{ op: 'update', layerId: 'title', set: { text: t } }]);
+    assert.equal(JSON.stringify({ subjects: s.subjects, fields: s.fields, mode: s.mode, activity: s.activity }), keep, '改標題「' + t + '」動到人物或底圖');
+  });
+  assert.equal(s.textLayers.title.text, '出發前必看');
 }
 
 console.log('thumbnail-check-regression: all checks passed');

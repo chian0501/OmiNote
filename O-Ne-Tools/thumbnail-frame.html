@@ -923,6 +923,7 @@
           <button id="deliverBtn" class="export-button secondary" type="button" title="上傳 YouTube 用：1280×720、小於 2MB">交付圖 1280×720</button>
           <button id="layersBtn" class="export-button secondary layers-btn" type="button" title="背景／主體／字／活動／框各一張透明 PNG，加一張合成圖">分層 PNG</button>
           <button id="jsonBtn" class="export-button secondary" type="button">輸出設定 JSON</button>
+          <button id="layerJsonBtn" class="export-button secondary" type="button" title="由下往上的圖層表（背景→主體→字→活動→框），給 AI 看了寫 patch 回來改">輸出圖層 JSON（給 AI 改）</button>
           <div id="status" class="status" aria-live="polite">品牌框載入中…</div>
         </div>
       </section>
@@ -961,7 +962,7 @@
   </div>
 
   <script src="./edit-backup-v1.js?v=1312"></script>
-  <script src="./thumbnail-check-v1.js?v=1"></script>
+  <script src="./thumbnail-check-v1.js?v=3"></script>
   <script>
     (function(){
       "use strict";
@@ -2011,7 +2012,7 @@
           });
           loadLayerFields();
         }
-        (function(){var list=Array.isArray(snapshot.subjects)?snapshot.subjects:[snapshot.subject];subjects.forEach(function(sj,i){var v=list[i];if(v){sj.scale=Number(v.scale);sj.x=Number(v.x);sj.y=Number(v.y);sj.front=Boolean(v.front);sj.rot=clampNum(Number(v.rot)||0,-180,180);sj.flip=Boolean(v.flip);sj.outline=clampNum(Number(v.outline)||0,0,40);if(v.sticker&&STICKERS[v.sticker]){if(sj.sticker!==v.sticker||!sj.image)loadStickerInto(i,v.sticker);}}else if(snapshot.subject||snapshot.subjects){sj.scale=100;sj.x=SUBJECT_X[i];sj.y=540;sj.front=false;sj.rot=0;sj.flip=false;sj.outline=0}});if(typeof syncSubjectFields==="function")syncSubjectFields()})();
+        (function(){var list=Array.isArray(snapshot.subjects)?snapshot.subjects:[snapshot.subject];subjects.forEach(function(sj,i){var v=list[i];if(v){sj.scale=Number(v.scale);sj.x=Number(v.x);sj.y=Number(v.y);sj.front=Boolean(v.front);sj.rot=clampNum(Number(v.rot)||0,-180,180);sj.flip=Boolean(v.flip);sj.outline=clampNum(Number(v.outline)||0,0,40);if(v.sticker&&STICKERS[v.sticker]){if(sj.sticker!==v.sticker||!sj.image)loadStickerInto(i,v.sticker);}}else if(snapshot.subject||snapshot.subjects){sj.scale=100;sj.x=SUBJECT_X[i];sj.y=540;sj.front=false;sj.rot=0;sj.flip=false;sj.outline=0}});if(patchClearSlots){patchClearSlots.forEach(function(i){var sj=subjects[i];sj.image=null;sj.blob=null;sj.name="";sj.sticker=""});patchClearSlots=null;if(typeof imgSel!=="undefined")imgSel=null}if(typeof syncSubjectFields==="function")syncSubjectFields()})();
         if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge),rot:clampNum(Number(snapshot.activity.rot)||0,-180,180),flip:Boolean(snapshot.activity.flip),outline:clampNum(Number(snapshot.activity.outline)||0,0,40),bdx:clampNum(Number(snapshot.activity.bdx)||0,-8000,8000),bdy:clampNum(Number(snapshot.activity.bdy)||0,-8000,8000),bscale:clampNum(Number(snapshot.activity.bscale)||100,30,250),brot:snapshot.activity.brot===undefined?-8:clampNum(Number(snapshot.activity.brot)||0,-180,180),circle:Boolean(snapshot.activity.circle)};syncActivityFields()}
         else syncActivityFields();
         updateLabels();updateCornerControls();syncDownloadState();draw();
@@ -2022,7 +2023,25 @@
         LAYER_ORDER.forEach(function(k){var l=src[k];if(!l||typeof l!=="object"){out[k]=JSON.parse(JSON.stringify(DEFAULT_LAYERS[k]));return}var d=JSON.parse(JSON.stringify(DEFAULT_LAYERS[k]));Object.keys(l).forEach(function(f){d[f]=l[f]});if(typeof d.text!=="string")d.text=String(d.text==null?"":d.text);if(!src[k].style)d.style=d.text.trim()?"A":"none";out[k]=d});
         return out;
       }
+      // AI 改稿：patch（o-ne.thumbnail-patch.v1 或直接一個陣列）只動寫到的圖層，人物、底圖照舊；圖層 JSON 整份換（施工第三步）
+      var patchClearSlots=null;
+      function patchBase(){var snap=thumbnailSnapshot();snap.subjects=snap.subjects.map(function(v,i){return subjects[i].image?v:null});snap.subject=snap.subjects[0]||undefined;if(!snap.subject)delete snap.subject;return snap}
+      function patchErrorText(e){var d=e&&e.detail;return e.message+(d&&d.field&&e.message.indexOf(d.field)<0?"（欄位 "+d.field+"）":"")}
+      function importAiEdit(payload){
+        var CK=window.OneThumbCheck;if(!CK||!CK.applyPatch)throw new Error("檢查器還沒載入，請重新整理再試。");
+        var base=patchBase(),out;
+        try{out=payload.schema===CK.LAYERS_SCHEMA?CK.fromLayers(payload):CK.applyPatch(base,payload)}catch(e){throw new Error(patchErrorText(e))}
+        delete out.layers;
+        if(payload.schema===CK.LAYERS_SCHEMA){var has={};(payload.layers||[]).forEach(function(l){if(l)has[l.kind]=true});out.fields=Object.assign({},base.fields,out.fields);if(!has.background)out.mode=base.mode;if(!has.frame){out.cornerContent=base.cornerContent;out.cornerPosition=base.cornerPosition}if(!has.activity&&base.activity)out.activity=base.activity}
+        var list=Array.isArray(out.subjects)?out.subjects:[],clear=[];
+        subjects.forEach(function(sj,i){if(sj.image&&!list[i])clear.push(i)});
+        out.subjects=subjects.map(function(_,i){return list[i]||null});
+        validateThumbnailSnapshot(out);
+        patchClearSlots=clear;setTimeout(function(){patchClearSlots=null},0);
+        return out;
+      }
       function importThumbnail(payload){
+        if(Array.isArray(payload)||(payload&&(payload.schema==="o-ne.thumbnail-patch.v1"||payload.schema==="o-ne.thumbnail-layers.v1")))return importAiEdit(payload);
         if(!payload||payload.component_id!=="THUMBNAIL-FRAME"||typeof payload.schema!=="string"||payload.schema.indexOf("o-ne.thumbnail-frame.ready.")!==0)throw new Error("這不是縮圖品牌框設定 JSON。");
         // AI 常常只寫字層：沒寫底圖擺放或角標，就沿用畫面現在的設定，不報錯（12-07 稽核）
         var cur=thumbnailSnapshot(),si=Object.assign({mode:cur.mode,zoom_percent:Number(cur.fields.zoom),position_x:Number(cur.fields.positionX),position_y:Number(cur.fields.positionY),background_color:cur.fields.backgroundColor},payload.source_image||{}),
@@ -2823,6 +2842,16 @@
       $("projectInput").addEventListener("change",function(e){openProject(e.target.files[0]).catch(function(){});e.target.value=""});
       $("layersBtn").addEventListener("click",exportLayers);
       $("deliverBtn").addEventListener("click",exportDelivery);
+      function downloadLayerJson(){
+        var CK=window.OneThumbCheck;if(!CK||!CK.toLayers){setStatus("檢查器還沒載入，請重新整理再試。",true);return}
+        var doc=CK.toLayers(patchBase());
+        var url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:"application/json"}));
+        var link=document.createElement("a");link.href=url;link.download="O-Ne_縮圖圖層_"+fileStamp()+".json";link.click();
+        setTimeout(function(){URL.revokeObjectURL(url)},1200);
+        setStatus("已輸出圖層 JSON（不含圖片）。AI 回 patch 後用「匯入 JSON」或 AI 貼上套用，人物和底圖不會動。",false);
+      }
+      $("layerJsonBtn").addEventListener("click",downloadLayerJson);
+      (function keepLayerJsonBtn(tries){var a=$("jsonBtn"),b=$("layerJsonBtn");if(a&&b&&a.parentElement&&b.previousSibling!==a){var from=b.parentElement;b.className=a.className;a.parentElement.insertBefore(b,a.nextSibling);if(from&&from.classList.contains("export-bar")&&!from.children.length&&document.querySelector(".preview-panel .one-workspace-export"))from.style.setProperty("display","none","important")}if(tries<40)setTimeout(function(){keepLayerJsonBtn(tries+1)},250)})(0);
       ONEEditBackup.mount({id:"thumbnail-frame",generatorVersion:"V1.4.0_20261130",host:document.querySelector("aside"),imageNote:true,capture:thumbnailSnapshot,apply:applyThumbnailSnapshot,fromJSON:importThumbnail,
         getTitle:function(){var t=["title","subtitle","bubble1","tag1"].map(function(k){var l=textLayers[k];return l&&l.style!=="none"?String(l.text||"").replace(/\s+/g,""):""}).filter(Boolean)[0];return t||""},
         getStatus:function(){return sourceImage?"含底圖":"透明底"}});
