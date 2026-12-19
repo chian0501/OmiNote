@@ -109,14 +109,46 @@
     if (/[A-Z0-9]/.test(ch)) return 0.62;
     return 0.55;
   }
-  function lineWidth(line, size, layer) {
-    var hl = String(layer.highlight || '').trim(), hs = hotScale(layer), w = 0, i = 0;
-    while (i < line.length) {
-      if (hl && line.indexOf(hl, i) === i) { for (var j = 0; j < hl.length; j++) w += charWidth(hl[j]) * size * hs; i += hl.length; continue; }
-      w += charWidth(line[i]) * size; i++;
-    }
-    return w;
+  // 局部改字（第四步）：把字層切成「行 → 段」，每段標出是不是重點字、套到哪一段 spans。
+  // spans 的 start／end 是 layer.text 原字串的位置（含換行字元），行首行尾空白不畫但照算位置。工具畫字和這裡估框共用這一支。
+  function validSpans(layer) {
+    var len = String(layer && layer.text || '').length;
+    return (Array.isArray(layer && layer.spans) ? layer.spans : []).filter(function (sp) {
+      return sp && Number.isInteger(Number(sp.start)) && Number.isInteger(Number(sp.end)) && Number(sp.start) >= 0 && Number(sp.end) > Number(sp.start) && Number(sp.start) < len;
+    });
   }
+  function segmentLines(layer, hl) {
+    var raw = String(layer && layer.text || ''), out = [], pos = 0, spans = validSpans(layer);
+    hl = hl == null ? String(layer && layer.highlight || '').trim() : String(hl || '');
+    raw.split(/\r?\n/).forEach(function (piece, n, all) {
+      var start = pos; pos += piece.length + (raw.charAt(pos + piece.length) === '\r' ? 2 : 1);
+      var text = piece.trim(); if (!text) return;
+      var off = start + piece.indexOf(text), hot = [];
+      for (var i = 0; i < text.length; i++) hot[i] = false;
+      if (hl) { var k = 0, idx; while ((idx = text.indexOf(hl, k)) >= 0) { for (var j = 0; j < hl.length; j++) hot[idx + j] = true; k = idx + hl.length; } }
+      var segs = [];
+      for (var c = 0; c < text.length; c++) {
+        var at = off + c, sp = null;
+        spans.forEach(function (x) { if (at >= Number(x.start) && at < Number(x.end)) sp = x; });
+        var last = segs[segs.length - 1];
+        if (last && last.hot === hot[c] && last.span === sp) last.text += text[c];
+        else segs.push({ text: text[c], start: at, hot: hot[c], span: sp });
+      }
+      out.push({ text: text, offset: off, segs: segs });
+    });
+    return out.slice(0, 2);
+  }
+  function segScale(seg, hs) {
+    if (seg.span && seg.span.scale !== undefined) { var v = Number(seg.span.scale); if (isFinite(v)) return Math.max(50, Math.min(200, v)) / 100; }
+    return seg.hot ? hs : 1;
+  }
+  function lineWidth(line, size, layer) {
+    var hs = hotScale(layer), row = null;
+    segmentLines(layer).forEach(function (r) { if (r.text === line && !row) row = r; });
+    if (!row) row = { segs: [{ text: line, hot: false, span: null }] };
+    return row.segs.reduce(function (w, seg) { var sc = segScale(seg, hs); for (var j = 0; j < seg.text.length; j++) w += charWidth(seg.text[j]) * size * sc; return w; }, 0);
+  }
+  function lineScaleOf(row, hs) { return row.segs.reduce(function (m, seg) { return Math.max(m, segScale(seg, hs)); }, 1); }
   // 跟 thumbnail-frame.html baseLayerSpec 的留白一致（只估外框，不畫）
   function specPad(key, layer) {
     var s = num(layer.size, 60), k = kindOf(key), boxOff = layer.frame && layer.frame.box === false;
@@ -140,7 +172,7 @@
     var s = num(layer.size, 60), p = specPad(key, layer), hl = String(layer.highlight || '').trim(), hs = hotScale(layer);
     var widths = lines.map(function (l) { return lineWidth(l, s, layer); });
     var textW = Math.max.apply(null, widths);
-    var textH = lines.reduce(function (sum, l) { return sum + p.lh * ((hs > 1 && hl && l.indexOf(hl) >= 0) ? hs : 1); }, 0);
+    var textH = segmentLines(layer).reduce(function (sum, r) { return sum + p.lh * lineScaleOf(r, hs); }, 0);
     var bw = textW + p.padX * 2 + p.lead, bh = textH + p.padY * 2;
     var x = num(layer.x, 0), y = num(layer.y, 0), align = layer.align || 'center';
     var left = align === 'left' ? x : align === 'center' ? x - bw / 2 : x - bw;
@@ -762,7 +794,7 @@
     RULES_VERSION: RULES_VERSION, LAYERS_SCHEMA: LAYERS_SCHEMA, PATCH_SCHEMA: PATCH_SCHEMA, CI: CI, DEFAULT_RULES: DEFAULT_RULES,
     LAYER_ORDER: LAYER_ORDER, LAYER_FIELDS: LAYER_FIELDS, SUBJECT_FIELDS: SUBJECT_FIELDS, ACTIVITY_FIELDS: ACTIVITY_FIELDS, TEXT_DEFAULTS: TEXT_DEFAULTS, STICKER_IDS: STICKER_IDS,
     check: check, applyPatch: applyPatch, toLayers: toLayers, fromLayers: fromLayers, patchesOf: patchesOf, autoFix: autoFix,
-    estimateBox: estimateBox, unionArea: unionArea, normalizeSnapshot: normalizeSnapshot
+    estimateBox: estimateBox, unionArea: unionArea, segmentLines: segmentLines, segScale: segScale, normalizeSnapshot: normalizeSnapshot
   };
 }));
 

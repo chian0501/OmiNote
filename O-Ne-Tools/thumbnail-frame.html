@@ -31,6 +31,9 @@
     .segmented.bubble-shapes{grid-template-columns:repeat(4,1fr)}
     .segmented.bubble-tails{grid-template-columns:repeat(4,1fr);height:auto}
     .segmented.hot-colors{grid-template-columns:repeat(5,1fr)}
+    .span-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.segmented.span-modes{grid-template-columns:repeat(3,auto)}.segmented.span-colors{grid-template-columns:repeat(6,1fr)}
+    .span-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.span-actions button{min-height:32px;border-radius:8px;border:1px solid #2f5866;background:#13232d;color:#e9f4f2;font-weight:800;padding:0 10px;cursor:pointer}.span-actions small{color:#9bb3b8}
+    .edit-pop .edit-bar.is-compact .eb-spans{flex:1 1 100%}.span-tools .range-row{flex:1 1 140px}
     .segmented.frame-parts{grid-template-columns:repeat(3,1fr)}
     .segmented.layout-presets{grid-template-columns:repeat(3,1fr)}
     .mini-previews{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
@@ -761,6 +764,7 @@
             <div class="eb-group eb-text" data-tab="text" title="文字（Enter 換第二行）"><label for="layerText"><span class="lb-long">文字（換行＝下一行，最多兩行）</span><span class="lb-short">文字（Enter 換第二行）</span></label><textarea id="layerText" class="field" maxlength="24" rows="2" placeholder="在這裡打這一層的字"></textarea></div>
             <div class="eb-group eb-hl" data-tab="text" id="layerHighlightRow" title="重點字"><label for="layerHighlight"><span class="lb-long">重點字（可空白）</span><span class="lb-short">重點字</span></label><input id="layerHighlight" class="field" type="text" maxlength="12" placeholder="要特別變色／變大的字"></div>
             <div class="eb-group eb-range" id="layerHotSizeRow" data-tab="text" title="重點字大小"><label for="layerHotSize"><span class="lb-long">重點字大小</span><span class="lb-short">重點字大小</span></label><div class="range-row" data-k="重點字"><input id="layerHotSize" type="range" min="50" max="200" step="5" value="100"><output id="layerHotSizeValue">100%</output></div></div>
+            <div class="eb-group eb-spans" data-tab="text" id="layerSpansRow" title="局部改字：先在文字框選字"><label><span class="lb-long">局部改字（先在上面文字框把字選起來）</span><span class="lb-short">局部改字（先選字）</span></label><div class="span-tools"><div class="segmented span-modes" role="group" aria-label="局部改字樣式"><button type="button" data-span-mode="fill" class="is-active">填色</button><button type="button" data-span-mode="whiteOutline">白框字</button><button type="button" data-span-mode="whiteBacking">白底色塊</button></div><div class="segmented span-colors sw-only" role="group" aria-label="局部改字顏色（填色用）"><button type="button" data-span-color="gold" title="金黃"><i class="title-swatch" style="background:#F2B632"></i></button><button type="button" data-span-color="red" title="紅橘"><i class="title-swatch" style="background:#E0453A"></i></button><button type="button" data-span-color="teal" title="青綠"><i class="title-swatch" style="background:#1FA59A"></i></button><button type="button" data-span-color="blue" title="藍"><i class="title-swatch" style="background:#3F8FB7"></i></button><button type="button" data-span-color="cream" title="奶油白"><i class="title-swatch" style="background:#FFF6E3"></i></button><button type="button" data-span-color="brown" title="深咖啡"><i class="title-swatch" style="background:#2A1F17"></i></button></div><div class="range-row" data-k="大小"><input class="span-scale" type="range" min="50" max="200" step="5" value="100" aria-label="局部改字大小"><output class="span-scale-out">100%</output></div><div class="span-actions"><button type="button" data-span-apply>套用到選取的字</button><button type="button" data-span-clear>清除局部改字</button><small class="span-info"></small></div></div></div>
             <i class="eb-break" aria-hidden="true"></i>
             <div class="eb-group eb-style" data-tab="color" title="樣式"><label><span class="lb-long">樣式</span><span class="lb-short">字樣式</span></label><div class="segmented text-styles sw-only" role="group" aria-label="字層樣式">
               <button class="is-active" type="button" data-text-style="none" title="不顯示這層">不顯示</button>
@@ -943,6 +947,7 @@
     <textarea id="sheetText" maxlength="24" rows="2" placeholder="在這裡打字（換行＝第二行）"></textarea>
     <div class="sheet-row" id="sheetHlRow"><span>重點字</span><input id="sheetHl" class="field" type="text" maxlength="12" placeholder="要變色／變大的字（可空白）" aria-label="重點字"></div>
     <div class="sheet-row" id="sheetHotRow"><span>重點色</span><button type="button" data-sheet-hot="auto">預設</button><button type="button" class="chip" data-sheet-hot="gold" aria-label="金黃"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-hot="red" aria-label="紅橘"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-hot="teal" aria-label="青綠"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-hot="blue" aria-label="藍"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-hot="cream" aria-label="奶油白"><i class="sw" style="background:#FFF6E3"></i></button></div>
+<div class="sheet-row sheet-spans" id="sheetSpanRow"><span>局部</span><button type="button" data-span-mode="fill" class="is-active">填色</button><button type="button" data-span-mode="whiteOutline">白框字</button><button type="button" data-span-mode="whiteBacking">白底</button><button type="button" data-span-apply>套用選字</button><button type="button" data-span-clear>清除</button></div>
     <div class="sheet-row"><span>樣式</span><button type="button" data-sheet-style="A">A 金</button><button type="button" data-sheet-style="B">B 紅</button><button type="button" data-sheet-style="C">C 青</button></div>
     <div class="sheet-row" id="sheetBoxRow"><span>框色</span><button type="button" data-sheet-box="auto">預設</button><button type="button" class="chip" data-sheet-box="red" aria-label="紅底"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-box="gold" aria-label="金底"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="teal" aria-label="青底"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-box="blue" aria-label="藍底"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-box="brown" aria-label="咖啡底"><i class="sw" style="background:#2A1F17;border-color:#F2B632"></i></button><button type="button" class="chip" data-sheet-box="cream" aria-label="米白底"><i class="sw" style="background:#FFF6E3"></i></button><button type="button" data-sheet-box="none">無框</button></div>
     <div class="sheet-row" id="sheetEdgeRow"><span>邊框</span><button type="button" data-sheet-edge="auto">預設</button><button type="button" class="chip" data-sheet-edge="brown" aria-label="咖啡邊"><i class="sw" style="background:#2A1F17"></i></button><button type="button" class="chip" data-sheet-edge="gold" aria-label="金邊"><i class="sw" style="background:#F2B632"></i></button><button type="button" class="chip" data-sheet-edge="red" aria-label="紅邊"><i class="sw" style="background:#E0453A"></i></button><button type="button" class="chip" data-sheet-edge="teal" aria-label="青邊"><i class="sw" style="background:#1FA59A"></i></button><button type="button" class="chip" data-sheet-edge="blue" aria-label="藍邊"><i class="sw" style="background:#3F8FB7"></i></button><button type="button" class="chip" data-sheet-edge="cream" aria-label="米白邊"><i class="sw" style="background:#FFF6E3"></i></button><button type="button" data-sheet-edge="none">無邊</button></div>
@@ -1166,7 +1171,7 @@
         $("layerTiltValue").textContent=$("layerTilt").value+"°";$("layerSkewValue").textContent=$("layerSkew").value+"°";
       }
       function loadLayerFields(){
-        var layer=textLayers[currentLayer];
+        var layer=textLayers[currentLayer];if(typeof syncSpanUI==="function")setTimeout(syncSpanUI,0);
         document.querySelectorAll("[data-text-layer]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textLayer===currentLayer)});
         document.querySelectorAll("[data-text-style]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textStyle===layer.style)});
         document.querySelectorAll("[data-text-font]").forEach(function(button){button.classList.toggle("is-active",button.dataset.textFont===fontKey(layer))});
@@ -1199,9 +1204,43 @@
         updateLabels();
         syncSheet();
       }
+      // 改字時局部改字跟著字走：前後沒動的部分不變，插入點之後的往後挪，刪掉的字一起拿掉
+      function shiftSpans(spans,a,b){
+        var p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;
+        var q=0;while(q<a.length-p&&q<b.length-p&&a[a.length-1-q]===b[b.length-1-q])q++;
+        var cutEnd=a.length-q,d=b.length-a.length;
+        return spans.map(function(sp){
+          var st=sp.start,en=sp.end;
+          if(en<=p)return sp;
+          if(st>=cutEnd)return Object.assign({},sp,{start:st+d,end:en+d});
+          if(st<=p&&en>=cutEnd)return Object.assign({},sp,{end:en+d});
+          if(st>=p&&en<=cutEnd)return null;
+          if(st<p)return Object.assign({},sp,{end:p});
+          return Object.assign({},sp,{start:cutEnd+d,end:en+d});
+        }).filter(function(sp){return sp&&sp.end<=b.length&&sp.end>sp.start});
+      }
+      // 局部改字的操作：記住文字框最後選的範圍，按「套用」就把那段改成目前選的樣式（同一段重疊的舊設定會被切掉）
+      var spanUI={mode:"fill",color:null,scale:100},spanSel=null;
+      function rememberSel(el){if(!el)return;var a=el.selectionStart,b=el.selectionEnd;if(typeof a==="number"&&b>a)spanSel={start:a,end:b,layer:currentLayer};else if(document.activeElement===el&&a===b&&spanSel&&spanSel.layer!==currentLayer)spanSel=null}
+      function cutSpans(spans,a,b){var out=[];(spans||[]).forEach(function(sp){if(sp.end<=a||sp.start>=b){out.push(sp);return}if(sp.start<a)out.push(Object.assign({},sp,{end:a}));if(sp.end>b)out.push(Object.assign({},sp,{start:b}))});return out}
+      function syncSpanUI(){
+        var l=textLayers[currentLayer],n=l&&Array.isArray(l.spans)?l.spans.length:0;
+        document.querySelectorAll("[data-span-mode]").forEach(function(b){b.classList.toggle("is-active",b.dataset.spanMode===spanUI.mode)});
+        document.querySelectorAll("[data-span-color]").forEach(function(b){b.classList.toggle("is-active",b.dataset.spanColor===spanUI.color);b.disabled=spanUI.mode!=="fill"});
+        document.querySelectorAll(".span-scale").forEach(function(r){r.value=String(spanUI.scale)});document.querySelectorAll(".span-scale-out").forEach(function(o){o.textContent=spanUI.scale+"%"});
+        document.querySelectorAll(".span-info").forEach(function(x){x.textContent=n?"這層有 "+n+" 段局部改字":""});
+      }
+      function applySpanToSelection(){
+        var l=textLayers[currentLayer];
+        if(!spanSel||spanSel.layer!==currentLayer||spanSel.end>String(l.text||"").length){setStatus("先在文字框把要改的字選起來，再按套用。",true);return}
+        var sp={start:spanSel.start,end:spanSel.end};if(spanUI.mode!=="fill")sp.mode=spanUI.mode;else if(spanUI.color)sp.color=spanUI.color;if(spanUI.scale!==100)sp.scale=spanUI.scale;
+        l.spans=cutSpans(l.spans,sp.start,sp.end).concat([sp]).sort(function(a,b){return a.start-b.start});
+        syncSpanUI();draw();setStatus("「"+String(l.text).slice(sp.start,sp.end)+"」已套用"+({fill:"填色",whiteOutline:"白框字",whiteBacking:"白底色塊"})[spanUI.mode]+"。",false);
+      }
+      function clearSpans(){var l=textLayers[currentLayer];if(!l.spans||!l.spans.length)return;if(spanSel&&spanSel.layer===currentLayer){l.spans=cutSpans(l.spans,spanSel.start,spanSel.end)}else l.spans=[];if(!l.spans.length)delete l.spans;syncSpanUI();draw()}
       function readLayerFields(fromText){
         var layer=textLayers[currentLayer];
-        layer.text=$("layerText").value;layer.highlight=$("layerHighlight").value;layer.hotSize=Number($("layerHotSize").value);
+        var oldText=String(layer.text||"");layer.text=$("layerText").value;if(layer.spans&&oldText!==layer.text){layer.spans=shiftSpans(layer.spans,oldText,layer.text);if(!layer.spans.length)delete layer.spans}layer.highlight=$("layerHighlight").value;layer.hotSize=Number($("layerHotSize").value);
         if(fromText&&layer.style==="none"&&layer.text.trim()){
           var used=LAYER_ORDER.map(function(k){return textLayers[k].style}).filter(function(v){return v!=="none"});
           layer.style=used[0]||"A";
@@ -1503,6 +1542,16 @@
         var tagFill=layer.style==="A"?C_GOLD:(layer.style==="B"?C_RED:C_TEAL),tagDef=layer.style==="A"?C_RED:C_GOLD,tagPick=HOT_COLORS[layer.hotColor];
         return {kind:"box",shape:"tag",fill:tagFill,stroke:C_BROWN,strokeW:s*0.10,text:layer.style==="A"?C_BROWN:C_CREAM,hot:tagPick||tagDef,hotStroke:tagFill===C_BROWN?null:C_BROWN,lineHeight:s*1.16,padX:s*0.22,padY:s*0.12,lead:0,shadow:true};
       }
+      // 局部改字 spans（施工第四步）：fill 填色、whiteOutline 白框字、whiteBacking 白底色塊；切段規則跟檢查器共用 OneThumbCheck.segmentLines
+      var SPAN_CI={brown:C_BROWN,cream:C_CREAM,gold:C_GOLD,red:C_RED,teal:C_TEAL,blue:C_BLUE};
+      function spanColor(sp){if(!sp||sp.color==null)return null;var c=String(sp.color);if(SPAN_CI[c])return SPAN_CI[c];return /^#[0-9A-Fa-f]{6}$/.test(c)?c:null}
+      function spanMode(seg){return seg.span?(["whiteOutline","whiteBacking"].includes(seg.span.mode)?seg.span.mode:"fill"):""}
+      function segLines(layer,hl,hs){
+        var CK=window.OneThumbCheck,rows=CK&&CK.segmentLines?CK.segmentLines(layer,hl):layerLines(layer).map(function(t){return {text:t,segs:textSegments(t,hl).map(function(x){return {text:x.text,hot:x.hot,span:null}})}});
+        rows.forEach(function(r){r.segs.forEach(function(g){g.scale=CK&&CK.segScale?CK.segScale(g,hs):(g.hot?hs:1);g.mode=spanMode(g);g.color=spanColor(g.span)})});
+        return rows;
+      }
+      function drawBacking(target,lx,baseline,w,sz){var pad=sz*0.10;roundRectPath(target,lx-pad,baseline-sz*0.92-pad*0.6,w+pad*2,sz*1.10+pad*1.2,sz*0.22);target.fillStyle=C_CREAM;target.fill();target.lineWidth=sz*0.06;target.strokeStyle=C_BROWN;target.stroke()}
       function drawTextLayer(target,key){
         var layer=textLayers[key];
         if(!layer||layer.style==="none")return null;
@@ -1515,9 +1564,10 @@
         var hs=hotScale(layer),hlRaw=String(layer.highlight||"").trim();
         var ehl=(key==="title"||spec.kind==="bubble")?hlRaw:(spec.kind==="plain"?((key.indexOf("bubble")===0||key.indexOf("tag")===0)?hlRaw:""):(spec.hot?hlRaw:""));
         var baseFont=target.font,hotFont=baseFont.replace(size+"px",(size*hs)+"px");
-        var withSeg=function(seg,fn){var big=seg.hot&&hs!==1;if(big)target.font=hotFont;var sz=big?size*hs:size;fn(sz);var w=target.measureText(seg.text).width;if(big)target.font=baseFont;return w};
-        var widths=lines.map(function(line){if(hs===1||!ehl)return target.measureText(line).width;return textSegments(line,ehl).reduce(function(sum,seg){return sum+withSeg(seg,function(){})},0)});
-        var lineScale=lines.map(function(line){return (hs>1&&ehl&&line.indexOf(ehl)>=0)?hs:1}),lineTop=[],accH=0;
+        var withSeg=function(seg,fn){var sc=seg.scale||1,big=sc!==1;if(big)target.font=baseFont.replace(size+"px",(size*sc)+"px");var sz=size*sc;fn(sz);var w=target.measureText(seg.text).width;if(big)target.font=baseFont;return w};
+        var rows=segLines(layer,ehl,hs);
+        var widths=rows.map(function(r){return r.segs.reduce(function(sum,seg){return sum+withSeg(seg,function(){})},0)});
+        var lineScale=rows.map(function(r){return r.segs.reduce(function(m,g){return Math.max(m,g.scale||1)},1)}),lineTop=[],accH=0;
         lineScale.forEach(function(sc,i){lineTop[i]=accH;accH+=spec.lineHeight*sc});
         var textW=Math.max.apply(null,widths),textH=accH;
         var boxW=textW+spec.padX*2+spec.lead,boxH=textH+spec.padY*2;
@@ -1529,19 +1579,21 @@
         var hitPad=0;
         if(spec.kind==="title"){
           var style=TITLE_STYLES[layer.style],fr=layerFrame(key,layer),ringW=style.passes[1][1]-style.passes[2][1],cum=0,built=[];
-          [[C_BROWN,style.passes[2][1],fr.inner],[style.passes[1][0],ringW,fr.ring],[C_BROWN,style.passes[0][1]-style.passes[1][1],fr.outer]].forEach(function(part){if(part[2]!==false){cum+=part[1];built.unshift([part[0],cum])}});
+          [[C_BROWN,style.passes[2][1],fr.inner,"inner"],[style.passes[1][0],ringW,fr.ring,"ring"],[C_BROWN,style.passes[0][1]-style.passes[1][1],fr.outer,"outer"]].forEach(function(part){if(part[2]!==false){cum+=part[1];built.unshift([part[0],cum,part[3]])}});
           if(fr.outer!==false&&built.length)built.unshift([C_BROWN,built[0][1],"shadow"]);
           style={fill:style.fill,passes:built};
           hitPad=built.length?size*built[0][1]/2+size*0.06:size*0.05;
-          var hl=String(layer.highlight||"").trim();
-          style.passes.concat([[null,0]]).forEach(function(pass){
-            lines.forEach(function(line,i){
+          // 白框字（Omi 2026-12-19）：奶油白取代內層深咖啡描邊、粗細不變；色環、外框照整行一起畫，所以色環連續包住整行；字心深咖啡
+          var titleHot=(!HOT_COLORS[layer.hotColor]||layer.hotColor==="gold")?C_TITLE_HOT:HOT_COLORS[layer.hotColor];
+          style.passes.concat([["backing"],[null,0]]).forEach(function(pass){
+            rows.forEach(function(row,i){
               var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
               var baseline=lineTop[i]+size*0.92*lineScale[i];
-              textSegments(line,hl).forEach(function(seg){
+              row.segs.forEach(function(seg){
                 lx+=withSeg(seg,function(sz){
-                  if(pass[0]===null){target.fillStyle=seg.hot?((!HOT_COLORS[layer.hotColor]||layer.hotColor==="gold")?C_TITLE_HOT:HOT_COLORS[layer.hotColor]):style.fill;boldFill(target,seg.text,lx,baseline,layer,sz)}
-                  else{var off=pass[2]==="shadow"?1:0;target.strokeStyle=pass[0];target.lineWidth=sz*pass[1];target.strokeText(seg.text,lx+sz*0.05*off,baseline+sz*0.06*off)}
+                  if(pass[0]==="backing"){if(seg.mode==="whiteBacking")drawBacking(target,lx,baseline,target.measureText(seg.text).width,sz);return}
+                  if(pass[0]===null){target.fillStyle=seg.mode==="whiteOutline"||seg.mode==="whiteBacking"?C_BROWN:(seg.mode==="fill"&&seg.color?seg.color:(seg.hot||seg.mode==="fill"?titleHot:style.fill));boldFill(target,seg.text,lx,baseline,layer,sz)}
+                  else{var off=pass[2]==="shadow"?1:0;target.strokeStyle=pass[2]==="inner"&&seg.mode==="whiteOutline"?C_CREAM:pass[0];target.lineWidth=sz*pass[1];target.strokeText(seg.text,lx+sz*0.05*off,baseline+sz*0.06*off)}
                 });
               });
             });
@@ -1553,14 +1605,16 @@
           // 無框的字一律有淺色外圈，不然紅字、咖啡字壓在照片上對比不夠（Omi 2026-12-07「沒看到淺色的字框」）；框邊色可換圈色，咖啡或無邊時用奶油白
           var pek=edgeKey(layer),pring=(pek==="none"||pek==="brown"||!EDGE_COLORS[pek])?C_CREAM:EDGE_COLORS[pek];
           target.lineJoin="round";target.lineCap="round";
-          (pring?[0,1,2,3]:[2,3]).forEach(function(pass){
-            lines.forEach(function(line,i){
+          var prows=segLines(layer,phl,hs);
+          (pring?[0,1,2,"b",3]:[2,"b",3]).forEach(function(pass){
+            prows.forEach(function(row,i){
               var lx=layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]);
               var by=lineTop[i]+size*0.98*lineScale[i];
-              textSegments(line,phl).forEach(function(seg){
+              row.segs.forEach(function(seg){
                 lx+=withSeg(seg,function(sz){
-                  if(pass<3){target.lineWidth=sz*(pass===0?0.50:pass===1?0.38:(pring?0.16:0.22));target.strokeStyle=pass===1?pring:C_BROWN;target.strokeText(seg.text,lx,by)}
-                  else{target.fillStyle=seg.hot?pickHot:spec.text;boldFill(target,seg.text,lx,by,layer,sz)}
+                  if(pass==="b"){if(seg.mode==="whiteBacking")drawBacking(target,lx,by,target.measureText(seg.text).width,sz);return}
+                  if(pass<3){target.lineWidth=sz*(pass===0?0.50:pass===1?0.38:(pring?0.16:0.22));target.strokeStyle=pass===1?pring:(pass===2&&seg.mode==="whiteOutline"?C_CREAM:C_BROWN);target.strokeText(seg.text,lx,by)}
+                  else{target.fillStyle=seg.mode==="whiteOutline"||seg.mode==="whiteBacking"?C_BROWN:(seg.color||(seg.hot||seg.mode==="fill"?pickHot:spec.text));boldFill(target,seg.text,lx,by,layer,sz)}
                 });
               });
             });
@@ -1579,10 +1633,10 @@
           };
           paint(size*0.07,size*0.09,C_BROWN,false);
           paint(0,0,spec.fill,true);
-          lines.forEach(function(line,i){
+          segLines(layer,bhl,hs).forEach(function(row,i){
             var lx=spec.padX+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
             var by=spec.padY+lineTop[i]+size*0.98*lineScale[i];
-            textSegments(line,bhl).forEach(function(seg){lx+=withSeg(seg,function(sz){if(seg.hot&&spec.hotStroke){target.lineWidth=sz*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;boldFill(target,seg.text,lx,by,layer,sz)})});
+            row.segs.forEach(function(seg){lx+=withSeg(seg,function(sz){if(seg.mode==="whiteBacking"){drawBacking(target,lx,by,target.measureText(seg.text).width,sz);target.fillStyle=C_BROWN;boldFill(target,seg.text,lx,by,layer,sz);return}if(seg.mode==="whiteOutline"){target.lineWidth=sz*0.16;target.strokeStyle=C_CREAM;target.strokeText(seg.text,lx,by);target.fillStyle=C_BROWN;boldFill(target,seg.text,lx,by,layer,sz);return}var em=seg.hot||seg.mode==="fill";if(em&&spec.hotStroke){target.lineWidth=sz*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.color||(em?(spec.hot||C_GOLD):spec.text);boldFill(target,seg.text,lx,by,layer,sz)})});
           });
         }else{
           hitPad=spec.strokeW;
@@ -1600,10 +1654,10 @@
             target.beginPath();target.arc(cx,cy,r*0.38,0,Math.PI*2);target.fillStyle=C_CREAM;target.fill();
           }
           var thl=spec.hot?String(layer.highlight||"").trim():"";
-          lines.forEach(function(line,i){
+          segLines(layer,thl,hs).forEach(function(row,i){
             var lx=spec.padX+spec.lead+(layer.align==="left"?0:(layer.align==="center"?(textW-widths[i])/2:textW-widths[i]));
             var by=spec.padY+lineTop[i]+size*0.98*lineScale[i];
-            textSegments(line,thl).forEach(function(seg){lx+=withSeg(seg,function(sz){if(seg.hot&&spec.hotStroke){target.lineWidth=sz*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.hot?spec.hot:spec.text;boldFill(target,seg.text,lx,by,layer,sz)})});
+            row.segs.forEach(function(seg){lx+=withSeg(seg,function(sz){if(seg.mode==="whiteBacking"){drawBacking(target,lx,by,target.measureText(seg.text).width,sz);target.fillStyle=C_BROWN;boldFill(target,seg.text,lx,by,layer,sz);return}if(seg.mode==="whiteOutline"){target.lineWidth=sz*0.16;target.strokeStyle=C_CREAM;target.strokeText(seg.text,lx,by);target.fillStyle=C_BROWN;boldFill(target,seg.text,lx,by,layer,sz);return}var em=seg.hot||seg.mode==="fill";if(em&&spec.hotStroke){target.lineWidth=sz*0.16;target.strokeStyle=spec.hotStroke;target.strokeText(seg.text,lx,by)}target.fillStyle=seg.color||(em?(spec.hot||C_GOLD):spec.text);boldFill(target,seg.text,lx,by,layer,sz)})});
           });
         }
         target.restore();
@@ -1971,6 +2025,7 @@
           if(!["none","A","B","C"].includes(l.style)||!["left","center","right"].includes(l.align)||typeof l.text!=="string")throw new Error(LAYER_NAMES[key]+"設定不正確。");
           var size=Number(l.size),x=Number(l.x),y=Number(l.y),tilt=Number(l.tilt),skew=Number(l.skew||0);
           if(l.frame&&(typeof l.frame!=="object"||Object.keys(l.frame).some(function(k){return !["inner","ring","outer","box"].includes(k)||typeof l.frame[k]!=="boolean"})))throw new Error(LAYER_NAMES[key]+"框設定不正確。");
+          if(l.spans!==undefined&&(!Array.isArray(l.spans)||l.spans.length>24||l.spans.some(function(sp){return !sp||typeof sp!=="object"||Object.keys(sp).some(function(k){return !["start","end","color","scale","mode"].includes(k)})||!Number.isInteger(Number(sp.start))||!Number.isInteger(Number(sp.end))||Number(sp.start)<0||Number(sp.end)<=Number(sp.start)||(sp.mode!==undefined&&!["fill","whiteOutline","whiteBacking"].includes(sp.mode))||(sp.scale!==undefined&&!(Number(sp.scale)>=50&&Number(sp.scale)<=200))||(sp.color!==undefined&&!SPAN_CI[sp.color]&&!/^#[0-9A-Fa-f]{6}$/.test(String(sp.color)))})))throw new Error(LAYER_NAMES[key]+"的局部改字設定不正確（樣式只能 fill／whiteOutline／whiteBacking、大小 50～200）。");
           if(l.font!==undefined&&!FONT_KEYS.includes(l.font))throw new Error(LAYER_NAMES[key]+"字體只能選思源黑體、思源柔黑或昭源圓體。");
           if(l.weight!==undefined&&(!Number.isFinite(Number(l.weight))||Number(l.weight)<200||Number(l.weight)>900))throw new Error(LAYER_NAMES[key]+"字的粗細要在 200～900。");
           if(l.boxColor&&l.boxColor!=="auto"&&!BOX_COLORS[l.boxColor])throw new Error(LAYER_NAMES[key]+"框底色只能選頻道色。");
@@ -2008,6 +2063,7 @@
             var l=snapshot.textLayers[key];if(!l)return;
             textLayers[key]={style:l.style,text:String(l.text),highlight:String(l.highlight||""),align:l.align,size:Number(l.size),x:Number(l.x),y:Number(l.y),tilt:Number(l.tilt),skew:Number(l.skew||0),hotColor:HOT_COLORS[l.hotColor]?l.hotColor:"auto",font:FONT_KEYS.includes(l.font)?l.font:"round",weight:clampNum(Math.round(Number(l.weight||900)/100)*100,200,900),boxColor:BOX_COLORS[l.boxColor]?l.boxColor:"",edge:(l.edge==="none"||EDGE_COLORS[l.edge])?l.edge:"",hotSize:Math.round(hotScale(l)*100)};if(l.font==="round")ensureRoundFont();
             if(l.frame)textLayers[key].frame=Object.assign({},l.frame);
+            if(Array.isArray(l.spans)&&l.spans.length)textLayers[key].spans=l.spans.map(function(sp){var o={start:Number(sp.start),end:Number(sp.end)};if(sp.mode)o.mode=sp.mode;if(sp.color!=null)o.color=sp.color;if(sp.scale!=null)o.scale=Number(sp.scale);return o});
             if(key.indexOf("bubble")===0){textLayers[key].shape=l.shape||"talk";textLayers[key].tail=l.tail||"none"}
           });
           loadLayerFields();
@@ -2145,6 +2201,12 @@
       ["layerText","layerHighlight","layerHotSize","layerSize","layerX","layerY","layerTilt","layerSkew"].forEach(function(id){
         $(id).addEventListener("input",function(){readLayerFields(id==="layerText");if(id==="layerHighlight")$("layerHotSizeRow").hidden=$("layerHighlightRow").hidden||!this.value.trim();updateLabels();draw()});
       });
+      ["layerText","sheetText"].forEach(function(id){var el=$(id);if(!el)return;["select","keyup","mouseup","touchend","input"].forEach(function(ev){el.addEventListener(ev,function(){rememberSel(el)})})});
+      document.querySelectorAll("[data-span-mode]").forEach(function(b){b.addEventListener("click",function(){spanUI.mode=b.dataset.spanMode;syncSpanUI()})});
+      document.querySelectorAll("[data-span-color]").forEach(function(b){b.addEventListener("click",function(){spanUI.color=spanUI.color===b.dataset.spanColor?null:b.dataset.spanColor;syncSpanUI()})});
+      document.querySelectorAll(".span-scale").forEach(function(r){r.addEventListener("input",function(){spanUI.scale=Number(r.value);syncSpanUI()})});
+      document.querySelectorAll("[data-span-apply]").forEach(function(b){b.addEventListener("pointerdown",function(e){e.preventDefault()});b.addEventListener("click",applySpanToSelection)});
+      document.querySelectorAll("[data-span-clear]").forEach(function(b){b.addEventListener("click",clearSpans)});
       function isMobileView(){return window.matchMedia("(max-width:1120px)").matches}
       function placeEditBar(){
         var bar=$("editBar"),wide=!isMobileView(),layers=bar.parentNode.querySelector?document.querySelector(".eb-layers"):null;

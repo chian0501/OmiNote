@@ -369,4 +369,34 @@ function full() {
   assert.equal(s.textLayers.title.text, '出發前必看');
 }
 
+// ---------- 第四步：局部改字 spans ----------
+// 23. 切段：spans 用原字串位置（含換行），行首空白照算；重點字和 spans 可以並存；spans 蓋過重點字
+{
+  const l = { style: 'A', text: ' 人少又便宜\n冬天去', highlight: '便宜', spans: [{ start: 1, end: 3, mode: 'whiteOutline' }, { start: 7, end: 9, color: 'teal', scale: 150 }] };
+  const rows = C.segmentLines(l);
+  assert.deepEqual(rows.map(r => r.text), ['人少又便宜', '冬天去']);
+  assert.deepEqual(rows[0].segs.map(g => [g.text, g.hot, g.span && (g.span.mode || 'fill')]), [['人少', false, 'whiteOutline'], ['又', false, null], ['便宜', true, null]]);
+  assert.deepEqual(rows[1].segs.map(g => [g.text, g.span ? g.span.scale : null]), [['冬天', 150], ['去', null]]);
+  assert.equal(C.segScale(rows[1].segs[0], 1), 1.5);
+  assert.equal(C.segScale(rows[0].segs[2], 1.3), 1.3, '重點字照 hotSize');
+  // 放大的字估框要變寬變高
+  const plain = { style: 'A', text: '人少又便宜', size: 100, x: 960, y: 300, align: 'center' };
+  const big = Object.assign({}, plain, { spans: [{ start: 0, end: 2, scale: 200 }] });
+  const a = C.estimateBox('title', plain), b = C.estimateBox('title', big);
+  assert(b.right - b.left > a.right - a.left + 150, '放大兩字框要變寬');
+  assert(b.bottom - b.top > a.bottom - a.top, '放大框要變高');
+  // 超出範圍的 span 不畫（檢查器另外報錯）
+  assert.equal(C.segmentLines({ style: 'A', text: '人少', spans: [{ start: 5, end: 9 }] })[0].segs.length, 1);
+}
+
+// 24. patch 改 spans：三種 mode 都收，錯 mode 檢查擋並附修正
+{
+  const s = full();
+  const out = C.applyPatch(s, [{ op: 'update', layerId: 'title', set: { spans: [{ start: 0, end: 1, mode: 'whiteOutline' }, { start: 2, end: 3, mode: 'whiteBacking' }, { start: 3, end: 5, color: 'blue', scale: 120 }] } }]);
+  assert.equal(C.check(out, META).errors.filter(e => e.rule === 'spans').length, 0);
+  const bad = C.applyPatch(s, [{ op: 'update', layerId: 'title', set: { spans: [{ start: 0, end: 1, mode: 'white' }] } }]);
+  const r = fixed(bad, META, 'spans'); assert.equal(r.again.length, 0);
+  assert.equal(r.patched.textLayers.title.spans[0].mode, 'fill');
+}
+
 console.log('thumbnail-check-regression: all checks passed');
