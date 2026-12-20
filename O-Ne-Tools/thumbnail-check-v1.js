@@ -69,7 +69,7 @@
   var LAYER_NAMES = { title: '大標題', subtitle: '小標題', tag1: '小標籤 1', tag2: '小標籤 2', tag3: '小標籤 3', bubble1: '對話框 1', bubble2: '對話框 2' };
   // 工具 thumbnail-frame.html 目前認得的字層欄位（未知欄位要報錯，AI 寫錯字段才不會被默默吃掉）
   var LAYER_FIELDS = ['style', 'text', 'highlight', 'align', 'size', 'x', 'y', 'tilt', 'skew', 'hotColor', 'font', 'weight',
-    'boxColor', 'edge', 'hotSize', 'frame', 'shape', 'tail', 'spans'];
+    'boxColor', 'edge', 'hotSize', 'frame', 'shape', 'tail', 'spans', 'locked', 'hidden', 'tracking'];
 
   var DEFAULT_RULES = {
     readable160: { level: 'warn', previewWidth: 160, titleMinPx: 8, otherMinPx: 5 },
@@ -271,12 +271,22 @@
     });
     return { dx: Math.round(dx), dy: Math.round(dy), edge: edge, zones: hits };
   }
+  // 字框比安全區大：只縮這層的字級，錨點（x、y、對齊）不動，縮完還壓邊才整層平移進安全區。不再把字搬到畫面正中央。
+  function overflowFit(snap, layer, box, k, safeCfg) {
+    var size0 = num(layer.size, 60), size = Math.max(30, Math.floor(size0 * k * 0.95)), r = size / size0;
+    var ax = num(layer.x, 0), ay = num(layer.y, 0);
+    var nb = { left: ax + (box.left - ax) * r, top: ay + (box.top - ay) * r, right: ax + (box.right - ax) * r, bottom: ay + (box.bottom - ay) * r };
+    var f = fitShift(snap, nb, safeCfg), set = { size: size };
+    if (f.dx) set.x = round(ax + f.dx);
+    if (f.dy) set.y = round(ay + f.dy);
+    return set;
+  }
   function ruleOverflow(snap, key, layer, box, cfg, safeCfg, report) {
     if (box.right - box.left > W - safeCfg.marginX * 2 || box.bottom - box.top > H - safeCfg.marginY * 2) {
       var k = Math.min((W - safeCfg.marginX * 2) / (box.right - box.left), (H - safeCfg.marginY * 2) / (box.bottom - box.top));
       push(report, cfg, { rule: 'overflow', layerId: key, field: 'size', got: num(layer.size, 0), expected: '字框塞得進安全區',
         message: LAYER_NAMES[key] + '字太多或太大，框比安全區還大，要縮字或分兩行。',
-        patch: [{ op: 'update', layerId: key, set: { size: Math.max(30, Math.floor(num(layer.size, 60) * k * 0.95)), x: W / 2, y: Math.round(H / 2 - (box.bottom - box.top) * k * 0.95 / 2), align: 'center' } }] });
+        patch: [{ op: 'update', layerId: key, set: overflowFit(snap, layer, box, k, safeCfg) }], options: ['shrinkLayer', 'shrinkSpan', 'tracking', 'manual'] });
       return true;
     }
     if (box.left >= 0 && box.top >= 0 && box.right <= W && box.bottom <= H) return false;
@@ -335,9 +345,10 @@
     });
   }
 
-  function hexOk(v) {
+  function hexOk(v, approved) {
     var u = String(v || '').toUpperCase();
-    return Object.keys(CI).some(function (k) { return CI[k] === u; }) || CI_EXTRA.titleHot === u;
+    return Object.keys(CI).some(function (k) { return CI[k] === u; }) || CI_EXTRA.titleHot === u ||
+      (Array.isArray(approved) && approved.some(function (a) { return String(a).toUpperCase() === u; }));
   }
   function nearestCi(v) {
     var m = /^#?([0-9a-f]{6})$/i.exec(String(v || '')); if (!m) return 'cream';
@@ -348,7 +359,7 @@
     });
     return best;
   }
-  function ruleCiColors(key, layer, cfg, report) {
+  function ruleCiColors(key, layer, cfg, report, approved) {
     [['hotColor', ['auto', '', 'gold', 'red', 'teal', 'blue', 'cream']], ['boxColor', ['auto', '', 'red', 'gold', 'teal', 'blue', 'brown', 'cream']],
       ['edge', ['auto', '', 'none', 'brown', 'gold', 'red', 'teal', 'blue', 'cream']]].forEach(function (pair) {
       var f = pair[0], v = layer[f]; if (v === undefined || v === null) return;
@@ -363,9 +374,10 @@
     (Array.isArray(layer.spans) ? layer.spans : []).forEach(function (sp, i) {
       if (!sp || sp.color === undefined) return;
       var c = String(sp.color);
-      if (CI[c] || hexOk(c)) return;
+      if (CI[c] || hexOk(c, approved)) return;
       spansFixed[i].color = nearestCi(c);
-      colorHits.push({ rule: 'ciColors', layerId: key, field: 'spans[' + i + '].color', got: c, expected: Object.keys(CI).join('|') + ' 或 ' + Object.keys(CI).map(function (k) { return CI[k]; }).join('|'),
+      // approvable：這是一個 6 碼色票，設計師可以把它設成核准例外（存在專案 approvedColors），一鍵修正就不洗掉
+      colorHits.push({ rule: 'ciColors', layerId: key, field: 'spans[' + i + '].color', got: c, approvable: /^#[0-9A-F]{6}$/i.test(c), expected: Object.keys(CI).join('|') + ' 或 ' + Object.keys(CI).map(function (k) { return CI[k]; }).join('|'),
         message: LAYER_NAMES[key] + '第 ' + (i + 1) + ' 段局部改色不是頻道色。' });
     });
     colorHits.forEach(function (e) { e.patch = [{ op: 'update', layerId: key, set: { spans: spansFixed } }]; push(report, cfg, e); });
@@ -537,14 +549,15 @@
     var cfg = merge(DEFAULT_RULES, options || {});
     var snap = normalizeSnapshot(input);
     var report = { rulesVersion: RULES_VERSION, ok: true, errors: [], warnings: [], skipped: [] };
-    var layers = snap.textLayers || {};
     ruleUnknownField(snap, cfg.unknownField, report);
+    snap = visibleView(snap, report);
+    var layers = snap.textLayers || {};
     var faces = Array.isArray(meta.faces) ? meta.faces : null;
     if (!faces) report.skipped.push({ rule: 'labelOverFace', reason: '沒給 faces（臉的位置），這條沒檢查' });
     LAYER_ORDER.forEach(function (key) {
       var l = layers[key]; if (!isActive(l)) return;
       ruleReadable(key, l, cfg.readable160, report);
-      ruleCiColors(key, l, cfg.ciColors, report);
+      ruleCiColors(key, l, cfg.ciColors, report, snap.approvedColors);
       ruleSpans(key, l, cfg.spans, report);
       var box = boxOf(key, l, meta); if (!box) return;
       var over = ruleOverflow(snap, key, l, box, cfg.overflow, cfg.safeArea, report);
@@ -560,18 +573,53 @@
     ruleSubjectArea(snap, meta, cfg.subjectArea, report);
     if (meta.export) ruleExport(meta.export, cfg.exportSpec, report);
     else report.skipped.push({ rule: 'exportSpec', reason: '還沒輸出交付檔，這條沒檢查' });
+    lockGuard(snap, report);
     report.ok = report.errors.length === 0;
     return report;
+  }
+  // 隱藏的字層／主體不畫、不輸出，也不檢查（列在 skipped，面板會提醒「有幾層藏著」）
+  function visibleView(snap, report) {
+    var out = Object.assign({}, snap), tl = {}, any = false;
+    Object.keys(snap.textLayers || {}).forEach(function (k) {
+      var l = snap.textLayers[k];
+      if (l && l.hidden) { any = true; report.skipped.push({ rule: 'hidden', layerId: k, reason: (LAYER_NAMES[k] || k) + '隱藏中，沒檢查' }); }
+      else tl[k] = l;
+    });
+    out.textLayers = tl;
+    if (Array.isArray(snap.subjects)) out.subjects = snap.subjects.map(function (sj, i) {
+      if (sj && sj.hidden) { any = true; report.skipped.push({ rule: 'hidden', layerId: 'subject' + (i + 1), reason: '第 ' + (i + 1) + ' 格隱藏中，沒檢查' }); return null; }
+      return sj;
+    });
+    if (out.subject && out.subject.hidden) out.subject = null;
+    return any ? out : snap;
+  }
+  // 鎖定的圖層：照樣報問題，但不附修正，一鍵修正和 AI 自修都不會動它
+  function lockedIds(snap) {
+    var ids = {};
+    Object.keys(snap.textLayers || {}).forEach(function (k) { if (snap.textLayers[k] && snap.textLayers[k].locked) ids[k] = true; });
+    subjectList(snap).forEach(function (sj, i) { if (sj && sj.locked) ids['subject' + (i + 1)] = true; });
+    return ids;
+  }
+  function lockGuard(snap, report) {
+    var ids = lockedIds(snap);
+    if (!Object.keys(ids).length) return;
+    report.errors.concat(report.warnings).forEach(function (e) {
+      if (!ids[e.layerId]) return;
+      e.locked = true;
+      if (e.patch) { e.patch = null; e.message += '（這層已鎖定，不會自動改）'; }
+    });
   }
 
   // ---------- 圖層 JSON（第三步） ----------
   // o-ne.thumbnail-layers.v1：把工具存檔攤成一張由下往上的圖層表，順序固定 背景→主體→字→活動→框。
   // 跟工具存檔（snapshot）可以互轉，轉過去再轉回來不掉東西；專案包（o-ne.project-package.v1）的 data 照舊存 snapshot。
   var LAYERS_SCHEMA = 'o-ne.thumbnail-layers.v1', PATCH_SCHEMA = 'o-ne.thumbnail-patch.v1';
-  var SUBJECT_FIELDS = ['scale', 'x', 'y', 'front', 'rot', 'flip', 'outline', 'sticker', 'avatar'];
+  var SUBJECT_FIELDS = ['scale', 'x', 'y', 'front', 'rot', 'flip', 'outline', 'sticker', 'avatar', 'locked', 'hidden', 'role'];
+  // 主體角色（跟筆電 v09 分支同名）：person 人物、artText 美術字圖、decor 裝飾
+  var SUBJECT_ROLES = ['person', 'artText', 'decor'];
   var ACTIVITY_FIELDS = ['on', 'scale', 'x', 'y', 'badge', 'rot', 'flip', 'outline', 'bdx', 'bdy', 'bscale', 'brot', 'circle'];
   var BACKGROUND_FIELDS = ['mode', 'zoom', 'positionX', 'positionY', 'backgroundColor'];
-  var FRAME_FIELDS = ['cornerContent', 'cornerPosition', 'cornerText', 'cornerTextColor'];
+  var FRAME_FIELDS = ['cornerContent', 'cornerPosition', 'cornerText', 'cornerTextColor', 'approvedColors', 'reference'];
   var SUBJECT_MAX = 10;
   // 新增字層時的預設（跟工具 thumbnail-frame.html 的 textLayers 初始值一致）
   var TEXT_DEFAULTS = {
@@ -605,7 +653,8 @@
     list.forEach(function (sj, i) { if (sj) out.push(Object.assign({ id: 'subject' + (i + 1), kind: 'subject' }, clone(sj))); });
     LAYER_ORDER.forEach(function (k) { var l = (snap.textLayers || {})[k]; if (l) out.push(Object.assign({ id: k, kind: 'text' }, clone(l))); });
     if (snap.activity) out.push(Object.assign({ id: 'activity', kind: 'activity' }, clone(snap.activity)));
-    out.push({ id: 'frame', kind: 'frame', cornerContent: snap.cornerContent, cornerPosition: snap.cornerPosition, cornerText: f.cornerText, cornerTextColor: f.cornerTextColor });
+    out.push({ id: 'frame', kind: 'frame', cornerContent: snap.cornerContent, cornerPosition: snap.cornerPosition, cornerText: f.cornerText, cornerTextColor: f.cornerTextColor,
+      approvedColors: Array.isArray(snap.approvedColors) && snap.approvedColors.length ? clone(snap.approvedColors) : undefined, reference: snap.reference ? clone(snap.reference) : undefined });
     out.forEach(function (l) { Object.keys(l).forEach(function (k) { if (l[k] === undefined) delete l[k]; }); });
     return { schema: LAYERS_SCHEMA, tool_id: 'thumbnail-frame', canvas: { width: W, height: H }, subjectSlots: list.length, layers: out };
   }
@@ -626,7 +675,7 @@
       var body = {}; Object.keys(l).forEach(function (k) { if (k !== 'id' && k !== 'kind') body[k] = clone(l[k]); });
       onlyKeys(body, allowed[kind], -1, id, '圖層「' + id + '」');
       if (kind === 'background') { if (id !== 'background') throw PatchError(-1, id, 'id', id, 'background', '底圖層的 id 要是 background。'); if (body.mode) snap.mode = body.mode; ['zoom', 'positionX', 'positionY', 'backgroundColor'].forEach(function (k) { if (body[k] !== undefined) snap.fields[k] = body[k]; }); }
-      else if (kind === 'frame') { if (id !== 'frame') throw PatchError(-1, id, 'id', id, 'frame', '框層的 id 要是 frame。'); if (body.cornerContent) snap.cornerContent = body.cornerContent; if (body.cornerPosition) snap.cornerPosition = body.cornerPosition; if (body.cornerText !== undefined) snap.fields.cornerText = body.cornerText; if (body.cornerTextColor !== undefined) snap.fields.cornerTextColor = body.cornerTextColor; }
+      else if (kind === 'frame') { if (id !== 'frame') throw PatchError(-1, id, 'id', id, 'frame', '框層的 id 要是 frame。'); if (body.cornerContent) snap.cornerContent = body.cornerContent; if (body.cornerPosition) snap.cornerPosition = body.cornerPosition; if (body.cornerText !== undefined) snap.fields.cornerText = body.cornerText; if (body.cornerTextColor !== undefined) snap.fields.cornerTextColor = body.cornerTextColor; if (Array.isArray(body.approvedColors)) snap.approvedColors = body.approvedColors; if (body.reference) snap.reference = body.reference; }
       else if (kind === 'activity') { if (id !== 'activity') throw PatchError(-1, id, 'id', id, 'activity', '活動層的 id 要是 activity。'); snap.activity = body; }
       else if (kind === 'text') { if (LAYER_ORDER.indexOf(id) < 0) throw PatchError(-1, id, 'id', id, LAYER_ORDER.join('／'), '字層 id 只能是 ' + LAYER_ORDER.join('、') + '。'); snap.textLayers[id] = body; }
       else { var n = slotOf(id); if (!n || n > SUBJECT_MAX) throw PatchError(-1, id, 'id', id, 'subject1～subject' + SUBJECT_MAX, '主體層 id 要是 subject1～subject' + SUBJECT_MAX + '。'); snap.subjects[n - 1] = body; slots = Math.max(slots, n); }
@@ -667,7 +716,7 @@
   var STICKER_IDS = ['emo-sweat', 'emo-sweat-fly', 'emo-gloom', 'emo-worry', 'emo-anger', 'emo-shock', 'emo-exclaim', 'emo-question', 'emo-sparkle', 'emo-heart', 'emo-cloud', 'emo-idea', 'emo-music', 'cp-check', 'quest-bar', 'hp-bar', 'gift-lottery'];
   var ENUMS = {
     text: { style: ['none', 'A', 'B', 'C'], align: ['left', 'center', 'right'], font: ['round', 'black', 'soft'], shape: ['talk', 'think', 'shout', 'ribbon'], tail: ['bl', 'br', 'l', 'r', 'tl', 'tr', 'none'] },
-    subject: { sticker: STICKER_IDS },
+    subject: { sticker: STICKER_IDS, role: SUBJECT_ROLES },
     background: { mode: ['cover', 'contain'] }
   };
   function checkSet(set, type, n, id) {
@@ -677,7 +726,7 @@
     Object.keys(set).forEach(function (k) {
       if (en[k] && en[k].indexOf(set[k]) < 0) throw PatchError(n, id, k, set[k], en[k].filter(Boolean).join('／'), '圖層「' + id + '」的 ' + k + ' 不能是「' + set[k] + '」，只能選：' + en[k].filter(Boolean).join('、') + '。');
     });
-    ['front', 'flip', 'avatar', 'on', 'circle'].forEach(function (k) { if (set[k] !== undefined && typeof set[k] !== 'boolean') throw PatchError(n, id, k, set[k], 'true／false', '圖層「' + id + '」的 ' + k + ' 只能是 true 或 false。'); });
+    ['front', 'flip', 'avatar', 'on', 'circle', 'locked', 'hidden'].forEach(function (k) { if (set[k] !== undefined && typeof set[k] !== 'boolean') throw PatchError(n, id, k, set[k], 'true／false', '圖層「' + id + '」的 ' + k + ' 只能是 true 或 false。'); });
     if (type === 'text' && set.text !== undefined && typeof set.text !== 'string') throw PatchError(n, id, 'text', set.text, '字串', 'text 要是字串，換行寫 \\n。');
   }
   function writeSet(t, set) {
@@ -770,9 +819,10 @@
     applyPatchSnap(snap, patches);
     return snap;
   }
-  function patchesOf(report) {
-    var out = [];
-    report.errors.concat(report.warnings).forEach(function (e) { if (e.patch) out = out.concat(e.patch); });
+  // options.errorsOnly：只收錯誤級的修正（工具的一鍵修正用這個，提醒級不動）
+  function patchesOf(report, options) {
+    var out = [], list = options && options.errorsOnly ? report.errors : report.errors.concat(report.warnings);
+    list.forEach(function (e) { if (e.patch && !e.locked) out = out.concat(e.patch); });
     return out;
   }
   function signature(e) { return e.rule + '|' + e.layerId + '|' + e.field; }
@@ -798,7 +848,7 @@
 
   return {
     RULES_VERSION: RULES_VERSION, LAYERS_SCHEMA: LAYERS_SCHEMA, PATCH_SCHEMA: PATCH_SCHEMA, CI: CI, DEFAULT_RULES: DEFAULT_RULES,
-    LAYER_ORDER: LAYER_ORDER, LAYER_FIELDS: LAYER_FIELDS, SUBJECT_FIELDS: SUBJECT_FIELDS, ACTIVITY_FIELDS: ACTIVITY_FIELDS, TEXT_DEFAULTS: TEXT_DEFAULTS, STICKER_IDS: STICKER_IDS,
+    LAYER_ORDER: LAYER_ORDER, LAYER_FIELDS: LAYER_FIELDS, SUBJECT_FIELDS: SUBJECT_FIELDS, SUBJECT_ROLES: SUBJECT_ROLES, hexOk: hexOk, nearestCi: nearestCi, ACTIVITY_FIELDS: ACTIVITY_FIELDS, TEXT_DEFAULTS: TEXT_DEFAULTS, STICKER_IDS: STICKER_IDS,
     check: check, applyPatch: applyPatch, toLayers: toLayers, fromLayers: fromLayers, patchesOf: patchesOf, autoFix: autoFix,
     estimateBox: estimateBox, unionArea: unionArea, segmentLines: segmentLines, segScale: segScale, normalizeSnapshot: normalizeSnapshot
   };
