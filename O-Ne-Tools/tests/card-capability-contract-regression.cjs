@@ -23,7 +23,7 @@ const nativeHtmlSha = {
   'rating-card.html': '17395bbbb1972a69bce48618fa42a8e26c739a42',
   'focus-card.html': '67991457ceb1bed32a14dfe6a8339b1f78599c2e',
   // Re-locked after 12-19 施工第二步：接上檢查器（錯誤擋輸出、一鍵修正）、右下片長區留空提示、交付圖 1280×720 <2MB.
-  'thumbnail-frame.html': '3ee96d7c4d15c8862cb0d54d19ae251641b07779',
+  'thumbnail-frame.html': 'dc2dfc86b10fb8a663fda6d6270019dd95cc7b2b',
   // Re-locked after PR #105-#108 (endscreen merged in, endscreen-only since #107).
   'settlement-card.html': '356c301698d769e7b95e989ce154fad7cb05eee3'
 };

@@ -3,7 +3,7 @@
 const base = require('./playwright.workspace.config.cjs');
 
 module.exports = Object.assign({}, base, {
-  testMatch: ['thumbnail-optimize.browser.spec.cjs', 'thumbnail-quest-preview.browser.spec.cjs'],
+  testMatch: ['thumbnail-optimize.browser.spec.cjs', 'thumbnail-candidate.browser.spec.cjs', 'thumbnail-quest-preview.browser.spec.cjs'],
   fullyParallel: false,
   workers: 1
 });
