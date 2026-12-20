@@ -201,7 +201,7 @@
     if (input.schema === 'o-ne.project-package.v1') { if (input.tool_id && input.tool_id !== 'thumbnail-frame') throw new Error('這個專案包不是縮圖品牌框。'); input = input.data; }
     if (input && input.component_id === 'THUMBNAIL-FRAME') {
       return { cornerContent: input.corner && input.corner.content || 'logo', cornerPosition: input.corner && input.corner.position || 'top-right',
-        textLayers: input.text_layers || {}, subjects: input.subjects || [], activity: input.activity };
+        textLayers: input.text_layers || {}, subjects: input.subjects || [], activity: input.activity, quest: input.quest };
     }
     return input;
   }

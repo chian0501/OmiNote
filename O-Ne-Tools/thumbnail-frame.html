@@ -2247,7 +2247,8 @@
           },
           textLayers:fillLayerDefaults(payload.text_layers),
           subjects:Array.isArray(payload.subjects)?payload.subjects.map(function(v,i){return v&&typeof v==="object"?Object.assign({scale:100,x:SUBJECT_X[i]||960,y:540},v):v}):undefined,
-          activity:payload.activity&&typeof payload.activity==="object"?payload.activity:undefined
+          activity:payload.activity&&typeof payload.activity==="object"?payload.activity:undefined,
+          quest:payload.quest&&typeof payload.quest==="object"?payload.quest:undefined
         });
       }
       function downloadJson(){
@@ -2264,6 +2265,7 @@
           subjects:snapshot.subjects,
           activity:snapshot.activity
         };
+        if(snapshot.quest)payload.quest=snapshot.quest;
         var url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
         var link=document.createElement("a");link.href=url;link.download="O-Ne_縮圖品牌框設定_READY_V1.4.0.json";link.click();
         setTimeout(function(){URL.revokeObjectURL(url)},1200);
