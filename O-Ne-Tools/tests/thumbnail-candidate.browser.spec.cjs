@@ -11,9 +11,24 @@ const STICKER = { x: 1300, y: 600, scale: 30 };
 const STICKER_BOX = [1220, 520, 1380, 680];
 
 test.describe.configure({ mode: 'serial' });
+const shots = {};
 test.afterAll(() => {
   console.log('::notice title=thumbnail-candidate results::' + JSON.stringify(results));
+  Object.keys(shots).forEach(name => {
+    const b64 = shots[name], size = 60000, total = Math.ceil(b64.length / size);
+    for (let i = 0; i < total; i++) console.log('PREVIEW_B64 ui_' + name + ' ' + i + ' ' + total + ' ' + b64.slice(i * size, (i + 1) * size));
+  });
 });
+// 介面截圖（給 Omi 看按鈕長怎樣）：看不到的元件就跳過，不讓測試失敗
+async function uiShot(page, name, locator) {
+  try { const buf = await locator.screenshot({ timeout: 4000 }); shots[name] = buf.toString('base64'); } catch (e) { results['shotSkipped_' + name] = String(e.message || e).slice(0, 80); }
+}
+async function viewShot(page, name) {
+  const b = await page.locator('#canvas').boundingBox();
+  if (!b) return;
+  const buf = await page.screenshot({ clip: { x: b.x, y: b.y, width: b.width, height: b.height } });
+  shots[name] = buf.toString('base64');
+}
 
 async function open(page) {
   await page.goto(PAGE);
@@ -155,6 +170,7 @@ test('特調色：設為核准例外後不報錯、一鍵修正不洗', async ({
   const r = {};
   const approve = page.locator('#titleWarn [data-approve-color]');
   r.approveButton = await approve.count();
+  await uiShot(page, 'check_special_color', page.locator('#titleWarn'));
   if (r.approveButton) { await approve.first().click(); await settle(page); }
   r.errorsAfter = await page.locator('#titleWarn .chk-err').count();
   const st = await state(page, info, 'color-state');
@@ -203,6 +219,7 @@ test('只輸出字層 PNG：勾「帶貼圖」才帶，人物不帶', async ({ p
   r.hasExtras = await page.locator('#textPngExtras').count();
   await files(page);
   r.extrasVisibleInFiles = await page.locator('#textPngDecor').isVisible();
+  await uiShot(page, 'files_text_png_options', page.locator('#textPngBtn').locator('xpath=..'));
   await page.locator('#textPngDecor').check();
   const out = await download(page, page.locator('#textPngBtn'), info, 'text-with-decor');
   r.withDecor = await opaqueIn(page, out.bytes, STICKER_BOX);
@@ -223,6 +240,7 @@ test('超寬：縮這層不搬位置、調字距按鈕', async ({ page }, info) 
   await loadJSON(page, info, 'wide', [{ op: 'update', layerId: 'title', set: { style: 'A', text: '玩京都六大景點一天跑完全攻略', align: 'left', size: 200, x: 150, y: 300, tilt: -3, skew: 6, font: 'round' } }]);
   const r = {};
   r.buttons = await page.locator('#titleWarn [data-check-action]').evaluateAll(bs => bs.map(b => b.dataset.checkAction));
+  await uiShot(page, 'check_overflow', page.locator('#titleWarn'));
   const shrink = page.locator('#titleWarn [data-check-action="shrinkLayer"]');
   if (await shrink.count()) { await shrink.first().click(); await settle(page); }
   const s1 = titleOf(await state(page, info, 'wide-1'));
@@ -244,9 +262,11 @@ test('原稿對照：記成原稿、改字標金框、按住看原稿、另存�
   r.info = await page.locator('#refInfo').textContent();
   const ovSum = () => page.evaluate(() => { const o = document.getElementById('refOverlay'); if (!o) return -1; const d = o.getContext('2d').getImageData(0, 0, o.width, o.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   r.marksPixels = await ovSum();
+  await viewShot(page, 'reference_marks');
   const hold = page.locator('#refHold');
   await hold.dispatchEvent('pointerdown', { pointerId: 1, isPrimary: true, button: 0 });
   r.holdPixels = await ovSum();
+  await viewShot(page, 'reference_hold');
   await hold.dispatchEvent('pointerup', { pointerId: 1, isPrimary: true, button: 0 });
   r.releasePixels = await ovSum();
   const st = await state(page, info, 'ref-state');
@@ -258,4 +278,15 @@ test('原稿對照：記成原稿、改字標金框、按住看原稿、另存�
   results.reference = r;
   expect(r.holdPixels).toBeGreaterThan(r.releasePixels);
   expect(r.candidateName).toContain('候選');
+});
+
+test('缺字：選的字型沒有的字畫紅框（只在畫面上）', async ({ page }, info) => {
+  await open(page);
+  await loadJSON(page, info, 'missing', [{ op: 'update', layerId: 'title', set: { style: 'A', text: '抽籤鬮\n玩京都', align: 'left', size: 150, x: 150, y: 300, tilt: -3, font: 'round' } }]);
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => { const c = document.getElementById('canvas'); c.dispatchEvent(new Event('resize')); });
+  await settle(page);
+  const r = { info: await page.locator('#refInfo').textContent() };
+  await viewShot(page, 'missing_glyph');
+  results.missingGlyph = r;
 });
