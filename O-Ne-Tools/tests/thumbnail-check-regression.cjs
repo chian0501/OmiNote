@@ -438,4 +438,61 @@ function full() {
   assert.equal(fx.subjects[0].front, false);
 }
 
+// 28. 鎖定：照樣報問題，但不附修正，一鍵修正（patchesOf）不會動它
+{
+  const s = full(); s.subjects[0].front = true; s.subjects[0].locked = true;
+  const r = C.check(s, META);
+  const e = r.errors.find(x => x.rule === 'stackOrder' && x.layerId === 'subject1'); assert(e, '鎖定的也要報');
+  assert.equal(e.patch, null); assert.equal(e.locked, true);
+  assert(!C.patchesOf(r).some(p => p.layerId === 'subject1'), '一鍵修正不能改鎖定層');
+  const t = base(); t.textLayers.title.text = '人少又便宜人少又便宜人少又便宜人少又便宜'; t.textLayers.title.size = 200; t.textLayers.title.locked = true;
+  const r2 = C.check(t, Object.assign({}, META, { approvedText: undefined }));
+  assert(r2.errors.some(x => x.rule === 'overflow' && x.layerId === 'title' && x.patch === null), '鎖定的大標超寬：報但不改');
+}
+// 29. 隱藏：不檢查，列在 skipped
+{
+  const s = base(); s.textLayers.tag1.hidden = true; s.textLayers.tag1.x = 1900;
+  const r = C.check(s, META);
+  // exactText 例外：核准文字有 tag1、但它藏起來了，輸出會少字，這條照樣報
+  assert(!rules(r).some(x => x.endsWith(':tag1') && !x.startsWith('exactText')), '隱藏的字層不檢查');
+  assert(r.skipped.some(x => x.rule === 'hidden' && x.layerId === 'tag1'));
+  assert(!r.errors.some(x => x.rule === 'unknownField'), 'locked/hidden/tracking 是認得的欄位');
+}
+// 30. 一鍵修正只收錯誤級（提醒級不動）
+{
+  const s = base(); s.textLayers.tag1.size = 30;
+  const r = C.check(s, META);
+  assert(r.warnings.some(x => x.rule === 'readable160' && x.patch), '小字有提醒');
+  assert(!C.patchesOf(r, { errorsOnly: true }).some(p => p.layerId === 'tag1'), 'errorsOnly 不收提醒的修正');
+}
+// 31. 超寬修正：只縮字級、錨點不動（不再搬到畫面正中央、不改對齊）
+{
+  const s = base(); Object.assign(s.textLayers.title, { text: '人少又便宜人少又便宜人少又便宜人少又便宜', size: 200, align: 'left', x: 150, y: 150 });
+  const r = C.check(s, Object.assign({}, META, { approvedText: undefined }));
+  const e = r.errors.find(x => x.rule === 'overflow' && x.layerId === 'title'); assert(e, '超寬要擋');
+  const set = e.patch[0].set;
+  assert(set.size < 200, '要縮字'); assert(!('align' in set), '不改對齊');
+  assert(set.x === undefined || Math.abs(set.x - 150) < 200, '不搬到畫面中央，x=' + set.x);
+  assert.deepEqual(e.options, ['shrinkLayer', 'shrinkSpan', 'tracking', 'manual']);
+}
+// 32. 特調色：核准後不報、一鍵修正不洗；沒核准的才報，並標 approvable
+{
+  const s = base(); s.textLayers.title.spans = [{ start: 0, end: 2, color: '#FDB21C' }];
+  const r1 = C.check(s, META);
+  const e = r1.errors.find(x => x.rule === 'ciColors'); assert(e && e.approvable, '沒核准的特調色要報、可核准');
+  s.approvedColors = ['#fdb21c'];
+  const r2 = C.check(s, META);
+  assert(!r2.errors.some(x => x.rule === 'ciColors'), '核准後不報');
+  assert.equal(C.applyPatch(s, C.patchesOf(r2)).textLayers.title.spans[0].color, '#FDB21C', '一鍵修正不洗特調色');
+  const rt = C.fromLayers(C.toLayers(s));
+  assert.deepEqual(rt.approvedColors, ['#fdb21c'], '圖層 JSON 來回不掉核准色');
+}
+// 33. 主體角色（role）跟 v09 同名；寫錯要報
+{
+  const s = full();
+  const ok = C.applyPatch(s, [{ op: 'update', layerId: 'subject1', set: { role: 'artText', locked: true } }]);
+  assert.equal(ok.subjects[0].role, 'artText');
+  assert.throws(() => C.applyPatch(s, [{ op: 'update', layerId: 'subject1', set: { role: 'logo' } }]), /role/);
+}
+
 console.log('thumbnail-check-regression: all checks passed');
