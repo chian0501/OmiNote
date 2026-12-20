@@ -1731,7 +1731,8 @@
         var lv=quest.level,label=String(quest.label||QUEST_LABEL[lv]||"").trim(),text=String(quest.text||"").trim();
         if(!label&&!text)return null;
         var tl=textLayers.title,s=(titleBox&&tl)?Number(tl.size)||140:140;
-        var f=lv==="strong"?Math.max(68,s*0.50):lv==="standard"?Math.max(60,s*0.42):Math.max(52,s*0.36);
+        // 字級下限照 160×90 可讀：縮成 160 寬時任務字至少約 5.3px（輕度）～7px（強烈）
+        var f=lv==="strong"?Math.max(84,s*0.52):lv==="standard"?Math.max(76,s*0.46):Math.max(64,s*0.42);
         var h=Math.round(f*1.55),pad=f*0.42,gap=f*0.30;
         target.save();
         target.font="900 "+f+"px "+ROUND_FONT;target.textBaseline="alphabetic";target.textAlign="left";target.lineJoin="round";

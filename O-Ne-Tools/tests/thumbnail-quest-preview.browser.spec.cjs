@@ -131,17 +131,17 @@ async function makePng(page, kind) {
 const SCENES = {
   cruise: {
     label: '探索星號・輕度', quest: ['light', '探索星號', '事件情報'],
-    title: { style: 'A', text: '郵輪事件\n發生什麼事？', highlight: '', align: 'left', size: 150, x: 110, y: 330, tilt: -2, skew: 4, font: 'round' },
+    title: { style: 'A', text: '郵輪事件\n發生什麼事？', highlight: '', align: 'left', size: 150, x: 150, y: 330, tilt: -2, skew: 4, font: 'round' },
     person: null, ticket: null
   },
   usj: {
     label: 'USJ・標準', quest: ['standard', '', '避開人潮'],
-    title: { style: 'A', text: '哪天去？\n大阪 USJ', highlight: '哪天', align: 'left', size: 180, x: 110, y: 330, tilt: -3, skew: 6, font: 'round' },
+    title: { style: 'A', text: '哪天去？\n大阪 USJ', highlight: '哪天', align: 'left', size: 180, x: 150, y: 330, tilt: -3, skew: 6, font: 'round' },
     person: { x: 1480, y: 650, scale: 80 }, ticket: null
   },
   kyoto: {
     label: '京都・強烈', quest: ['strong', '', '一日券'],
-    title: { style: 'A', text: '6 個景點\n一天能跑完？', highlight: '6', align: 'left', size: 170, x: 110, y: 330, tilt: -3, skew: 6, font: 'round' },
+    title: { style: 'A', text: '6 個景點\n一天能跑完？', highlight: '6', align: 'left', size: 170, x: 150, y: 330, tilt: -3, skew: 6, font: 'round' },
     person: { x: 1500, y: 650, scale: 80 }, ticket: { x: 700, y: 880, scale: 22, rot: -8 }
   }
 };
@@ -161,7 +161,7 @@ async function scene(page, info, key) {
   const url = await page.locator('#canvas').evaluate(c => c.toDataURL('image/png'));
   const warn = ((await page.locator('#titleWarn').textContent()) || '').replace(/\s+/g, ' ').trim();
   const errs = await page.locator('#titleWarn .chk-err').count();
-  const qf = { light: Math.max(52, sc.title.size * 0.36), standard: Math.max(60, sc.title.size * 0.42), strong: Math.max(68, sc.title.size * 0.5) }[sc.quest[0]];
+  const qf = { light: Math.max(64, sc.title.size * 0.42), standard: Math.max(76, sc.title.size * 0.46), strong: Math.max(84, sc.title.size * 0.52) }[sc.quest[0]];
   results.scenes[key] = {
     label: sc.label, title: sc.title.text, quest: sc.quest, checkErrors: errs, checkText: warn.slice(0, 300),
     at160: { titleGlyphPx: +(sc.title.size / 12).toFixed(1), questGlyphPx: +(qf / 12).toFixed(1) }
@@ -205,12 +205,13 @@ test('160×90 並排', async ({ page }, info) => {
   const out = await page.evaluate(async urls => {
     const imgs = await Promise.all(urls.map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; })));
     const small = imgs.map(im => { const c = document.createElement('canvas'); c.width = 160; c.height = 90; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 160, 90); return c; });
-    const labels = ['探索星號・輕度', 'USJ・標準', '京都・強烈'];
+    const labels = ['輕度・探索星號', '標準・USJ', '強烈・京都'];
     const strip = (k) => {
       const g = 16 * k, w = 160 * k, h = 90 * k, c = document.createElement('canvas');
-      c.width = g * 4 + w * 3; c.height = g * 2 + h + 22 * k; const x = c.getContext('2d');
+      c.width = g * 4 + w * 3; c.height = g * 2 + h + 22 * k + (k > 1 ? 18 * k : 0); const x = c.getContext('2d');
       x.fillStyle = '#0F0F0F'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingEnabled = false;
-      small.forEach((s, i) => { x.drawImage(s, g + i * (w + g), g, w, h); x.fillStyle = '#AAAAAA'; x.font = (11 * k) + 'px "Noto Sans CJK TC",sans-serif'; x.fillText(labels[i] + (k > 1 ? '（160×90 放大 ' + k + ' 倍看）' : ''), g + i * (w + g), g + h + 15 * k); });
+      small.forEach((s, i) => { x.drawImage(s, g + i * (w + g), g, w, h); x.fillStyle = '#AAAAAA'; x.font = (11 * k) + 'px "Noto Sans CJK TC",sans-serif'; x.fillText(labels[i], g + i * (w + g), g + h + 15 * k); });
+      if (k > 1) { x.fillStyle = '#777'; x.font = (9 * k) + 'px "Noto Sans CJK TC",sans-serif'; x.fillText('每格是真的 160×90 縮圖，再用最近鄰放大 ' + k + ' 倍方便看（不補細節）', g, c.height - 6 * k); }
       return c.toDataURL('image/png').split(',')[1];
     };
     return { x1: strip(1), x3: strip(3) };
