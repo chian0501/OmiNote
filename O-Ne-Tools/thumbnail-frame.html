@@ -1756,7 +1756,7 @@
         }else if(lv==="standard"){
           target.save();target.translate(f*0.06,f*0.08);flagPath(target,0,0,w,h);target.fillStyle=C_BROWN;target.fill();target.restore();
           flagPath(target,0,0,w,h);target.fillStyle=C_CREAM;target.fill();target.lineWidth=f*0.09;target.strokeStyle=C_BROWN;target.stroke();
-          if(label){var cx0=h*0.30;roundRectPath(target,cx0,h*0.17,chipW,h*0.66,h*0.16);target.fillStyle=C_RED;target.fill();target.fillStyle=C_CREAM;target.fillText(label,cx0+pad*0.65,base)}
+          if(label){var cx0=h*0.30;roundRectPath(target,cx0,h*0.12,chipW,h*0.76,h*0.16);target.fillStyle=C_RED;target.fill();target.fillStyle=C_CREAM;target.fillText(label,cx0+pad*0.65,base-f*0.06)}
           if(text){target.fillStyle=C_BROWN;target.fillText(text,h*0.30+chipW+sep*0.8,base)}
         }else{
           roundRectPath(target,f*0.10,f*0.13,w,h,h*0.18);target.fillStyle=C_BROWN;target.fill();

@@ -81,7 +81,7 @@ async function makePng(page, kind) {
   const b64 = await page.evaluate(async kind => {
     const mk = (w, h) => { const c = new OffscreenCanvas(w, h); return [c, c.getContext('2d')]; };
     let c, x;
-    const tag = (t, px, py, col) => { x.font = '700 30px "Noto Sans CJK TC",sans-serif'; x.fillStyle = col || 'rgba(255,246,227,.75)'; x.fillText(t, px, py); };
+    const tag = (t, px, py) => { x.font = '700 30px "Noto Sans CJK TC",sans-serif'; const w = x.measureText(t).width; x.fillStyle = 'rgba(20,14,10,.78)'; x.beginPath(); x.roundRect(px - 14, py - 34, w + 28, 46, 10); x.fill(); x.fillStyle = '#FFF6E3'; x.fillText(t, px, py); };
     if (kind === 'kyoto' || kind === 'usj' || kind === 'cruise') {
       [c, x] = mk(1920, 1080);
       const g = x.createLinearGradient(0, 0, 0, 1080);
@@ -94,8 +94,8 @@ async function makePng(page, kind) {
         x.fillStyle = '#4A2A24'; for (let i = 0; i < 9; i++) { const bx = i * 230 - 40; x.beginPath(); x.moveTo(bx, 900); x.lineTo(bx + 120, 830); x.lineTo(bx + 240, 900); x.lineTo(bx + 240, 1080); x.lineTo(bx, 1080); x.fill(); }
       }
       if (kind === 'usj') { // 地球儀造型＋人潮色塊
-        x.fillStyle = '#FFD23F'; x.beginPath(); x.arc(1500, 470, 250, 0, Math.PI * 2); x.fill();
-        x.strokeStyle = '#E8A600'; x.lineWidth = 10; for (let i = -2; i <= 2; i++) { x.beginPath(); x.ellipse(1500, 470, 250, 70 + Math.abs(i) * 40, 0, 0, Math.PI * 2); x.stroke(); }
+        x.fillStyle = '#FFD23F'; x.beginPath(); x.arc(1240, 430, 220, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = '#E8A600'; x.lineWidth = 10; for (let i = -2; i <= 2; i++) { x.beginPath(); x.ellipse(1240, 430, 220, 60 + Math.abs(i) * 36, 0, 0, Math.PI * 2); x.stroke(); }
         const cols = ['#F26B5B', '#FFFFFF', '#3DDC97', '#FFC0CB', '#1F3A5F'];
         for (let i = 0; i < 160; i++) { x.fillStyle = cols[i % cols.length]; x.beginPath(); x.arc((i * 97) % 1920, 900 + ((i * 53) % 160), 22, 0, Math.PI * 2); x.fill(); }
       }
@@ -104,7 +104,7 @@ async function makePng(page, kind) {
         x.fillStyle = '#D9DEE3'; x.beginPath(); x.moveTo(980, 760); x.lineTo(1860, 760); x.lineTo(1800, 860); x.lineTo(1040, 860); x.fill();
         x.fillStyle = '#AEB6BF'; x.fillRect(1120, 660, 560, 100); x.fillRect(1220, 590, 360, 70);
       }
-      tag('示意底圖（測試用，非實拍）', 70, 1030);
+      tag('示意底圖（測試用，非實拍）', 84, 1022);
     } else if (kind === 'person') {
       [c, x] = mk(600, 1000);
       x.fillStyle = '#6B7B8C'; x.beginPath(); x.arc(300, 230, 150, 0, Math.PI * 2); x.fill();
@@ -116,9 +116,9 @@ async function makePng(page, kind) {
       x.fillStyle = '#FFF6E3'; x.beginPath(); x.roundRect(0, 0, 620, 296, 26); x.fill();
       x.strokeStyle = '#F2B632'; x.lineWidth = 12; x.beginPath(); x.roundRect(14, 14, 592, 268, 18); x.stroke();
       x.fillStyle = '#E0453A'; x.fillRect(14, 210, 592, 40);
-      x.fillStyle = '#2A1F17'; x.font = '900 120px "Noto Sans CJK TC",sans-serif'; x.fillText('一日券', 70, 170);
+      x.fillStyle = '#2A1F17'; x.font = '900 92px "Noto Sans CJK TC",sans-serif'; x.fillText('京阪一日券', 44, 160);
       x.fillStyle = '#FFF6E3'; x.font = '700 28px "Noto Sans CJK TC",sans-serif'; x.fillText('示意道具', 70, 240);
-      x.fillStyle = '#2A1F17'; for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(470, 40 + i * 28, 6, 0, Math.PI * 2); x.fill(); }
+      
     }
     const blob = await c.convertToBlob({ type: 'image/png' });
     const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -130,24 +130,28 @@ async function makePng(page, kind) {
 
 const SCENES = {
   cruise: {
-    label: '探索星號・輕度', quest: ['light', '探索星號', '事件情報'],
-    title: { style: 'A', text: '郵輪事件\n發生什麼事？', highlight: '', align: 'left', size: 150, x: 150, y: 330, tilt: -2, skew: 4, font: 'round' },
+    label: '探索星號 · 輕度', quest: ['light', '事件情報', '強風浪'],
+    // 事件題材：穩重粗黑體、收掉金色色環（只留咖啡描邊）
+    title: { style: 'A', text: '探索星號\n窗戶裂了！', highlight: '', align: 'left', size: 160, x: 150, y: 340, tilt: -1, skew: 0, font: 'black', weight: 900, frame: { inner: true, ring: false, outer: true } },
     person: null, ticket: null
   },
   usj: {
-    label: 'USJ・標準', quest: ['standard', '', '避開人潮'],
-    title: { style: 'A', text: '哪天去？\n大阪 USJ', highlight: '哪天', align: 'left', size: 180, x: 150, y: 330, tilt: -3, skew: 6, font: 'round' },
-    person: { x: 1480, y: 650, scale: 80 }, ticket: null
+    label: 'USJ · 標準', quest: ['standard', '', '避開人潮'],
+    title: { style: 'A', text: '大阪 USJ\n哪天去？', highlight: '哪天', align: 'left', size: 180, x: 150, y: 330, tilt: -3, skew: 6, font: 'round' },
+    person: { x: 1660, y: 650, scale: 80 }, ticket: null
   },
   kyoto: {
-    label: '京都・強烈', quest: ['strong', '', '一日券'],
-    title: { style: 'A', text: '6 個景點\n一天能跑完？', highlight: '6', align: 'left', size: 170, x: 150, y: 330, tilt: -3, skew: 6, font: 'round' },
-    person: { x: 1500, y: 650, scale: 80 }, ticket: { x: 700, y: 880, scale: 22, rot: -8 }
+    label: '京都 · 強烈', quest: ['strong', '限時挑戰', '一天'],
+    title: { style: 'A', text: '京都6景點\n一天跑得完？', highlight: '6', align: 'left', size: 170, x: 150, y: 340, tilt: -3, skew: 6, font: 'round' },
+    person: { x: 1580, y: 650, scale: 80 }, ticket: { x: 760, y: 890, scale: 22, rot: -8 }
   }
 };
+// 同一張京都切三檔，驗強度差
+const LEVEL_ROWS = [['light', '限時挑戰', '一天'], ['standard', '限時挑戰', '一天'], ['strong', '限時挑戰', '一天']];
 
-async function scene(page, info, key) {
-  const sc = SCENES[key];
+async function scene(page, info, key, questOverride, shotName) {
+  const sc = Object.assign({}, SCENES[key], questOverride ? { quest: questOverride } : {});
+  shotName = shotName || key;
   await open(page);
   await page.setInputFiles('#fileInput', await makePng(page, key));
   await settle(page);
@@ -162,12 +166,12 @@ async function scene(page, info, key) {
   const warn = ((await page.locator('#titleWarn').textContent()) || '').replace(/\s+/g, ' ').trim();
   const errs = await page.locator('#titleWarn .chk-err').count();
   const qf = { light: Math.max(64, sc.title.size * 0.42), standard: Math.max(76, sc.title.size * 0.46), strong: Math.max(84, sc.title.size * 0.52) }[sc.quest[0]];
-  results.scenes[key] = {
+  results.scenes[shotName] = {
     label: sc.label, title: sc.title.text, quest: sc.quest, checkErrors: errs, checkText: warn.slice(0, 300),
     at160: { titleGlyphPx: +(sc.title.size / 12).toFixed(1), questGlyphPx: +(qf / 12).toFixed(1) }
   };
-  shots[key + '_1920x1080'] = url.split(',')[1];
-  await fs.writeFile(info.outputPath(key + '_1920x1080.png'), Buffer.from(url.split(',')[1], 'base64'));
+  shots[shotName + '_1920x1080'] = url.split(',')[1];
+  await fs.writeFile(info.outputPath(shotName + '_1920x1080.png'), Buffer.from(url.split(',')[1], 'base64'));
   return url;
 }
 
@@ -199,19 +203,23 @@ for (const key of ['cruise', 'usj', 'kyoto']) {
   test('預覽 ' + key, async ({ page }, info) => { await scene(page, info, key); });
 }
 
+for (const row of LEVEL_ROWS) {
+  test('京都同圖三檔 ' + row[0], async ({ page }, info) => { await scene(page, info, 'kyoto', row, 'kyoto_' + row[0]); });
+}
+
 test('160×90 並排', async ({ page }, info) => {
   await open(page);
   const urls = ['cruise', 'usj', 'kyoto'].map(k => 'data:image/png;base64,' + shots[k + '_1920x1080']);
   const out = await page.evaluate(async urls => {
     const imgs = await Promise.all(urls.map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; })));
     const small = imgs.map(im => { const c = document.createElement('canvas'); c.width = 160; c.height = 90; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 160, 90); return c; });
-    const labels = ['輕度・探索星號', '標準・USJ', '強烈・京都'];
+    const labels = ['探索星號 · 輕度', 'USJ · 標準', '京都 · 強烈'];
     const strip = (k) => {
       const g = 16 * k, w = 160 * k, h = 90 * k, c = document.createElement('canvas');
       c.width = g * 4 + w * 3; c.height = g * 2 + h + 22 * k + (k > 1 ? 18 * k : 0); const x = c.getContext('2d');
       x.fillStyle = '#0F0F0F'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingEnabled = false;
       small.forEach((s, i) => { x.drawImage(s, g + i * (w + g), g, w, h); x.fillStyle = '#AAAAAA'; x.font = (11 * k) + 'px "Noto Sans CJK TC",sans-serif'; x.fillText(labels[i], g + i * (w + g), g + h + 15 * k); });
-      if (k > 1) { x.fillStyle = '#777'; x.font = (9 * k) + 'px "Noto Sans CJK TC",sans-serif'; x.fillText('每格是真的 160×90 縮圖，再用最近鄰放大 ' + k + ' 倍方便看（不補細節）', g, c.height - 6 * k); }
+      if (k > 1) { x.fillStyle = '#CCCCCC'; x.font = (9 * k) + 'px "Noto Sans CJK TC",sans-serif'; x.fillText('每格是真的 160×90 縮圖，再用最近鄰放大 ' + k + ' 倍方便看（不補細節）', g, c.height - 6 * k); }
       return c.toDataURL('image/png').split(',')[1];
     };
     return { x1: strip(1), x3: strip(3) };
@@ -219,4 +227,27 @@ test('160×90 並排', async ({ page }, info) => {
   shots['strip_160x90_x1'] = out.x1; shots['strip_160x90_x3'] = out.x3;
   await fs.writeFile(info.outputPath('strip_160x90_x1.png'), Buffer.from(out.x1, 'base64'));
   await fs.writeFile(info.outputPath('strip_160x90_x3.png'), Buffer.from(out.x3, 'base64'));
+});
+
+test('京都三檔對照圖', async ({ page }, info) => {
+  await open(page);
+  const urls = LEVEL_ROWS.map(r => 'data:image/png;base64,' + shots['kyoto_' + r[0] + '_1920x1080']);
+  const out = await page.evaluate(async urls => {
+    const imgs = await Promise.all(urls.map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; })));
+    const names = ['輕度 · 情報欄', '標準 · 任務條', '強烈 · 限時挑戰'];
+    const W = 640, H = 360, g = 24, sw = 480, sh = 270, c = document.createElement('canvas');
+    c.width = g * 4 + W * 3; c.height = g * 4 + H + sh + 40 + 40; const x = c.getContext('2d');
+    x.fillStyle = '#0F0F0F'; x.fillRect(0, 0, c.width, c.height);
+    imgs.forEach((im, i) => {
+      const ox = g + i * (W + g);
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(im, ox, g, W, H);
+      x.fillStyle = '#EEEEEE'; x.font = '22px "Noto Sans CJK TC",sans-serif'; x.fillText(names[i] + '（1920 縮成 640）', ox, g + H + 30);
+      const sm = document.createElement('canvas'); sm.width = 160; sm.height = 90; const sx = sm.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(im, 0, 0, 160, 90);
+      x.imageSmoothingEnabled = false; x.drawImage(sm, ox, g * 2 + H + 40, sw, sh);
+      x.fillStyle = '#CCCCCC'; x.font = '20px "Noto Sans CJK TC",sans-serif'; x.fillText('↑ 160×90 實際縮圖放大 3 倍', ox, g * 2 + H + 40 + sh + 28);
+    });
+    return c.toDataURL('image/png').split(',')[1];
+  }, urls);
+  shots['kyoto_levels_compare'] = out;
+  await fs.writeFile(info.outputPath('kyoto_levels_compare.png'), Buffer.from(out, 'base64'));
 });
