@@ -780,6 +780,15 @@
           </div>
         </div>
 
+        <div class="section" id="questSection">
+          <div class="section-title"><strong>闖關感</strong><span>一張一個任務元素，貼著大標走</span></div>
+          <div class="note">輕度＝情報欄（事件、嚴肅題材）；標準＝任務條；強烈＝限時挑戰。切換不改大標、小標的字，也不動其他圖層。</div>
+          <label for="questLevel">強度</label>
+          <select id="questLevel" class="field"><option value="off">關</option><option value="light">輕度・情報欄</option><option value="standard">標準・任務條</option><option value="strong">強烈・限時挑戰</option></select>
+          <label for="questLabel">標籤（空白用預設）</label><input id="questLabel" class="field" maxlength="8" autocomplete="off">
+          <label for="questText">任務內容</label><input id="questText" class="field" maxlength="20" autocomplete="off" placeholder="例：避開人潮">
+        </div>
+
         <div class="section" id="titleSection">
           <div class="section-title"><strong>字的完整設定</strong><span>平常點圖上的字就好</span></div>
           <div class="note">平常文字交 GPT 畫；趕時間要快速換字時用這裡打字（底圖確認後就不再重畫，只換字層）。每個字層都有 O-Ne 三套樣式：A 金標（什麼底都行）、B 紅橘（藍綠冷色、夜景）、C 青綠（暖色、美食、室內）。可直接在預覽圖上拖曳字層換位置。</div>
@@ -1184,6 +1193,10 @@
       var DEFAULT_LAYERS=JSON.parse(JSON.stringify(textLayers));
       var currentLayer="title";
       var layerBoxes={};
+      // 闖關感強度（Omi 2026-12-21）：跟大標綁在一起的一個任務元素，不是字層，切換強度不改正文、不動其他層
+      // off 關／light 輕度情報欄／standard 標準任務條／strong 強烈限時挑戰；存進專案（snapshot.quest），重開保留
+      var QUEST_LEVELS=["off","light","standard","strong"],QUEST_LABEL={light:"情報",standard:"QUEST",strong:"限時挑戰"};
+      var quest={level:"off",label:"",text:""},lastQuestBox=null;
       var dragState=null;
       function $(id){return document.getElementById(id)}
       function setStatus(message,isError){
@@ -1596,13 +1609,14 @@
       function drawBacking(target,lx,baseline,w,sz){var pad=sz*0.10;roundRectPath(target,lx-pad,baseline-sz*0.92-pad*0.6,w+pad*2,sz*1.10+pad*1.2,sz*0.22);target.fillStyle=C_CREAM;target.fill();target.lineWidth=sz*0.06;target.strokeStyle=C_BROWN;target.stroke()}
       function drawTextLayer(target,key){
         var layer=textLayers[key];
-        if(!layer||layer.style==="none")return null;
+        if(!layer||layer.style==="none"||layer.hidden)return null;
         var lines=layerLines(layer);
         if(!lines.length)return null;
         var size=layer.size,spec=layerSpec(key,layer);
         target.save();
         target.font=(layer.weight||900)+" "+size+"px "+({black:TITLE_FONT,soft:SOFT_FONT,round:ROUND_FONT})[fontKey(layer)];
         target.textBaseline="alphabetic";target.textAlign="left";target.lineJoin="round";target.miterLimit=2;
+        if(layer.tracking&&"letterSpacing" in target)target.letterSpacing=(Number(layer.tracking)/1000*size)+"px";
         var hs=hotScale(layer),hlRaw=String(layer.highlight||"").trim();
         var ehl=(key==="title"||spec.kind==="bubble")?hlRaw:(spec.kind==="plain"?((key.indexOf("bubble")===0||key.indexOf("tag")===0)?hlRaw:""):(spec.hot?hlRaw:""));
         var baseFont=target.font,hotFont=baseFont.replace(size+"px",(size*hs)+"px");
@@ -1708,8 +1722,56 @@
       function drawTextLayers(target){
         var boxes={};
         LAYER_ORDER.forEach(function(key){var box=drawTextLayer(target,key);if(box)boxes[key]=box});
+        lastQuestBox=drawQuest(target,boxes.title);
         return boxes;
       }
+      // 任務元素：畫在大標的旋轉框裡、貼著大標左上（大標移動它就跟著走）；強度只改主次與任務感，不加小圖示
+      function drawQuest(target,titleBox){
+        if(!quest||quest.level==="off")return null;
+        var lv=quest.level,label=String(quest.label||QUEST_LABEL[lv]||"").trim(),text=String(quest.text||"").trim();
+        if(!label&&!text)return null;
+        var tl=textLayers.title,s=(titleBox&&tl)?Number(tl.size)||140:140;
+        var f=lv==="strong"?Math.max(68,s*0.50):lv==="standard"?Math.max(60,s*0.42):Math.max(52,s*0.36);
+        var h=Math.round(f*1.55),pad=f*0.42,gap=f*0.30;
+        target.save();
+        target.font="900 "+f+"px "+ROUND_FONT;target.textBaseline="alphabetic";target.textAlign="left";target.lineJoin="round";
+        var lw=label?target.measureText(label).width:0,tw=text?target.measureText(text).width:0;
+        var chipW=label?lw+pad*1.3:0,sep=label&&text?pad*0.9:0,w=chipW+sep+tw+(text?pad:pad*0.2)+(lv==="standard"?h*0.30:0);
+        var t=titleBox?(titleBox.tight||titleBox):{left:150,top:150+h+gap,right:150+w,bottom:150+h+gap};
+        var tcx=(t.left+t.right)/2,tcy=(t.top+t.bottom)/2,tilt=titleBox&&tl?Number(tl.tilt)||0:0;
+        var lx=-(t.right-t.left)/2,ly=-(t.bottom-t.top)/2-h-gap;
+        if(tcy+ly-h*0.3<60)ly=(t.bottom-t.top)/2+gap;
+        if(lv==="strong")lx-=f*0.25;
+        target.translate(tcx,tcy);target.rotate(tilt*Math.PI/180);target.translate(lx+w/2,ly+h/2);
+        if(lv==="strong")target.rotate(-2*Math.PI/180);
+        target.translate(-w/2,-h/2);
+        var base=h*0.5+f*0.36;
+        if(lv==="light"){
+          roundRectPath(target,0,0,w,h,h*0.22);target.fillStyle=C_BROWN;target.fill();
+          target.lineWidth=Math.max(3,h*0.05);target.strokeStyle=C_GOLD;target.stroke();
+          if(label){target.fillStyle=C_GOLD;target.fillText(label,pad*0.65,base)}
+          if(label&&text){target.beginPath();target.moveTo(chipW+sep/2,h*0.22);target.lineTo(chipW+sep/2,h*0.78);target.lineWidth=Math.max(2,h*0.035);target.strokeStyle=C_GOLD;target.stroke()}
+          if(text){target.fillStyle=C_CREAM;target.fillText(text,chipW+sep,base)}
+        }else if(lv==="standard"){
+          target.save();target.translate(f*0.06,f*0.08);flagPath(target,0,0,w,h);target.fillStyle=C_BROWN;target.fill();target.restore();
+          flagPath(target,0,0,w,h);target.fillStyle=C_CREAM;target.fill();target.lineWidth=f*0.09;target.strokeStyle=C_BROWN;target.stroke();
+          if(label){var cx0=h*0.30;roundRectPath(target,cx0,h*0.17,chipW,h*0.66,h*0.16);target.fillStyle=C_RED;target.fill();target.fillStyle=C_CREAM;target.fillText(label,cx0+pad*0.65,base)}
+          if(text){target.fillStyle=C_BROWN;target.fillText(text,h*0.30+chipW+sep*0.8,base)}
+        }else{
+          roundRectPath(target,f*0.10,f*0.13,w,h,h*0.18);target.fillStyle=C_BROWN;target.fill();
+          roundRectPath(target,0,0,w,h,h*0.18);target.fillStyle=C_RED;target.fill();target.lineWidth=f*0.10;target.strokeStyle=C_BROWN;target.stroke();
+          roundRectPath(target,f*0.12,f*0.12,w-f*0.24,h-f*0.24,h*0.12);target.lineWidth=f*0.05;target.strokeStyle=C_GOLD;target.stroke();
+          if(label){roundRectPath(target,pad*0.45,h*0.16,chipW,h*0.68,h*0.14);target.fillStyle=C_GOLD;target.fill();target.fillStyle=C_BROWN;target.fillText(label,pad*0.45+pad*0.65,base)}
+          if(text){target.lineWidth=f*0.16;target.strokeStyle=C_BROWN;target.strokeText(text,pad*0.45+chipW+sep,base);target.fillStyle=C_CREAM;target.fillText(text,pad*0.45+chipW+sep,base)}
+        }
+        var m=target.getTransform();target.restore();
+        var pts=[[0,0],[w,0],[0,h],[w,h]].map(function(q){return {x:m.a*q[0]+m.c*q[1]+m.e,y:m.b*q[0]+m.d*q[1]+m.f}});
+        var xs=pts.map(function(q){return q.x}),ys=pts.map(function(q){return q.y});
+        var bb={left:Math.min.apply(null,xs),top:Math.min.apply(null,ys),right:Math.max.apply(null,xs),bottom:Math.max.apply(null,ys)};
+        bb.tight=bb;bb.quest=true;bb.fontPx=f;return bb;
+      }
+      function syncQuestFields(){var a=$("questLevel"),b=$("questLabel"),c=$("questText");if(!a)return;a.value=quest.level;b.value=quest.label;b.placeholder=QUEST_LABEL[quest.level]||"不用";c.value=quest.text;b.disabled=c.disabled=quest.level==="off"}
+      function readQuestFields(){var a=$("questLevel");if(!a)return;quest={level:QUEST_LEVELS.includes(a.value)?a.value:"off",label:String($("questLabel").value||"").slice(0,8),text:String($("questText").value||"").slice(0,20)};syncQuestFields();draw()}
       // 檢查迴路（施工第二步，12/19）：規則在 thumbnail-check-v1.js，這裡把畫面量到的字框、主體不透明外框交給它
       var lastCheck=null;
       function rotBox(key,box){
@@ -2065,7 +2127,7 @@
       }
 
       function thumbnailSnapshot(){
-        return {
+        return Object.assign({
           mode:mode,
           cornerContent:cornerContent,
           cornerPosition:cornerPosition,
@@ -2080,7 +2142,7 @@
           textLayers:JSON.parse(JSON.stringify(textLayers)),
           subject:subjectState(subjects[0]),subjects:subjects.map(subjectState),
           activity:Object.assign({},activity)
-        };
+        },quest.level!=="off"||quest.label||quest.text?{quest:Object.assign({},quest)}:{});
       }
       function validateTextLayers(layers){
         if(!layers)return null;
@@ -2111,6 +2173,8 @@
           if(sj&&sj.sticker!==undefined&&!STICKERS[sj.sticker])throw new Error("沒有這個內建圖案："+sj.sticker);
           if(sj&&(typeof sj!=="object"||!(Number(sj.scale)>=10&&Number(sj.scale)<=250)||!(Number(sj.x)>=0&&Number(sj.x)<=1920)||!(Number(sj.y)>=0&&Number(sj.y)<=1080)))throw new Error("主體大小或位置超出範圍。");
         });
+        var qv=snapshot.quest;
+        if(qv!==undefined&&(!qv||typeof qv!=="object"||!QUEST_LEVELS.includes(qv.level)||(qv.label!==undefined&&(typeof qv.label!=="string"||qv.label.length>8))||(qv.text!==undefined&&(typeof qv.text!=="string"||qv.text.length>20))||Object.keys(qv).some(function(k){return !["level","label","text"].includes(k)})))throw new Error("闖關感設定不正確（強度只能 off／light／standard／strong，標籤 8 字、任務內容 20 字以內）。");
         var av=snapshot.activity;
         if(av&&(typeof av!=="object"||!(Number(av.scale)>=5&&Number(av.scale)<=150)||!(Number(av.x)>=0&&Number(av.x)<=1920)||!(Number(av.y)>=0&&Number(av.y)<=1080)||(av.badge!==undefined&&(typeof av.badge!=="string"||av.badge.length>8))))throw new Error("活動層設定超出範圍。");
         return snapshot;
@@ -2136,6 +2200,7 @@
         (function(){var list=Array.isArray(snapshot.subjects)?snapshot.subjects:[snapshot.subject];subjects.forEach(function(sj,i){var v=list[i];if(v){sj.scale=Number(v.scale);sj.x=Number(v.x);sj.y=Number(v.y);sj.front=Boolean(v.front);sj.rot=clampNum(Number(v.rot)||0,-180,180);sj.flip=Boolean(v.flip);sj.outline=clampNum(Number(v.outline)||0,0,40);sj.avatar=Boolean(v.avatar);if(v.sticker&&STICKERS[v.sticker]){if(sj.sticker!==v.sticker||!sj.image)loadStickerInto(i,v.sticker);}}else if(snapshot.subject||snapshot.subjects){sj.scale=100;sj.x=SUBJECT_X[i];sj.y=540;sj.front=false;sj.rot=0;sj.flip=false;sj.outline=0;sj.avatar=false}});if(patchClearSlots){patchClearSlots.forEach(function(i){var sj=subjects[i];sj.image=null;sj.blob=null;sj.name="";sj.sticker="";sj.avatar=false});patchClearSlots=null;if(typeof imgSel!=="undefined")imgSel=null}if(typeof syncSubjectFields==="function")syncSubjectFields()})();
         if(snapshot.activity){activity={on:snapshot.activity.on!==false,scale:Number(snapshot.activity.scale),x:Number(snapshot.activity.x),y:Number(snapshot.activity.y),badge:String(snapshot.activity.badge===undefined?"抽獎":snapshot.activity.badge),rot:clampNum(Number(snapshot.activity.rot)||0,-180,180),flip:Boolean(snapshot.activity.flip),outline:clampNum(Number(snapshot.activity.outline)||0,0,40),bdx:clampNum(Number(snapshot.activity.bdx)||0,-8000,8000),bdy:clampNum(Number(snapshot.activity.bdy)||0,-8000,8000),bscale:clampNum(Number(snapshot.activity.bscale)||100,30,250),brot:snapshot.activity.brot===undefined?-8:clampNum(Number(snapshot.activity.brot)||0,-180,180),circle:Boolean(snapshot.activity.circle)};syncActivityFields()}
         else syncActivityFields();
+        quest=snapshot.quest?{level:snapshot.quest.level,label:String(snapshot.quest.label||""),text:String(snapshot.quest.text||"")}:{level:"off",label:"",text:""};syncQuestFields();
         updateLabels();updateCornerControls();syncDownloadState();draw();
       }
       // AI 或手寫的設定 JSON 只要寫有用到的欄位，其他照工具預設補齊（有字沒寫樣式就用 A）
@@ -3010,6 +3075,7 @@
         canvasBlob(c).then(function(b){if(b){saveDownload(b,"O-Ne縮圖_"+fileStamp()+"_3字層_透明.png");setStatus("字層 PNG 已輸出（透明底，只有字）；疊回底圖＋人物＋框就是成品。",false)}});
       }
       $("textPngBtn").addEventListener("click",exportTextLayer);
+      ["questLevel","questLabel","questText"].forEach(function(id){var el=$(id);if(el){el.addEventListener("input",readQuestFields);el.addEventListener("change",readQuestFields)}});syncQuestFields();
       // 範例庫（第六步）：頻道已上架縮圖＋拆解欄位；圖直接讀 YouTube 公開縮圖，資料在 thumbnail-examples-v1.json（分類可改）
       var exData=null,exCat="all",exSel=null;
       function exLoad(){if(exData)return Promise.resolve(exData);return fetch("./thumbnail-examples-v1.json?v=1").then(function(r){if(!r.ok)throw new Error("範例庫讀取失敗");return r.json()}).then(function(d){if(!d||d.schema!=="o-ne.thumbnail-examples.v1"||!Array.isArray(d.items))throw new Error("範例庫格式不對");exData=d;return d})}

@@ -619,7 +619,7 @@
   var SUBJECT_ROLES = ['person', 'artText', 'decor'];
   var ACTIVITY_FIELDS = ['on', 'scale', 'x', 'y', 'badge', 'rot', 'flip', 'outline', 'bdx', 'bdy', 'bscale', 'brot', 'circle'];
   var BACKGROUND_FIELDS = ['mode', 'zoom', 'positionX', 'positionY', 'backgroundColor'];
-  var FRAME_FIELDS = ['cornerContent', 'cornerPosition', 'cornerText', 'cornerTextColor', 'approvedColors', 'reference'];
+  var FRAME_FIELDS = ['cornerContent', 'cornerPosition', 'cornerText', 'cornerTextColor', 'approvedColors', 'reference', 'quest'];
   var SUBJECT_MAX = 10;
   // 新增字層時的預設（跟工具 thumbnail-frame.html 的 textLayers 初始值一致）
   var TEXT_DEFAULTS = {
@@ -654,7 +654,7 @@
     LAYER_ORDER.forEach(function (k) { var l = (snap.textLayers || {})[k]; if (l) out.push(Object.assign({ id: k, kind: 'text' }, clone(l))); });
     if (snap.activity) out.push(Object.assign({ id: 'activity', kind: 'activity' }, clone(snap.activity)));
     out.push({ id: 'frame', kind: 'frame', cornerContent: snap.cornerContent, cornerPosition: snap.cornerPosition, cornerText: f.cornerText, cornerTextColor: f.cornerTextColor,
-      approvedColors: Array.isArray(snap.approvedColors) && snap.approvedColors.length ? clone(snap.approvedColors) : undefined, reference: snap.reference ? clone(snap.reference) : undefined });
+      approvedColors: Array.isArray(snap.approvedColors) && snap.approvedColors.length ? clone(snap.approvedColors) : undefined, reference: snap.reference ? clone(snap.reference) : undefined, quest: snap.quest ? clone(snap.quest) : undefined });
     out.forEach(function (l) { Object.keys(l).forEach(function (k) { if (l[k] === undefined) delete l[k]; }); });
     return { schema: LAYERS_SCHEMA, tool_id: 'thumbnail-frame', canvas: { width: W, height: H }, subjectSlots: list.length, layers: out };
   }
@@ -675,7 +675,7 @@
       var body = {}; Object.keys(l).forEach(function (k) { if (k !== 'id' && k !== 'kind') body[k] = clone(l[k]); });
       onlyKeys(body, allowed[kind], -1, id, '圖層「' + id + '」');
       if (kind === 'background') { if (id !== 'background') throw PatchError(-1, id, 'id', id, 'background', '底圖層的 id 要是 background。'); if (body.mode) snap.mode = body.mode; ['zoom', 'positionX', 'positionY', 'backgroundColor'].forEach(function (k) { if (body[k] !== undefined) snap.fields[k] = body[k]; }); }
-      else if (kind === 'frame') { if (id !== 'frame') throw PatchError(-1, id, 'id', id, 'frame', '框層的 id 要是 frame。'); if (body.cornerContent) snap.cornerContent = body.cornerContent; if (body.cornerPosition) snap.cornerPosition = body.cornerPosition; if (body.cornerText !== undefined) snap.fields.cornerText = body.cornerText; if (body.cornerTextColor !== undefined) snap.fields.cornerTextColor = body.cornerTextColor; if (Array.isArray(body.approvedColors)) snap.approvedColors = body.approvedColors; if (body.reference) snap.reference = body.reference; }
+      else if (kind === 'frame') { if (id !== 'frame') throw PatchError(-1, id, 'id', id, 'frame', '框層的 id 要是 frame。'); if (body.cornerContent) snap.cornerContent = body.cornerContent; if (body.cornerPosition) snap.cornerPosition = body.cornerPosition; if (body.cornerText !== undefined) snap.fields.cornerText = body.cornerText; if (body.cornerTextColor !== undefined) snap.fields.cornerTextColor = body.cornerTextColor; if (Array.isArray(body.approvedColors)) snap.approvedColors = body.approvedColors; if (body.reference) snap.reference = body.reference; if (body.quest) snap.quest = body.quest; }
       else if (kind === 'activity') { if (id !== 'activity') throw PatchError(-1, id, 'id', id, 'activity', '活動層的 id 要是 activity。'); snap.activity = body; }
       else if (kind === 'text') { if (LAYER_ORDER.indexOf(id) < 0) throw PatchError(-1, id, 'id', id, LAYER_ORDER.join('／'), '字層 id 只能是 ' + LAYER_ORDER.join('、') + '。'); snap.textLayers[id] = body; }
       else { var n = slotOf(id); if (!n || n > SUBJECT_MAX) throw PatchError(-1, id, 'id', id, 'subject1～subject' + SUBJECT_MAX, '主體層 id 要是 subject1～subject' + SUBJECT_MAX + '。'); snap.subjects[n - 1] = body; slots = Math.max(slots, n); }
