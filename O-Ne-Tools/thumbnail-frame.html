@@ -1217,23 +1217,22 @@
       // ---------- 原稿對照（12/21）：按住看原稿、標出非原稿字與缺字、另存候選 ZIP ----------
       // reference.texts＝記成原稿那一刻各字層的字；refImage＝原稿圖（記成原稿時截畫面，或自己放一張），ZIP 會一起存
       var reference=null,refImage=null,refBlob=null,refRange="layer",refBox=null,refBoxMode=false,refHolding=false,candidateExport=false;
-      var glyphRuns=null,drawingKey=null,glyphCache={},glyphQueue={},glyphIgnore={};
+      var glyphRuns=null,drawingKey=null,glyphCache={},glyphIgnore={};
       function firstFamily(font){var m=/\d+px\s+(.+)$/.exec(String(font||""));return m?m[1].split(",")[0].trim():""}
-      // 這個字在該層選的字型裡有沒有：用兩種不同的後備字型各畫一次，畫出來一樣＝主字型有這個字
-      var glyphCv=null;
+      // 這個字在該層選的字型裡有沒有：自帶子集（O-Ne Title／O-Ne Soft）查 font-coverage-v1.json（從字型檔 cmap 產生）；
+      // Google 字型（昭源圓體 Chiron）查它每個子集宣告的 unicode-range。都查不到就當有，不亂標。
+      var fontCoverage=null,coverageJob=null;
+      function loadCoverage(){if(coverageJob)return;coverageJob=fetch("./font-coverage-v1.json?v=1").then(function(r){return r.ok?r.json():null}).then(function(j){fontCoverage=j&&j.schema==="o-ne.font-coverage.v1"?j.families:{};drawOverlay()}).catch(function(){fontCoverage={}})}
+      function inRanges(list,cp){var lo=0,hi=list.length-1;while(lo<=hi){var m=(lo+hi)>>1;if(cp<list[m][0])hi=m-1;else if(cp>list[m][1])lo=m+1;else return true}return false}
+      function inUnicodeRange(spec,cp){return String(spec||"U+0-10FFFF").split(",").some(function(part){var m=/U\+([0-9A-F?]+)(?:-([0-9A-F]+))?/i.exec(part.trim());if(!m)return false;var a,b;if(m[1].indexOf("?")>=0){a=parseInt(m[1].replace(/\?/g,"0"),16);b=parseInt(m[1].replace(/\?/g,"F"),16)}else{a=parseInt(m[1],16);b=m[2]?parseInt(m[2],16):a}return cp>=a&&cp<=b})}
       function glyphIn(family,weight,ch){
         if(!family||/\s/.test(ch))return true;
-        var k=family+"|"+weight+"|"+ch;if(k in glyphCache)return glyphCache[k];
-        if(!glyphQueue[k]&&document.fonts&&document.fonts.load){glyphQueue[k]=true;document.fonts.load(weight+" 40px "+family,ch).then(function(){glyphCache[k]=glyphTest(family,weight,ch);delete glyphQueue[k];drawOverlay()}).catch(function(){glyphCache[k]=true})}
-        return true;
-      }
-      function glyphTest(family,weight,ch){
-        // 三種後備（serif／sans-serif／monospace）任兩張不一樣，就是主字型沒有這個字、交給後備字型畫
-        if(!glyphCv){glyphCv=document.createElement("canvas");glyphCv.width=144;glyphCv.height=48}
-        var c=glyphCv.getContext("2d",{willReadFrequently:true}),shot=function(fb,ox){c.font=weight+" 40px "+family+","+fb;c.fillText(ch,ox+4,40)};
-        c.clearRect(0,0,144,48);c.fillStyle="#000";shot("serif",0);shot("sans-serif",48);shot("monospace",96);
-        var d=c.getImageData(0,0,144,48).data,diff=function(o){for(var y=0;y<48;y++)for(var x=0;x<48;x++){if(Math.abs(d[(y*144+x)*4+3]-d[(y*144+x+o)*4+3])>40)return true}return false};
-        return !(diff(48)||diff(96));
+        var fam=family.replace(/["']/g,"").trim(),cp=ch.codePointAt(0),k=fam+"|"+cp;if(k in glyphCache)return glyphCache[k];
+        if(fontCoverage===null){loadCoverage();return true}
+        var ok=true;
+        if(fontCoverage[fam])ok=inRanges(fontCoverage[fam],cp);
+        else if(document.fonts){var faces=[];document.fonts.forEach(function(f){if(String(f.family).replace(/["']/g,"").trim()===fam)faces.push(f)});if(faces.length)ok=faces.some(function(f){return inUnicodeRange(f.unicodeRange,cp)})}
+        glyphCache[k]=ok;return ok;
       }
       // 算出每個字在畫布上的框（含旋轉、斜體），只畫在疊加層，不進輸出圖
       function glyphMarks(){
@@ -1245,8 +1244,8 @@
           var changed=null;if(reference&&reference.texts&&typeof reference.texts[r.key]==="string"&&reference.texts[r.key]!==full){var dr=diffRange(reference.texts[r.key],full);changed=[dr.p,dr.p+dr.newLen]}
           var fam=firstFamily(r.font),wt=(/^(\d+)/.exec(r.font)||[0,900])[1];
           tmp.save();tmp.font=r.font;if("letterSpacing" in tmp)tmp.letterSpacing=r.ls;
-          for(var i=0;i<r.text.length;i++){
-            var ch=r.text[i],gi=at+i,miss=!glyphIgnore[ch]&&!glyphIn(fam,wt,ch),non=changed&&gi>=changed[0]&&gi<changed[1]&&/\S/.test(ch);
+          for(var i=0;i<r.text.length;i+=ch.length){
+            var ch=String.fromCodePoint(r.text.codePointAt(i)),gi=at+i,miss=!glyphIgnore[ch]&&!glyphIn(fam,wt,ch),non=changed&&gi>=changed[0]&&gi<changed[1]&&/\S/.test(ch);
             if(!miss&&!non)continue;
             var x0=r.x+tmp.measureText(r.text.slice(0,i)).width,w=tmp.measureText(ch).width;
             out.push({m:r.m,x:x0,y:r.y-r.size*0.92,w:w,h:r.size*1.08,miss:miss,non:non,ch:ch,key:r.key});

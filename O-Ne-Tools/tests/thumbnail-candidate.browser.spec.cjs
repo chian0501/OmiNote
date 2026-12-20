@@ -294,4 +294,6 @@ test('缺字：選的字型沒有的字畫紅框（只在畫面上）', async ({
   const r = { info: await page.locator('#refInfo').textContent() };
   await viewShot(page, 'missing_glyph');
   results.missingGlyph = r;
+  expect(r.info).toContain('鬮');
+  expect(r.info).toContain('𰻞');
 });
