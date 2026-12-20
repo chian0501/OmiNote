@@ -282,7 +282,12 @@ test('原稿對照：記成原稿、改字標金框、按住看原稿、另存�
 
 test('缺字：選的字型沒有的字畫紅框（只在畫面上）', async ({ page }, info) => {
   await open(page);
-  await loadJSON(page, info, 'missing', [{ op: 'update', layerId: 'title', set: { style: 'A', text: '抽籤鬮\n玩京都', align: 'left', size: 150, x: 150, y: 300, tilt: -3, font: 'round' } }]);
+  // 大標用圓體寫「鬮」和一個大部分字型都沒有的「𰻞」；小標用黑體（O-Ne Title 子集）、標籤用柔黑（子集）寫同樣的「鬮」
+  await loadJSON(page, info, 'missing', [
+    { op: 'update', layerId: 'title', set: { style: 'A', text: '抽籤鬮\n𰻞𰻞麵', align: 'left', size: 150, x: 150, y: 300, tilt: -3, font: 'round' } },
+    { op: 'update', layerId: 'subtitle', set: { style: 'A', text: '黑體鬮', align: 'left', size: 70, x: 150, y: 120, font: 'black' } },
+    { op: 'update', layerId: 'tag1', set: { style: 'A', text: '柔黑鬮', align: 'left', size: 70, x: 1100, y: 700, font: 'soft' } }
+  ]);
   await page.waitForTimeout(1500);
   await page.evaluate(() => { const c = document.getElementById('canvas'); c.dispatchEvent(new Event('resize')); });
   await settle(page);
