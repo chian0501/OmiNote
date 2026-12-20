@@ -170,19 +170,30 @@ test('改字：重點字跟著換、出現兩次改成只上一個位置', async
   await loadJSON(page, info, 'hl', base('$310\n玩京都6大景點', null, '6'));
   const r = {};
   await editTitle(page, '$310\n玩京都7大景點');
-  r.oneSeven = { highlight: titleOf(await state(page, info, 'hl-1')).highlight, status: await page.locator('#status').first().textContent() };
+  const st1 = await page.locator('#status').first().textContent();
+  r.oneSeven = { highlight: titleOf(await state(page, info, 'hl-1')).highlight, status: st1 };
   await editTitle(page, '$710\n玩京都8大景點');
   // 重點字現在是「7」；把景點數改成跟價格同一個數字，就會出現兩次
   await editTitle(page, '$710\n玩京都7大景點');
+  const st2 = await page.locator('#status').first().textContent();
   const st = titleOf(await state(page, info, 'hl-2'));
-  r.twice = { highlight: st.highlight, spans: st.spans || [], status: await page.locator('#status').first().textContent() };
+  r.twice = { highlight: st.highlight, spans: st.spans || [], status: st2 };
   await shot(page, info, 'hl-twice');
   // 刪掉被上色的整段
+  await open(page);
   await loadJSON(page, info, 'hl-del', base('$310\n玩京都6大景點', [{ start: 1, end: 2, mode: 'fill', color: 'red' }]));
   await editTitle(page, '$10\n玩京都6大景點');
-  r.deleted = { spans: titleOf(await state(page, info, 'hl-3')).spans || [], status: await page.locator('#status').first().textContent() };
+  const st3 = await page.locator('#status').first().textContent();
+  r.deleted = { spans: titleOf(await state(page, info, 'hl-3')).spans || [], status: st3 };
+  // 單字上色落在大改寫中間（$310→$1,280 只有「1」上色）：現版會整段消失，候選版跟到新字並提示
+  await open(page);
+  await loadJSON(page, info, 'hl-mid', base('$310\n玩京都6大景點', [{ start: 2, end: 3, mode: 'fill', color: 'red' }]));
+  await editTitle(page, '$1,280\n玩京都6大景點');
+  const st4 = await page.locator('#status').first().textContent();
+  r.midRewrite = { spans: titleOf(await state(page, info, 'hl-4')).spans || [], status: st4 };
   results.highlightFollow = r;
   expect(r.oneSeven.highlight).toBe('7');
+  expect(r.deleted.spans.some(sp => sp.color === 'red')).toBe(false);
 });
 
 test('只輸出字層 PNG：勾「帶貼圖」才帶，人物不帶', async ({ page }, info) => {
@@ -190,12 +201,17 @@ test('只輸出字層 PNG：勾「帶貼圖」才帶，人物不帶', async ({ p
   await loadJSON(page, info, 'png', base('$310\n玩京都6大景點'));
   const r = {};
   r.hasExtras = await page.locator('#textPngExtras').count();
-  await page.locator('#textPngDecor').check({ force: true });
+  await files(page);
+  r.extrasVisibleInFiles = await page.locator('#textPngDecor').isVisible();
+  await page.locator('#textPngDecor').check();
   const out = await download(page, page.locator('#textPngBtn'), info, 'text-with-decor');
   r.withDecor = await opaqueIn(page, out.bytes, STICKER_BOX);
   r.fileName = out.name;
-  await page.locator('#textPngDecor').uncheck({ force: true });
+  await closeFiles(page).catch(() => {});
+  await files(page);
+  await page.locator('#textPngDecor').uncheck();
   const plain = await download(page, page.locator('#textPngBtn'), info, 'text-only');
+  await closeFiles(page).catch(() => {});
   r.textOnly = await opaqueIn(page, plain.bytes, STICKER_BOX);
   results.textPng = r;
   expect(r.withDecor.opaque).toBeGreaterThan(0);

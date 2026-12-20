@@ -114,13 +114,14 @@ test('1 只輸出字層 PNG 會不會帶貼圖', async ({ page }, info) => {
   const textOnly = await download(page, page.locator('#textPngBtn'), info, '1-text-only');
   await closeFiles(page);
   const r = { fullPng: await opaqueIn(page, full.bytes, STICKER_BOX), textPng: await opaqueIn(page, textOnly.bytes, STICKER_BOX) };
-  const withExtras = page.locator('#textPngExtras');
+  const withExtras = page.locator('#textPngDecor');
   if (await withExtras.count()) {
     await files(page);
     await withExtras.check();
     const extra = await download(page, page.locator('#textPngBtn'), info, '1-text-with-extras');
     await closeFiles(page);
     r.textPngWithExtras = await opaqueIn(page, extra.bytes, STICKER_BOX);
+    await files(page); await withExtras.uncheck(); await closeFiles(page);
   }
   results.textPng = r;
   expect(r.fullPng.opaque, '完整 PNG 的貼圖範圍要有東西').toBeGreaterThan(500);
