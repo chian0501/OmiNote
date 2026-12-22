@@ -29,7 +29,7 @@
     'strokes': '字邊，由內到外最多三圈：[{"color":"#2C1001","width":10}]。第一圈跟 fill 同色＝字變胖。',
     'hot': '重點字：{"text":"6","color":"#F44D29","scale":1.4,"edge":1}。scale 大小倍率，edge 字邊粗細倍率。text 是數字時，換成別的數字也會跟著變色。',
     'shadow': '字或圖片的陰影：{"color":"rgba(0,0,0,0.5)","x":3,"y":6,"blur":10}。blur 0＝邊緣俐落的厚影；x、y 都 0、blur 大＝發光。',
-    'box': '字後面的框：{"color":"#E0453A","shape":"round","radius":4,"border":{"color":"#2A1F17","width":3},"shadow":{"color":"rgba(0,0,0,0.5)","x":0,"y":6,"blur":10}}。shape：round 圓角、pill 膠囊、bubble 對話框（尖角指向誰寫 "tail":{"x":12,"y":140}，是尖端的位置，用框的寬高百分比算：左上角 0,0、右下角 100,100，要超出框外才看得到；例如 y 140 朝下、y -40 朝上、x -20 朝左、x 120 朝右）。color 寫 transparent＝只留線。text 留空＝純裝飾框。',
+    'box': '字後面的框：{"color":"#E0453A","shape":"round","radius":4,"border":{"color":"#2A1F17","width":3},"shadow":{"color":"rgba(0,0,0,0.5)","x":0,"y":6,"blur":10}}。shape：round 圓角、pill 膠囊、dots 一個字一個圓（"dot":140 圓的大小、"gap":8 圓和圓的距離，都是字級的百分比，gap 負的會疊在一起；字建議不描邊）、bubble 對話框（尖角指向誰寫 "tail":{"x":12,"y":140}，是尖端的位置，用框的寬高百分比算：左上角 0,0、右下角 100,100，要超出框外才看得到；例如 y 140 朝下、y -40 朝上、x -20 朝左、x 120 朝右）。color 寫 transparent＝只留線。text 留空＝純裝飾框。',
     'line': '字下面的弧線，會跟著字的寬度和斜度走：{"style":"swoosh","color":"#1FA59A","width":18,"curve":12,"dy":0}。style：swoosh 俐落弧、brush 筆刷、double 雙弧、hook 回勾；width 粗細；curve 彎度（正的往上拱、負的往下兜）；dy 往下移幾 px；線條不描邊，要乾淨的一筆；真的要外框才加 "edge":{"color":"#2C1001","width":4}。一張圖只放一條。',
     'ticks': '字兩旁的 \\ / 撇線：{"color":"#FBECD2","width":6,"length":84,"angle":36,"gap":26,"edge":{"color":"#2C1001","width":4}}。length 是字高的百分比，angle 斜度，gap 離字多遠；不要撇線就把整個 ticks 設成 null。',
     'css': '欄位做不到的效果才寫。用 [data-name="圖層名"] 選圖層，.tx 是整行字、.f 是文字本體、.s1～.s3 是字邊、b 是重點字、img 是圖片。不能用外部網址和 @import。',
@@ -45,7 +45,7 @@
     text: COMMON.concat(['text', 'font', 'weight', 'size', 'lineHeight', 'letterSpacing', 'align', 'fill', 'strokes', 'shadow', 'box', 'fit', 'hot', 'fat', 'line', 'ticks'])
   };
   const RANGE = { x: [-4000, 4000], y: [-4000, 4000], w: [1, 6000], h: [1, 6000], rotate: [-360, 360], opacity: [0, 1], weight: [100, 900], size: [8, 600], lineHeight: [0.5, 3], fat: [0, 30], letterSpacing: [-100, 200] };
-  const SHAPES = ['round', 'pill', 'bubble'], LINES = ['swoosh', 'brush', 'double', 'hook'],
+  const SHAPES = ['round', 'pill', 'bubble', 'dots'], LINES = ['swoosh', 'brush', 'double', 'hook'],
     OLD_SHAPES = ['arc', 'wave', 'scallop', 'ribbon'] /* 1.1.0 試做過，舊檔讀得進來，頁面會收掉 */;
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const clone = v => JSON.parse(JSON.stringify(v));
@@ -94,7 +94,7 @@
         if (!Array.isArray(l.strokes) || l.strokes.length > 3) errors.push(at + '的 strokes 要是陣列，最多三圈。');
         else l.strokes.forEach((s, n) => { if (!isObj(s)) { errors.push(at + '的 strokes 第 ' + (n + 1) + ' 圈要寫 color 和 width。'); return; } color(s.color, 'strokes 第 ' + (n + 1) + ' 圈'); num(s.width, 'strokes 第 ' + (n + 1) + ' 圈 width', 0, 80); });
       }
-      if (l.box != null) { if (!isObj(l.box)) bad('box', '寫成物件'); else { color(l.box.color, 'box.color'); if (l.box.radius != null) num(l.box.radius, 'box.radius', 0, 500); if (l.box.shape != null && !SHAPES.includes(l.box.shape) && !OLD_SHAPES.includes(l.box.shape)) errors.push(at + '的 box.shape 是「' + l.box.shape + '」，可用 ' + SHAPES.join('、') + '。'); if (l.box.tail != null) { if (!isObj(l.box.tail)) errors.push(at + '的 box.tail 要寫 x 和 y。'); else { num(l.box.tail.x, 'box.tail.x', -400, 500); num(l.box.tail.y, 'box.tail.y', -400, 500); } } shade(l.box.shadow, 'box.shadow'); if (l.box.border != null) { if (!isObj(l.box.border)) errors.push(at + '的 box.border 要寫 color 和 width。'); else { color(l.box.border.color, 'box.border.color'); num(l.box.border.width, 'box.border.width', 0, 80); } } } }
+      if (l.box != null) { if (!isObj(l.box)) bad('box', '寫成物件'); else { color(l.box.color, 'box.color'); if (l.box.radius != null) num(l.box.radius, 'box.radius', 0, 500); if (l.box.shape != null && !SHAPES.includes(l.box.shape) && !OLD_SHAPES.includes(l.box.shape)) errors.push(at + '的 box.shape 是「' + l.box.shape + '」，可用 ' + SHAPES.join('、') + '。'); if (l.box.dot != null) num(l.box.dot, 'box.dot', 80, 300); if (l.box.gap != null) num(l.box.gap, 'box.gap', -60, 200); if (l.box.tail != null) { if (!isObj(l.box.tail)) errors.push(at + '的 box.tail 要寫 x 和 y。'); else { num(l.box.tail.x, 'box.tail.x', -400, 500); num(l.box.tail.y, 'box.tail.y', -400, 500); } } shade(l.box.shadow, 'box.shadow'); if (l.box.border != null) { if (!isObj(l.box.border)) errors.push(at + '的 box.border 要寫 color 和 width。'); else { color(l.box.border.color, 'box.border.color'); num(l.box.border.width, 'box.border.width', 0, 80); } } } }
       for (const [key, lo, hi] of [['stretch', 0.1, 8], ['skew', -60, 60]]) if (l[key] != null) { if (!isObj(l[key])) errors.push(at + '的 ' + key + ' 要寫 x 和 y。'); else for (const a of ['x', 'y']) if (l[key][a] != null) num(l[key][a], key + '.' + a, lo, hi); }
       if (l.ticks != null) {
         if (!isObj(l.ticks)) errors.push(at + '的 ticks 要寫成物件。');

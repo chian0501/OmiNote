@@ -24,7 +24,7 @@ O-Ne 字卡工具入口與編輯器集合。
 - 檔案格式 `o-ne.thumbnail-css.v1`，每份匯出檔最前面帶欄位說明；改稿用 `o-ne.thumbnail-css-patch.v1`。給 AI 看的用法在 `thumbnail-css-for-ai.md`，由 `node thumbnail-css-core-v1.js guide` 產生，不要直接改。
 - 「存專案 ZIP」含設定、圖片、預覽和說明；「貼上 AI 改稿」收 patch 或整份 JSON，格式錯整份不套用並寫出哪層哪欄。
 - `thumbnail-css-core-v1.js` 是格式、檢查、patch、ZIP 的唯一正本，瀏覽器和 node 共用，可用 `check`、`patch`、`pack` 指令。
-- 字下弧線用文字層的 `line`（俐落弧、筆刷、雙弧、回勾），外形由 core 的 `linePath` 產生，會跟著字寬和斜度走。對話框是 `box.shape: "bubble"`，尖端位置寫在 `box.tail`。畫面上的把手可旋轉、拉寬拉高、拉斜、整體縮放，記在 `rotate`、`stretch`、`skew`。字兩旁的撇線是 `ticks`。陰影可加在字、底色塊、圖片，去背圖可加 `outline`。
+- 字下弧線用文字層的 `line`（俐落弧、筆刷、雙弧、回勾），外形由 core 的 `linePath` 產生，會跟著字寬和斜度走。一字一圈是 `box.shape: "dots"`。對話框是 `box.shape: "bubble"`，尖端位置寫在 `box.tail`。畫面上的把手可旋轉、拉寬拉高、拉斜、整體縮放，記在 `rotate`、`stretch`、`skew`。字兩旁的撇線是 `ticks`。陰影可加在字、底色塊、圖片，去背圖可加 `outline`。
 - 內建模板在 `thumbnail-css-templates-v1.json`，新效果加一筆 `layouts`；`images` 是模板自帶的圖，`preview` 是按鈕小圖。勾著「連模板的圖一起換」就整組換，換過自己的圖會自動取消勾選。開頁範本在 `thumbnail-css-setup-v1.json`。
 - 這裡是公開頁，不放人物照片；有人物的縮圖用專案 ZIP 保存。
 - 測試：`tests/thumbnail-css-regression.cjs`、`tests/thumbnail-css.browser.spec.cjs`。

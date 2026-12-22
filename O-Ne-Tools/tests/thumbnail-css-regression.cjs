@@ -41,6 +41,8 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   assert.equal(seen.size, 14);
   assert.match(errorsOf((c, l) => { l.stretch = { x: 0 }; }), /stretch\.x/);
   assert.match(errorsOf((c, l) => { l.skew = 12; }), /skew/);
+  assert.match(errorsOf((c, l) => { l.box = { color: '#fff', shape: 'dots', dot: 10 }; }), /box\.dot/);
+  assert.match(errorsOf((c, l) => { l.box = { color: '#fff', shape: 'dots', dot: 150, gap: -10 }; }) + 'ok', /^ok$/);
   assert.match(errorsOf((c, l) => { l.ticks = { color: '#fff', width: 6, length: 84, angle: 200, gap: 26 }; }), /ticks\.angle/);
   {
     const L = [{ id: '小標', type: 'text' }], css = 'a{}\n[data-name="小標"] .tx::before,[data-name="小標"] .tx::after{content:"";position:absolute;top:8%;width:6px;height:84%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name="小標"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name="小標"] .tx::after{right:-26px;transform:rotate(42deg)}';

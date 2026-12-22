@@ -219,3 +219,22 @@ test('京都款的加粗只給數字，打中文會自動拿掉，不糊在一�
   await page.click('#tLayout [data-name="京都款"]');
   await expect.poll(rings).toBe(4);
 });
+
+test('一個字一個圈：圈數跟字數走，字在圈中間，大小間距可調，輸出帶到', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const rings = page.locator('#thumb [data-name="問句"] .dt circle');
+  await page.locator('#layers li span', { hasText: '問句' }).click();
+  await page.locator('#tDots button', { hasText: '紅底白字' }).click();
+  await expect(rings).toHaveCount(6); // 第2行寫這裡
+  await page.locator('#insp textarea').fill('房間 滲水?');
+  await expect(rings).toHaveCount(5); // 空格不畫圈
+  const off = await page.$$eval('#thumb [data-name="問句"]', ([d]) => { const c = [...d.querySelectorAll('.f .c')], q = [...d.querySelectorAll('.dt circle')]; return c.map((e, i) => { const a = e.getBoundingClientRect(), b = q[i].getBoundingClientRect(); return Math.max(Math.abs(a.x + a.width / 2 - b.x - b.width / 2), Math.abs(a.y + a.height / 2 - b.y - b.height / 2)); }); });
+  expect(Math.max(...off)).toBeLessThan(1.5);
+  const r = () => rings.first().getAttribute('r'), was = await r();
+  await page.locator('#insp .row', { hasText: '圓圈' }).locator('input').first().fill('110');
+  await expect.poll(r).not.toBe(was);
+  expect(await page.evaluate(async () => (await window.__oneExport(1)).how)).toBe('html');
+  await page.locator('#tDots button', { hasText: '拿掉' }).click();
+  await expect(rings).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
