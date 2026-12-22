@@ -143,3 +143,25 @@ test('陰影和圖片輪廓線加得上去', async ({ page }) => {
   await page.locator('#tShade button', { hasText: '柔和' }).click();
   await expect(page.locator('#msg')).not.toContainText('先點一個');
 });
+
+test('對話框的尖角：按方向、拖綠點、輸出和重開都帶到', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const d = () => page.$eval('#thumb [data-name="小標"] .bb path', q => q.getAttribute('d'));
+  await page.click('#tTail button:has-text("左下")');
+  await expect(page.locator('#msg')).toContainText('先點一個字');
+  await page.locator('#layers li span', { hasText: '小標' }).click();
+  const seen = new Set();
+  for (const n of ['左下', '下', '右下', '左上', '上', '右上', '左', '右']) { await page.locator('#tTail').getByRole('button', { name: n, exact: true }).click(); await expect(page.locator('#thumb .bb')).toHaveCount(1); seen.add(await d()); }
+  expect(seen.size).toBe(8);
+  await page.locator('#stage').scrollIntoViewIfNeeded();
+  const before = await d(), b = await page.locator('#tip').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 60, y + 70, { steps: 4 }); await page.mouse.up();
+  const after = await d(); expect(after).not.toBe(before);
+  const c = await page.locator('#tip').boundingBox();
+  expect(Math.abs(c.x + c.width / 2 - (x - 60))).toBeLessThan(5); expect(Math.abs(c.y + c.height / 2 - (y + 70))).toBeLessThan(5);
+  expect(await page.evaluate(async () => (await window.__oneExport(1)).how)).toBe('html');
+  await page.waitForTimeout(600); await page.reload();
+  await expect(page.locator('#thumb .bb')).toHaveCount(1);
+  expect(await d()).toBe(after);
+  expect(errors).toEqual([]);
+});

@@ -35,6 +35,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 #ref{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 #sel{position:absolute;border:2px dashed var(--gold);pointer-events:none;display:none}
 #sel i{position:absolute;right:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;background:var(--gold);border:2px solid #2a1f17;pointer-events:auto;cursor:nwse-resize}
+#sel #tip{right:auto;bottom:auto;margin:-11px 0 0 -11px;background:#1FA59A;cursor:move;display:none;touch-action:none}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;color:var(--mute);font-size:14px}
 .bar label{display:flex;gap:6px;align-items:center}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:14px}
@@ -98,7 +99,7 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
 </header>
 <main>
   <section>
-    <div id="stage"><div id="thumb"></div><img id="ref" alt=""><div id="sel"><i id="grip"></i></div></div>
+    <div id="stage"><div id="thumb"></div><img id="ref" alt=""><div id="sel"><i id="grip"></i><i id="tip" title="拖尖角"></i></div></div>
     <div class="bar">
       <label>原圖對照 <input id="refop" type="range" min="0" max="100" value="0"></label>
       <label>輸出 <select id="outsz"><option value="1">1280×720</option><option value="1.5">1920×1080</option></select></label>
@@ -118,6 +119,7 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
       <h3>配色</h3><div class="rowb" id="tColor"></div>
       <h3>字邊粗細</h3><div class="rowb" id="tEdge"></div>
       <h3>字下面的弧線</h3><p class="hint">跟著字的寬度和斜度走。沒選字就加在第二行。</p><div class="rowb lines" id="tLine"></div>
+      <h3>對話框的尖角</h3><p class="hint">先點一個字，再按尖角要在哪。畫面上的綠點可以直接拖，方向、長短都跟著走。</p><div class="rowb" id="tTail"></div>
       <h3>陰影和外框線</h3><p class="hint">先點一個字或圖。有底色的標籤會加在底色上。</p><div class="rowb" id="tShade"></div>
       <h3>我的模板</h3><div class="rowb" id="tMine"></div>
       <div class="rowb"><input id="tplname" maxlength="20" placeholder="模板名稱" aria-label="模板名稱"><button id="tplsave">把現在的樣子存成模板</button></div>
@@ -193,8 +195,10 @@ function textEl(l){
   d.style.justifyContent={left:'flex-start',center:'center',right:'flex-end'}[l.align||'left'];
   d.style.padding=`0 ${pad+(l.box?8:0)}px`;
   const bs=l.box?.shadow;
-  if(l.box){d.style.background=l.box.color;if(bs)d.style.boxShadow=`${bs.x}px ${bs.y}px ${bs.blur}px ${bs.color}`;d.style.borderRadius=(l.box.shape==='pill'?999:l.box.radius||0)+'px';if(l.box.border&&l.box.border.width)d.style.border=`${l.box.border.width}px solid ${l.box.border.color}`}
-  d.prepend(tx);return d;
+  if(l.box?.shape==='bubble'){const S='http://www.w3.org/2000/svg',v=document.createElementNS(S,'svg'),q=document.createElementNS(S,'path');v.setAttribute('viewBox',`0 0 ${l.w} ${l.h}`);v.setAttribute('preserveAspectRatio','none');v.setAttribute('class','bb');v.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible';q.setAttribute('d',CORE.bubblePath(l.box,l.w,l.h));q.setAttribute('fill',l.box.color);q.setAttribute('stroke-linejoin','round');if(l.box.border?.width){q.setAttribute('stroke',l.box.border.color);q.setAttribute('stroke-width',l.box.border.width)}
+    if(bs)v.style.filter=`drop-shadow(${bs.x}px ${bs.y}px ${bs.blur/2}px ${bs.color})`;v.append(q);d.append(v);tx.style.position='relative'}
+  else if(l.box){d.style.background=l.box.color;if(bs)d.style.boxShadow=`${bs.x}px ${bs.y}px ${bs.blur}px ${bs.color}`;d.style.borderRadius=(l.box.shape==='pill'?999:l.box.radius||0)+'px';if(l.box.border&&l.box.border.width)d.style.border=`${l.box.border.width}px solid ${l.box.border.color}`}
+  d.append(tx);return d;
 }
 function build(){
   thumb.textContent='';thumb.style.width=cfg.canvas.w+'px';thumb.style.height=cfg.canvas.h+'px';
@@ -227,14 +231,18 @@ function scale(){thumb.style.transform=`scale(${k()})`}
 addEventListener('resize',()=>{scale();placeSel()});
 
 /* ---------- 選取、拖移、縮放 ---------- */
-function placeSel(){const l=cfg.layers[cur];if(!l){sel.style.display='none';$('pos').textContent='';return}const s=k();Object.assign(sel.style,{display:'block',left:l.x*s+'px',top:l.y*s+'px',width:l.w*s+'px',height:l.h*s+'px'});$('grip').style.display=l.lock?'none':'block';$('pos').textContent=`${l.id}：x ${Math.round(l.x)}　y ${Math.round(l.y)}　寬 ${Math.round(l.w)}　高 ${Math.round(l.h)}`}
+/* 尖角的點跟著字層一起轉 */
+function spin(l,x,y,dir){const a=(l.rotate||0)*Math.PI/180*dir,cx=l.x+l.w/2,cy=l.y+l.h/2,dx=x-cx,dy=y-cy;return[cx+dx*Math.cos(a)-dy*Math.sin(a),cy+dx*Math.sin(a)+dy*Math.cos(a)]}
+function placeSel(){const l=cfg.layers[cur];if(!l){sel.style.display='none';$('pos').textContent='';return}const s=k();Object.assign(sel.style,{display:'block',left:l.x*s+'px',top:l.y*s+'px',width:l.w*s+'px',height:l.h*s+'px'});$('grip').style.display=l.lock?'none':'block';{const b=l.box?.shape==='bubble'&&!l.lock,t=b&&CORE.tailOf(l.box,l.w,l.h);$('tip').style.display=b?'block':'none';if(b){const[x,y]=spin(l,l.x+t.x/100*l.w,l.y+t.y/100*l.h,1);Object.assign($('tip').style,{left:(x-l.x)*s+'px',top:(y-l.y)*s+'px'})}}$('pos').textContent=`${l.id}：x ${Math.round(l.x)}　y ${Math.round(l.y)}　寬 ${Math.round(l.w)}　高 ${Math.round(l.h)}`}
 function hit(px,py){for(let i=cfg.layers.length-1;i>=0;i--){const l=cfg.layers[i];if(l.visible===false||l.lock)continue;if(px>=l.x&&px<=l.x+l.w&&py>=l.y&&py<=l.y+l.h)return i}return -1}
 function moveEl(l,i){const d=thumb.querySelector(`[data-i="${i}"]`);if(!d)return;Object.assign(d.style,{left:l.x+'px',top:l.y+'px',width:l.w+'px',height:l.h+'px'})}
 let drag=null;
 stage.addEventListener('pointerdown',e=>{const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s;
   if(e.target.id==='grip'&&cur>=0){push();drag={mode:'size',sx:px,sy:py,o:clone(cfg.layers[cur])};stage.setPointerCapture(e.pointerId);return}
+  if(e.target.id==='tip'&&cur>=0){push();drag={mode:'tail',o:clone(cfg.layers[cur])};stage.setPointerCapture(e.pointerId);return}
   const i=hit(px,py);select(i);if(i<0)return;push();drag={mode:'move',sx:px,sy:py,o:clone(cfg.layers[i])};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s,l=cfg.layers[cur],o=drag.o,dx=px-drag.sx,dy=py-drag.sy;
+  if(drag.mode==='tail'){const[x,y]=spin(l,px,py,-1);l.box.tail={x:Math.max(-400,Math.min(500,Math.round((x-l.x)/l.w*100))),y:Math.max(-400,Math.min(500,Math.round((y-l.y)/l.h*100)))};thumb.querySelector(`[data-i="${cur}"] .bb path`)?.setAttribute('d',CORE.bubblePath(l.box,l.w,l.h));placeSel();return}
   if(drag.mode==='move'){l.x=Math.round(o.x+dx);l.y=Math.round(o.y+dy)}
   else{const f=Math.max(.1,(o.w+dx)/o.w);l.w=Math.round(o.w*f);l.h=l.type==='image'?Math.round(o.h*f):Math.round(Math.max(10,o.h+dy))}
   moveEl(l,cur);placeSel()});
@@ -295,6 +303,7 @@ function inspector(){const box=$('insp');box.textContent='';const l=cfg.layers[c
     box.append(shadeField('字的陰影',l),field('旋轉',num(l.rotate||0,v=>l.rotate=v)));
     if(l.box){const b=l.box,bd=b.border||{color:'#2C1001',width:0},setB=()=>{b.border=bd},lim=(v,a,z)=>Math.max(a,Math.min(z,v||0));
       box.append(field('底色塊',grp('two',pick(BOXES,b.shape||'round',v=>{b.shape=v}),num(b.radius||0,v=>b.radius=lim(v,0,500))),'形狀、圓角'));
+      if(b.shape==='bubble'){const t=CORE.tailOf(b,l.w,l.h),set=()=>{b.tail=t};box.append(field('尖角位置',grp('two',num(t.x,v=>{t.x=lim(v,-400,500);set()}),num(t.y,v=>{t.y=lim(v,-400,500);set()})),'左右、上下（框的百分比，左上角是 0、右下角是 100）'))}
       box.append(field('底色塊顏色',grp('two',col(b.color,v=>b.color=v),col(bd.color,v=>{bd.color=v;setB()}),num(bd.width,v=>{bd.width=lim(v,0,80);setB()})),'底色、線色、線粗'));
       box.append(shadeField('底色塊陰影',b))}
   }
@@ -381,7 +390,7 @@ function lineW(c,t,ls){let w=0;for(const ch of t)w+=c.measureText(ch).width+ls;r
 function drawText(c,l){const fs=s=>`${l.weight||900} ${s}px ${FONTS[l.font]||FONTS.title}`;const lines=String(l.text||'').split('\n');let s=l.size;const pad=(l.strokes||[]).reduce((a,b)=>a+b.width,l.fat||0)+(l.box?8:0);
   if(l.fit)for(let i=0;i<50;i++){c.font=fs(s);const ls=(l.letterSpacing||0)*s/l.size;if(Math.max(...lines.map(t=>lineW(c,t,ls)))+pad*2<=l.w&&lines.length*s*(l.lineHeight||1.1)<=l.h+2)break;s*=0.96}
   c.font=fs(s);const ls=(l.letterSpacing||0)*s/l.size,lh=s*(l.lineHeight||1.1),top=l.y+(l.h-lines.length*lh)/2;c.save();const cx=l.x+l.w/2,cy=l.y+l.h/2;c.translate(cx,cy);c.rotate((l.rotate||0)*Math.PI/180);c.translate(-cx,-cy);c.textBaseline='middle';c.lineJoin='round';
-  if(l.box){const bs=l.box.shadow;c.save();if(bs){c.shadowColor=bs.color;c.shadowOffsetX=bs.x;c.shadowOffsetY=bs.y;c.shadowBlur=bs.blur}c.beginPath();c.roundRect?c.roundRect(l.x,l.y,l.w,l.h,l.box.shape==='pill'?Math.min(l.w,l.h)/2:l.box.radius||0):c.rect(l.x,l.y,l.w,l.h);c.fillStyle=l.box.color;c.fill();if(l.box.border?.width){c.lineWidth=l.box.border.width;c.strokeStyle=l.box.border.color;c.stroke()}c.restore()}
+  if(l.box){const bs=l.box.shadow;c.save();if(bs){c.shadowColor=bs.color;c.shadowOffsetX=bs.x;c.shadowOffsetY=bs.y;c.shadowBlur=bs.blur}if(l.box.shape==='bubble'){const q=new Path2D(CORE.bubblePath(l.box,l.w,l.h));c.translate(l.x,l.y);c.fillStyle=l.box.color;c.fill(q);c.shadowColor='transparent';if(l.box.border?.width){c.lineWidth=l.box.border.width;c.strokeStyle=l.box.border.color;c.lineJoin='round';c.stroke(q)}}else{c.beginPath();c.roundRect?c.roundRect(l.x,l.y,l.w,l.h,l.box.shape==='pill'?Math.min(l.w,l.h)/2:l.box.radius||0):c.rect(l.x,l.y,l.w,l.h);c.fillStyle=l.box.color;c.fill();if(l.box.border?.width){c.lineWidth=l.box.border.width;c.strokeStyle=l.box.border.color;c.stroke()}}c.restore()}
   const each=fn=>lines.forEach((t,i)=>{const w=lineW(c,t,ls);let x=l.align==='center'?l.x+(l.w-w)/2:l.align==='right'?l.x+l.w-pad-w:l.x+pad;const y=top+lh*(i+.5);for(const ch of t){fn(ch,x,y);x+=c.measureText(ch).width+ls}});
   if(l.line&&(l.text||'').trim()){const g=lineGeo(l,s),q=l.line,w=Math.max(...lines.map(t=>lineW(c,t,ls))),x=l.align==='center'?l.x+(l.w-w)/2:l.align==='right'?l.x+l.w-pad-w:l.x+pad,p=new Path2D(CORE.linePath(q,w/g.k));c.save();c.translate(x,top+lines.length*lh-(lh-s)/2+g.y);c.scale(g.k,g.k);if(q.edge?.width){c.strokeStyle=q.edge.color;c.lineWidth=q.edge.width*2;c.stroke(p)}c.fillStyle=q.color;c.fill(p);c.restore()}
   const st=(l.strokes||[]).filter(x=>x.width>0);let cum=st.reduce((a,b)=>a+b.width,l.fat||0);const sh=l.shadow;let first=true;
@@ -457,7 +466,12 @@ function applyEdge(t){push();for(const l of cfg.layers){const e=l.type==='text'&
 function btn(t,f,ti){const b=document.createElement('button');b.textContent=t;if(ti)b.title=ti;b.onclick=f;return b}
 function tbtn(t){const b=btn(t.name,()=>applyLayout(t),t.note);b.dataset.name=t.name;if(t.preview){const i=new Image();i.src=t.preview;i.alt='';i.loading='lazy';b.prepend(i)}return b}
 /* 字下弧線與陰影：按了就有，細節在右邊調 */
-const LINES=[['swoosh','俐落弧'],['brush','筆刷'],['double','雙弧'],['hook','回勾']],BOXES=[['round','圓角'],['pill','膠囊']];
+const LINES=[['swoosh','俐落弧'],['brush','筆刷'],['double','雙弧'],['hook','回勾']],BOXES=[['round','圓角'],['pill','膠囊'],['bubble','對話框']],TAILS=[['左下',14,140],['下',50,140],['右下',86,140],['左上',14,-40],['上',50,-40],['右上',86,-40],['左',-14,50],['右',114,50]];
+/* 對話框：選一個字，按尖角要在哪；已經是對話框就只換尖角 */
+function setTail(name,x,y){const l=cfg.layers[cur];if(l?.type!=='text'){msg('先點一個字，再按尖角的位置');return}push();if(!name){if(l.box?.shape==='bubble'){delete l.box;if(!l.strokes?.length){l.fill='#FFFFFF';l.strokes=[{color:'#2C1001',width:8}]}}return changed('對話框拿掉了')}
+  /* 第一次加：深色字置中，框縮到剛好包住字 */
+  if(!l.box){const tx=thumb.querySelector(`[data-i="${cur}"] .tx`),fs=parseFloat(tx?.style.fontSize)||l.size,w=Math.round((tx?.offsetWidth||l.w)+fs*1.2),h=Math.round((tx?.offsetHeight||l.h)+fs*.5);l.x=Math.max(20,Math.round(l.x+(l.align==='center'?(l.w-w)/2:l.align==='right'?l.w-w:0)));l.y=Math.round(l.y+(l.h-h)/2);Object.assign(l,{w,h,size:Math.round(fs),align:'center',fill:'#2C1001',strokes:[]});delete l.shadow}
+  if(l.box?.shape!=='bubble')l.box={color:'#FFF8EA',border:{color:'#2C1001',width:5},...l.box,shape:'bubble',radius:18};l.box.tail={x,y};changed('尖角在'+name+'。也可以直接拖畫面上的綠點')}
 const newLine=style=>({style,color:'#1FA59A',width:style==='brush'?26:20,curve:14,dy:0,...(style==='brush'?{}:{edge:{color:'#2C1001',width:4}})});
 const SHADES=[['柔和',{color:'rgba(0,0,0,0.5)',x:0,y:8,blur:16}],['厚影',{color:'#2C1001',x:6,y:7,blur:0}],['發光',{color:'#FDB21C',x:0,y:0,blur:26}]];
 /* 一張圖一條弧線：沒選字就加在第二行，原本的筆刷圖和舊模板的筆刷會讓開 */
@@ -467,6 +481,7 @@ function setUnder(style){const T=cfg.layers.filter(l=>l.type==='text'&&l.visible
 function setShade(s,name){const l=cfg.layers[cur];if(!l){msg('先點一個字或圖');return}push();const o=l.box||l;if(s)o.shadow=clone(s);else delete o.shadow;changed(s?'已加上「'+name+'」陰影':'陰影拿掉了')}
 function setLine(){const l=cfg.layers[cur];if(l?.type!=='image'){msg('先點人物或其他去背圖。字的外框線在右邊「描邊」調。');return}push();if(l.outline)delete l.outline;else l.outline={color:'#FBECD2',width:5};changed(l.outline?'已沿著輪廓加一圈線':'輪廓線拿掉了')}
 LINES.forEach(([k,t])=>{const b=btn(t,()=>setUnder(k));b.insertAdjacentHTML('afterbegin',`<svg viewBox="-6 -20 172 44" aria-hidden="true"><path d="${CORE.linePath({style:k,width:k==='brush'?17:13,curve:9},156)}" fill="#1FA59A"/></svg>`);$('tLine').append(b)});$('tLine').append(btn('拿掉弧線',()=>setUnder()));
+TAILS.forEach(([t,x,y])=>$('tTail').append(btn(t,()=>setTail(t,x,y))));$('tTail').append(btn('拿掉對話框',()=>setTail()));
 SHADES.forEach(([t,s])=>$('tShade').append(btn(t,()=>setShade(s,t))));$('tShade').append(btn('拿掉陰影',()=>setShade()),btn('圖片輪廓線',setLine));
 function drawMine(){const m=$('tMine');m.textContent='';if(!mine.length){m.textContent='還沒有，調好喜歡的樣子就能存一個。';return}
   mine.forEach((t,i)=>{const g=document.createElement('span');g.className='mine';const x=btn('刪',async()=>{if(x.dataset.sure){mine.splice(i,1);await store(JSON.stringify(mine),KEY+'-tpl');drawMine();msg('已刪掉模板「'+t.name+'」')}else{x.dataset.sure=1;x.textContent='確定刪'}});g.append(btn(t.name,()=>applyLayout(t)),x);m.append(g)})}

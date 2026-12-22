@@ -29,7 +29,7 @@
     'strokes': '字邊，由內到外最多三圈：[{"color":"#2C1001","width":10}]。第一圈跟 fill 同色＝字變胖。',
     'hot': '重點字：{"text":"6","color":"#F44D29","scale":1.4,"edge":1}。scale 大小倍率，edge 字邊粗細倍率。text 是數字時，換成別的數字也會跟著變色。',
     'shadow': '字或圖片的陰影：{"color":"rgba(0,0,0,0.5)","x":3,"y":6,"blur":10}。blur 0＝邊緣俐落的厚影；x、y 都 0、blur 大＝發光。',
-    'box': '字後面的框：{"color":"#E0453A","shape":"round","radius":4,"border":{"color":"#2A1F17","width":3},"shadow":{"color":"rgba(0,0,0,0.5)","x":0,"y":6,"blur":10}}。shape：round 圓角、pill 膠囊。color 寫 transparent＝只留線。text 留空＝純裝飾框。',
+    'box': '字後面的框：{"color":"#E0453A","shape":"round","radius":4,"border":{"color":"#2A1F17","width":3},"shadow":{"color":"rgba(0,0,0,0.5)","x":0,"y":6,"blur":10}}。shape：round 圓角、pill 膠囊、bubble 對話框（尖角指向誰寫 "tail":{"x":12,"y":140}，是尖端的位置，用框的寬高百分比算：左上角 0,0、右下角 100,100，要超出框外才看得到；例如 y 140 朝下、y -40 朝上、x -20 朝左、x 120 朝右）。color 寫 transparent＝只留線。text 留空＝純裝飾框。',
     'line': '字下面的弧線，會跟著字的寬度和斜度走：{"style":"swoosh","color":"#1FA59A","width":18,"curve":12,"dy":0,"edge":{"color":"#2C1001","width":4}}。style：swoosh 俐落弧、brush 筆刷、double 雙弧、hook 回勾；width 粗細；curve 彎度（正的往上拱、負的往下兜）；dy 往下移幾 px；edge 可不寫。一張圖只放一條。',
     'css': '欄位做不到的效果才寫。用 [data-name="圖層名"] 選圖層，.tx 是整行字、.f 是文字本體、.s1～.s3 是字邊、b 是重點字、img 是圖片。不能用外部網址和 @import。',
     '怎麼交回': '只改幾個地方就回 patch：{"schema":"' + PATCH_SCHEMA + '","patches":[{"op":"update","layerId":"主標","set":{"text":"新標題"}}]}；要整份重做就回同格式的 JSON。貼進工具的「貼上 AI 改稿」，錯了可以按復原。',
@@ -44,8 +44,8 @@
     text: COMMON.concat(['text', 'font', 'weight', 'size', 'lineHeight', 'letterSpacing', 'align', 'fill', 'strokes', 'shadow', 'box', 'fit', 'hot', 'fat', 'line'])
   };
   const RANGE = { x: [-4000, 4000], y: [-4000, 4000], w: [1, 6000], h: [1, 6000], rotate: [-360, 360], opacity: [0, 1], weight: [100, 900], size: [8, 600], lineHeight: [0.5, 3], fat: [0, 30], letterSpacing: [-100, 200] };
-  const SHAPES = ['round', 'pill'], LINES = ['swoosh', 'brush', 'double', 'hook'],
-    OLD_SHAPES = ['arc', 'wave', 'scallop', 'bubble', 'ribbon'] /* 1.1.0 試做過，舊檔讀得進來，頁面會收掉 */;
+  const SHAPES = ['round', 'pill', 'bubble'], LINES = ['swoosh', 'brush', 'double', 'hook'],
+    OLD_SHAPES = ['arc', 'wave', 'scallop', 'ribbon'] /* 1.1.0 試做過，舊檔讀得進來，頁面會收掉 */;
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const clone = v => JSON.parse(JSON.stringify(v));
   const kept = s => typeof s !== 'string' || !s || s.charAt(0) === '（';
@@ -93,7 +93,7 @@
         if (!Array.isArray(l.strokes) || l.strokes.length > 3) errors.push(at + '的 strokes 要是陣列，最多三圈。');
         else l.strokes.forEach((s, n) => { if (!isObj(s)) { errors.push(at + '的 strokes 第 ' + (n + 1) + ' 圈要寫 color 和 width。'); return; } color(s.color, 'strokes 第 ' + (n + 1) + ' 圈'); num(s.width, 'strokes 第 ' + (n + 1) + ' 圈 width', 0, 80); });
       }
-      if (l.box != null) { if (!isObj(l.box)) bad('box', '寫成物件'); else { color(l.box.color, 'box.color'); if (l.box.radius != null) num(l.box.radius, 'box.radius', 0, 500); if (l.box.shape != null && !SHAPES.includes(l.box.shape) && !OLD_SHAPES.includes(l.box.shape)) errors.push(at + '的 box.shape 是「' + l.box.shape + '」，可用 ' + SHAPES.join('、') + '。'); shade(l.box.shadow, 'box.shadow'); if (l.box.border != null) { if (!isObj(l.box.border)) errors.push(at + '的 box.border 要寫 color 和 width。'); else { color(l.box.border.color, 'box.border.color'); num(l.box.border.width, 'box.border.width', 0, 80); } } } }
+      if (l.box != null) { if (!isObj(l.box)) bad('box', '寫成物件'); else { color(l.box.color, 'box.color'); if (l.box.radius != null) num(l.box.radius, 'box.radius', 0, 500); if (l.box.shape != null && !SHAPES.includes(l.box.shape) && !OLD_SHAPES.includes(l.box.shape)) errors.push(at + '的 box.shape 是「' + l.box.shape + '」，可用 ' + SHAPES.join('、') + '。'); if (l.box.tail != null) { if (!isObj(l.box.tail)) errors.push(at + '的 box.tail 要寫 x 和 y。'); else { num(l.box.tail.x, 'box.tail.x', -400, 500); num(l.box.tail.y, 'box.tail.y', -400, 500); } } shade(l.box.shadow, 'box.shadow'); if (l.box.border != null) { if (!isObj(l.box.border)) errors.push(at + '的 box.border 要寫 color 和 width。'); else { color(l.box.border.color, 'box.border.color'); num(l.box.border.width, 'box.border.width', 0, 80); } } } }
       if (l.line != null) {
         if (!isObj(l.line) || !LINES.includes(l.line.style)) errors.push(at + '的 line.style 可用 ' + LINES.join('、') + '。');
         else { color(l.line.color, 'line.color'); num(l.line.width, 'line.width', 2, 80); num(l.line.curve, 'line.curve', -120, 120); if (l.line.dy != null) num(l.line.dy, 'line.dy', -200, 200); if (l.line.edge != null) { if (!isObj(l.line.edge)) errors.push(at + '的 line.edge 要寫 color 和 width。'); else { color(l.line.edge.color, 'line.edge.color'); num(l.line.edge.width, 'line.edge.width', 0, 30); } } }
@@ -173,6 +173,23 @@
       return d;
     }
     return stroke(L, R, 0, -T * 0.5, C, T, leaf(0.34, 0.8, 1.15));
+  }
+
+  /* 對話框：尖端在 tail（框寬高的百分比），離哪一邊最遠就從那一邊長出來；尖端在框內＝沒有尖角 */
+  const tailOf = (box, w, h) => box.tail || { x: 14, y: Math.round(100 + Math.max(16, Math.min(40, h * 0.32)) / h * 100) };
+  function bubblePath(box, w, h) {
+    const b = box.border && box.border.width || 0, i = b / 2, W = w - b, H = h - b, n1 = v => +v.toFixed(2), at = (x, y) => n1(x + i) + ' ' + n1(y + i);
+    const q = Math.max(0, Math.min(box.radius == null ? 18 : box.radius, W / 2, H / 2)), t = tailOf(box, w, h), X = t.x / 100 * w - i, Y = t.y / 100 * h - i;
+    const out = { top: -Y, right: X - W, bottom: Y - H, left: -X }, side = Object.keys(out).reduce((a, k) => out[k] > out[a] ? k : a, 'bottom');
+    /* 沿著 side 這邊，由 a 走到 b（順時針），中間插一個尖角 */
+    const edge = (name, x0, y0, x1, y1) => {
+      if (name !== side || out[side] < 2) return `L${at(x1, y1)}`;
+      const len = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / len, uy = (y1 - y0) / len, half = Math.min(len / 2, Math.max(9, Math.min(W, H) * 0.17));
+      const p = (X - x0) * ux + (Y - y0) * uy, c = Math.max(half, Math.min(len - half, p + (len / 2 - p) * 0.22)), P = s => [x0 + ux * s, y0 + uy * s], A = P(c - half), B = P(c + half), M = P(c);
+      const bend = E => [(E[0] * 0.45 + X * 0.4 + M[0] * 0.15), (E[1] * 0.45 + Y * 0.4 + M[1] * 0.15)], a = bend(A), z = bend(B);
+      return `L${at(A[0], A[1])}Q${at(a[0], a[1])} ${at(X, Y)}Q${at(z[0], z[1])} ${at(B[0], B[1])}L${at(x1, y1)}`;
+    };
+    return `M${at(q, 0)}` + edge('top', q, 0, W - q, 0) + `Q${at(W, 0)} ${at(W, q)}` + edge('right', W, q, W, H - q) + `Q${at(W, H)} ${at(W - q, H)}` + edge('bottom', W - q, H, q, H) + `Q${at(0, H)} ${at(0, H - q)}` + edge('left', 0, H - q, 0, q) + `Q${at(0, 0)} ${at(q, 0)}Z`;
   }
 
   const isPatch = d => Array.isArray(d) || !!(d && (d.patches || d.schema === PATCH_SCHEMA));
@@ -361,5 +378,5 @@ node thumbnail-css-core-v1.js pack 新設定.json 新縮圖.zip
     } catch (e) { console.log('⛔ ' + e.message); process.exitCode = 1; }
   }
 
-  return { VERSION, SCHEMA, PATCH_SCHEMA, NOTES, SHAPES, LINES, linePath, IMAGE_KEPT, check, applyPatch, isPatch, wrap, unwrap, makeZip, readZip, pack, unpack, guide, cli };
+  return { VERSION, SCHEMA, PATCH_SCHEMA, NOTES, SHAPES, LINES, linePath, tailOf, bubblePath, IMAGE_KEPT, check, applyPatch, isPatch, wrap, unwrap, makeZip, readZip, pack, unpack, guide, cli };
 });

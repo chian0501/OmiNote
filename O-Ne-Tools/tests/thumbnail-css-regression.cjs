@@ -33,6 +33,12 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   assert.match(errorsOf((c, l) => { l.box = { color: '#fff', shape: 'star' }; }), /box\.shape.*pill/);
   assert.match(errorsOf((c, l) => { l.box = { color: '#fff', shadow: { color: '#000' } }; }), /box\.shadow\.x/);
   assert.doesNotMatch(errorsOf((c, l) => { l.box = { color: '#fff', shape: 'wave', curve: 20 }; }) + 'ok', /shape/); // 舊檔讀得進來
+  assert.match(errorsOf((c, l) => { l.box = { color: '#fff', shape: 'bubble', tail: { x: '左', y: 1 } }; }), /box\.tail\.x/);
+  const seen = new Set();
+  for (const tail of [undefined, { x: 14, y: 140 }, { x: 86, y: 140 }, { x: 50, y: -40 }, { x: -14, y: 50 }, { x: 114, y: 50 }, { x: 50, y: 50 }]) for (const [w, h] of [[400, 90], [60, 24]]) {
+    const d = C.bubblePath({ shape: 'bubble', border: { width: 5 }, tail }, w, h); assert(!/NaN|Infinity/.test(d)); seen.add(d);
+  }
+  assert.equal(seen.size, 14);
   assert.match(errorsOf((c, l) => { l.line = { style: 'zigzag', color: '#fff', width: 9, curve: 0 }; }), /line\.style.*swoosh/);
   assert.match(errorsOf((c, l) => { l.line = { style: 'swoosh', color: '青綠', width: 9, curve: 0 }; }), /line\.color/);
   assert.match(errorsOf((c, l) => { l.line = { style: 'swoosh', color: '#fff', width: 900, curve: 0 }; }), /line\.width/);
