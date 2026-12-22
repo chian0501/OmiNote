@@ -95,3 +95,39 @@ test('模板帶著自己的圖；換過自己的圖就不蓋掉；我的模板�
   await expect.poll(async () => (await person()).src).toMatch(/^data:/);
   expect(errors).toEqual([]);
 });
+
+test('字的粗細每一段都看得出差別，加胖和字邊按鈕有作用', async ({ page }) => {
+  const shot = async () => { await page.waitForTimeout(250); return (await page.locator('#thumb [data-name="問句"]').screenshot()).toString('base64'); };
+  await page.locator('#layers li span', { hasText: '問句' }).click();
+  await page.evaluate(() => { document.getElementById('sel').style.visibility = 'hidden'; });
+  const row = page.locator('#insp .row', { hasText: '字的粗細' }), seen = new Set();
+  for (const name of ['一般', '中等', '粗', '特粗']) { await row.locator('select').selectOption({ label: name }); seen.add(await shot()); }
+  expect(seen.size).toBe(4);
+  await row.locator('input').pressSequentially('6'); // 不用按 Enter 或點別處
+  seen.add(await shot());
+  expect(seen.size).toBe(5);
+  for (const name of ['細', '粗']) { await page.locator('#tEdge button', { hasText: name }).click(); seen.add(await shot()); }
+  expect(seen.size).toBe(7);
+});
+
+test('框的形狀、空框、陰影、圖片輪廓線，輸出和復原都帶到', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.click('#tBox button:has-text("波浪邊")');
+  await expect(page.locator('#msg')).toContainText('先點一個字');
+  await page.locator('#layers li span', { hasText: '小標' }).click();
+  const paths = new Set();
+  for (const n of ['弧形', '波浪邊', '花邊', '對話框', '緞帶']) { await page.locator('#tBox button', { hasText: n }).first().click(); await page.waitForTimeout(150); paths.add(await page.$eval('#thumb [data-name="小標"] svg path', q => q.getAttribute('d'))); }
+  expect(paths.size).toBe(5);
+  await page.locator('#tShade button', { hasText: '柔和' }).click();
+  await expect.poll(() => page.$eval('#thumb [data-name="小標"] svg', v => v.style.filter)).toContain('drop-shadow');
+  await page.click('#tBox button:has-text("加一個空框")');
+  await expect(page.locator('#thumb [data-name="框"] svg')).toHaveCount(1);
+  await page.locator('#layers li span', { hasText: '人物' }).click();
+  await page.locator('#tShade button', { hasText: '圖片輪廓線' }).click();
+  await expect.poll(() => page.$eval('#thumb [data-name="人物"] img', v => v.style.filter)).toContain('drop-shadow');
+  const how = await page.evaluate(async () => (await window.__oneExport(1)).how);
+  expect(how).toBe('html');
+  await page.click('#undo'); await page.click('#undo');
+  await expect(page.locator('#thumb [data-name="框"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

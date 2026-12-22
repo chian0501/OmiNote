@@ -9,7 +9,7 @@
   else root.OneThumbCss = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const SCHEMA = 'o-ne.thumbnail-css.v1';
   const PATCH_SCHEMA = 'o-ne.thumbnail-css-patch.v1';
   const TOOL_URL = 'https://chian0501.github.io/OmiNote/O-Ne-Tools/thumbnail-css.html';
@@ -24,12 +24,12 @@
     '完整用法': GUIDE_URL,
     '座標': '畫布 1280×720，左上角是 0,0，單位 px。layers 由下往上疊，後面的蓋住前面的。',
     '共用欄位': 'id 圖層名（不能重複）；x、y 左上角；w、h 寬高；rotate 旋轉角度（正數順時針）；opacity 0–1；visible false＝隱藏；lock true＝畫面上不能拖。',
-    '圖片層': 'type:"image"；src 是 ZIP 裡的圖片路徑，例如 圖片/人物.png。寫著「圖片沿用」的不要動。',
-    '文字層': 'type:"text"；text 文字（\\n 換行）；font title 思源黑體／soft 昭源圓體／round 圓體；weight 100–900；size 字級；lineHeight；letterSpacing；align left／center／right；fill 字色；fit true＝字太長自動縮小塞進 w、h。',
+    '圖片層': 'type:"image"；src 是 ZIP 裡的圖片路徑，例如 圖片/人物.png。寫著「圖片沿用」的不要動。outline 沿著去背輪廓描一圈：{"color":"#FBECD2","width":4}；shadow 沿輪廓加陰影。',
+    '文字層': 'type:"text"；text 文字（\\n 換行）；font title 思源黑體／soft 昭源圓體／round 圓體；weight 粗細（soft 只有 400、500、700、900 四種）；fat 再加胖幾 px（0–30）；size 字級；lineHeight；letterSpacing；align left／center／right；fill 字色；fit true＝字太長自動縮小塞進 w、h。',
     'strokes': '字邊，由內到外最多三圈：[{"color":"#2C1001","width":10}]。第一圈跟 fill 同色＝字變胖。',
     'hot': '重點字：{"text":"6","color":"#F44D29","scale":1.4,"edge":1}。scale 大小倍率，edge 字邊粗細倍率。text 是數字時，換成別的數字也會跟著變色。',
-    'shadow': '陰影：{"color":"rgba(0,0,0,0.5)","x":3,"y":6,"blur":10}。',
-    'box': '底色塊：{"color":"#E0453A","radius":4,"border":{"color":"#2A1F17","width":3}}。',
+    'shadow': '字或圖片的陰影：{"color":"rgba(0,0,0,0.5)","x":3,"y":6,"blur":10}。blur 0＝邊緣俐落的厚影；x、y 都 0、blur 大＝發光。',
+    'box': '字後面的框：{"color":"#E0453A","shape":"round","radius":4,"border":{"color":"#2A1F17","width":3},"shadow":{"color":"rgba(0,0,0,0.5)","x":0,"y":6,"blur":10}}。shape：round 圓角、pill 膠囊、arc 上下弧形、wave 波浪邊、scallop 花邊、bubble 對話框、ribbon 緞帶；curve 是弧度或波浪大小（2–120）。color 寫 transparent＝只留線。text 留空＝純裝飾框。',
     'css': '欄位做不到的效果才寫。用 [data-name="圖層名"] 選圖層，.tx 是整行字、.f 是文字本體、.s1～.s3 是字邊、b 是重點字、img 是圖片。不能用外部網址和 @import。',
     '怎麼交回': '只改幾個地方就回 patch：{"schema":"' + PATCH_SCHEMA + '","patches":[{"op":"update","layerId":"主標","set":{"text":"新標題"}}]}；要整份重做就回同格式的 JSON。貼進工具的「貼上 AI 改稿」，錯了可以按復原。',
     '不要做': '不要把字畫進圖片（之後會改不了）；不要改人物的臉；不要自己編價格、數字或標題。'
@@ -39,10 +39,11 @@
   const TOP = ['schema', 'tool_version', '說明', 'name', 'canvas', 'note', 'ref', 'layers', 'css', 'home'];
   const COMMON = ['id', 'type', 'x', 'y', 'w', 'h', 'rotate', 'opacity', 'visible', 'lock'];
   const FIELDS = {
-    image: COMMON.concat(['src', 'file']),
-    text: COMMON.concat(['text', 'font', 'weight', 'size', 'lineHeight', 'letterSpacing', 'align', 'fill', 'strokes', 'shadow', 'box', 'fit', 'hot'])
+    image: COMMON.concat(['src', 'file', 'shadow', 'outline']),
+    text: COMMON.concat(['text', 'font', 'weight', 'size', 'lineHeight', 'letterSpacing', 'align', 'fill', 'strokes', 'shadow', 'box', 'fit', 'hot', 'fat'])
   };
-  const RANGE = { x: [-4000, 4000], y: [-4000, 4000], w: [1, 6000], h: [1, 6000], rotate: [-360, 360], opacity: [0, 1], weight: [100, 900], size: [8, 600], lineHeight: [0.5, 3], letterSpacing: [-100, 200] };
+  const RANGE = { x: [-4000, 4000], y: [-4000, 4000], w: [1, 6000], h: [1, 6000], rotate: [-360, 360], opacity: [0, 1], weight: [100, 900], size: [8, 600], lineHeight: [0.5, 3], fat: [0, 30], letterSpacing: [-100, 200] };
+  const SHAPES = ['round', 'pill', 'arc', 'wave', 'scallop', 'bubble', 'ribbon'];
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const clone = v => JSON.parse(JSON.stringify(v));
   const kept = s => typeof s !== 'string' || !s || s.charAt(0) === '（';
@@ -74,7 +75,10 @@
       ['visible', 'lock', 'fit'].forEach(k => { if (l[k] != null && typeof l[k] !== 'boolean') bad(k, '寫 true 或 false'); });
       const color = (v, f) => { if (typeof v !== 'string' || !COLOR.test(v)) errors.push(at + '的 ' + f + ' 顏色是 ' + JSON.stringify(v === undefined ? null : v) + '，要寫 #RRGGBB 或 rgba()。'); };
       const num = (v, f, lo, hi) => { if (typeof v !== 'number' || !isFinite(v) || v < lo || v > hi) errors.push(at + '的 ' + f + ' 是 ' + JSON.stringify(v === undefined ? null : v) + '，要 ' + lo + '～' + hi + ' 的數字。'); };
+      const shade = (v, f) => { if (v == null) return; if (!isObj(v)) { errors.push(at + '的 ' + f + ' 要寫 {"color":"rgba(0,0,0,0.5)","x":0,"y":6,"blur":10}。'); return; } color(v.color, f + '.color'); num(v.x, f + '.x', -200, 200); num(v.y, f + '.y', -200, 200); num(v.blur, f + '.blur', 0, 200); };
+      shade(l.shadow, 'shadow');
       if (l.type === 'image') {
+        if (l.outline != null) { if (!isObj(l.outline)) bad('outline', '寫 color 和 width'); else { color(l.outline.color, 'outline.color'); num(l.outline.width, 'outline.width', 0, 40); } }
         if (kept(l.src)) warnings.push(at + '沒有附圖。');
         else if (!/^data:image\//i.test(l.src) && (/^[a-z][a-z0-9+.-]*:|^\/|^\\/i.test(l.src) || l.src.split(/[\\/]/).includes('..'))) bad('src', '寫 ZIP 裡的路徑（例如 圖片/人物.png），不能用網址或絕對路徑');
         return;
@@ -87,8 +91,7 @@
         if (!Array.isArray(l.strokes) || l.strokes.length > 3) errors.push(at + '的 strokes 要是陣列，最多三圈。');
         else l.strokes.forEach((s, n) => { if (!isObj(s)) { errors.push(at + '的 strokes 第 ' + (n + 1) + ' 圈要寫 color 和 width。'); return; } color(s.color, 'strokes 第 ' + (n + 1) + ' 圈'); num(s.width, 'strokes 第 ' + (n + 1) + ' 圈 width', 0, 80); });
       }
-      if (l.shadow != null) { if (!isObj(l.shadow)) bad('shadow', '寫成物件'); else { color(l.shadow.color, 'shadow.color'); num(l.shadow.x, 'shadow.x', -200, 200); num(l.shadow.y, 'shadow.y', -200, 200); num(l.shadow.blur, 'shadow.blur', 0, 200); } }
-      if (l.box != null) { if (!isObj(l.box)) bad('box', '寫成物件'); else { color(l.box.color, 'box.color'); if (l.box.radius != null) num(l.box.radius, 'box.radius', 0, 500); if (l.box.border != null) { if (!isObj(l.box.border)) errors.push(at + '的 box.border 要寫 color 和 width。'); else { color(l.box.border.color, 'box.border.color'); num(l.box.border.width, 'box.border.width', 0, 80); } } } }
+      if (l.box != null) { if (!isObj(l.box)) bad('box', '寫成物件'); else { color(l.box.color, 'box.color'); if (l.box.radius != null) num(l.box.radius, 'box.radius', 0, 500); if (l.box.curve != null) num(l.box.curve, 'box.curve', 2, 120); if (l.box.shape != null && !SHAPES.includes(l.box.shape)) errors.push(at + '的 box.shape 是「' + l.box.shape + '」，可用 ' + SHAPES.join('、') + '。'); shade(l.box.shadow, 'box.shadow'); if (l.box.border != null) { if (!isObj(l.box.border)) errors.push(at + '的 box.border 要寫 color 和 width。'); else { color(l.box.border.color, 'box.border.color'); num(l.box.border.width, 'box.border.width', 0, 80); } } } }
       if (l.hot != null) {
         if (!isObj(l.hot) || typeof l.hot.text !== 'string') errors.push(at + '的 hot 要寫 {"text":"重點字","color":"#F44D29","scale":1.4}。');
         else {
@@ -142,6 +145,26 @@
     const bad = check(out).errors;
     if (bad.length) throw new Error(bad.join('\n'));
     return out;
+  }
+
+  /* 框的外形，回傳 SVG path；round、pill 用一般圓角畫就好，回傳空字串 */
+  function boxPath(box, w, h) {
+    const b = box.border && box.border.width || 0, i = b / 2, W = w - b, H = h - b, n1 = v => +v.toFixed(2);
+    const c = Math.max(1, Math.min(box.curve || Math.round(Math.min(18, h * 0.16)), H * 0.4, W * 0.4));
+    const at = (x, y) => n1(x + i) + ' ' + n1(y + i);
+    if (box.shape === 'arc') return `M${at(0, c)}Q${at(W / 2, -c)} ${at(W, c)}L${at(W, H - c)}Q${at(W / 2, H + c)} ${at(0, H - c)}Z`;
+    if (box.shape === 'ribbon') return `M${at(0, 0)}L${at(W, 0)}L${at(W - c, H / 2)}L${at(W, H)}L${at(0, H)}L${at(c, H / 2)}Z`;
+    if (box.shape === 'bubble') { const B = H - c, q = Math.min(box.radius == null ? 18 : box.radius, B / 2, W / 4), t = W * 0.16; return `M${at(q, 0)}L${at(W - q, 0)}Q${at(W, 0)} ${at(W, q)}L${at(W, B - q)}Q${at(W, B)} ${at(W - q, B)}L${at(t + c * 1.6, B)}Q${at(t + c * 0.6, B + c * 0.4)} ${at(t - c * 0.2, H)}Q${at(t + c * 0.3, B + c * 0.4)} ${at(t, B)}L${at(q, B)}Q${at(0, B)} ${at(0, B - q)}L${at(0, q)}Q${at(0, 0)} ${at(q, 0)}Z`; }
+    if (box.shape !== 'wave' && box.shape !== 'scallop') return '';
+    /* 沿四邊走一圈，每格一個弧。花邊每格都往外鼓，波浪一格外一格內 */
+    const lace = box.shape === 'scallop', m = lace ? c * 0.7 : c * 0.5, w2 = W - 2 * m, h2 = H - 2 * m, step = lace ? c * 2 : c * 2.4;
+    const cut = len => { const n = Math.max(lace ? 1 : 2, Math.round(len / step)); return lace ? n : n + n % 2; };
+    let d = 'M' + at(m, m);
+    [[m, m, 1, 0, w2], [m + w2, m, 0, 1, h2], [m + w2, m + h2, -1, 0, w2], [m, m + h2, 0, -1, h2]].forEach(([x, y, dx, dy, len]) => {
+      const n = cut(len), s = len / n;
+      for (let k = 0; k < n; k++) { const out = (lace || k % 2 === 0 ? 1 : -1) * m * 2, mid = s * (k + 0.5), end = s * (k + 1); d += `Q${at(x + dx * mid + dy * out, y + dy * mid - dx * out)} ${at(x + dx * end, y + dy * end)}`; }
+    });
+    return d + 'Z';
   }
 
   const isPatch = d => Array.isArray(d) || !!(d && (d.patches || d.schema === PATCH_SCHEMA));
@@ -330,5 +353,5 @@ node thumbnail-css-core-v1.js pack 新設定.json 新縮圖.zip
     } catch (e) { console.log('⛔ ' + e.message); process.exitCode = 1; }
   }
 
-  return { VERSION, SCHEMA, PATCH_SCHEMA, NOTES, IMAGE_KEPT, check, applyPatch, isPatch, wrap, unwrap, makeZip, readZip, pack, unpack, guide, cli };
+  return { VERSION, SCHEMA, PATCH_SCHEMA, NOTES, SHAPES, boxPath, IMAGE_KEPT, check, applyPatch, isPatch, wrap, unwrap, makeZip, readZip, pack, unpack, guide, cli };
 });

@@ -30,6 +30,14 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   assert.match(errorsOf(c => { c.schema = 'o-ne.thumbnail-layers.v1'; }), /縮圖品牌框/);
   for (const junk of [null, [], 'x', {}, { layers: [null] }, { layers: [{}] }]) assert(C.check(junk).errors.length);
 
+  assert.match(errorsOf((c, l) => { l.box = { color: '#fff', shape: 'star' }; }), /box\.shape.*wave/);
+  assert.match(errorsOf((c, l) => { l.box = { color: '#fff', shadow: { color: '#000' } }; }), /box\.shadow\.x/);
+  for (const shape of C.SHAPES) for (const [w, h] of [[400, 160], [60, 24], [900, 40]]) {
+    const d = C.boxPath({ shape, border: { width: 5 } }, w, h);
+    assert.equal(!d, shape === 'round' || shape === 'pill');
+    assert(!/NaN|Infinity/.test(d), shape);
+  }
+
   const before = JSON.stringify(start);
   const out = C.applyPatch(start, { schema: C.PATCH_SCHEMA, patches: [
     { op: 'update', layerId: '主標', set: { text: '$320', hot: { scale: 0.5 } } },
