@@ -4,7 +4,7 @@
   {
    "name": "京都款",
    "note": "大金字疊奶油白第二行，重點字變色",
-   "css": "[data-name=\"主標\"] .tx,[data-name=\"問句\"] .tx{transform:skewX(-6deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx,[data-name=\"小標\"] .tx{position:relative}\n[data-name=\"小標\"] .tx::before,[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:12%;width:6px;height:76%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name=\"小標\"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name=\"小標\"] .tx::after{right:-26px;transform:rotate(36deg)}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}",
+   "css": "[data-name=\"主標\"] .tx,[data-name=\"問句\"] .tx{transform:skewX(-6deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx,[data-name=\"小標\"] .tx{position:relative}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}",
    "layers": {
     "問句": {
      "font": "soft",
@@ -100,7 +100,19 @@
        "color": "#2C1001",
        "width": 5
       }
-     ]
+     ],
+     "ticks": {
+      "color": "#FBECD2",
+      "width": 6,
+      "length": 84,
+      "angle": 36,
+      "gap": 26,
+      "angle2": 42,
+      "edge": {
+       "color": "#2C1001",
+       "width": 4
+      }
+     }
     },
     "標籤": {
      "font": "soft",
@@ -157,7 +169,7 @@
     }
    ],
    "preview": "./assets/thumbnail-css/preview-kyoto.jpg",
-   "imagesCss": "[data-name=\"主標\"] .tx{transform:scaleX(1.11) skewX(-5.5deg);transform-origin:0 50%}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}\n[data-name=\"問句\"] .tx{transform:scaleX(0.99) skewX(-7.5deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx b{line-height:0;position:relative;top:0.11em}\n[data-name=\"小標\"] .tx{position:relative;transform:skewX(-4deg)}\n[data-name=\"小標\"] .tx::before,[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:8%;width:6px;height:84%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name=\"小標\"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name=\"小標\"] .tx::after{right:-26px;transform:rotate(42deg)}",
+   "imagesCss": "[data-name=\"主標\"] .tx{transform:scaleX(1.11) skewX(-5.5deg);transform-origin:0 50%}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}\n[data-name=\"問句\"] .tx{transform:scaleX(0.99) skewX(-7.5deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx b{line-height:0;position:relative;top:0.11em}\n[data-name=\"小標\"] .tx{position:relative;transform:skewX(-4deg)}",
    "hide": [
     "標籤"
    ],
@@ -199,11 +211,7 @@
       "color": "#1FA59A",
       "width": 28,
       "curve": 14,
-      "dy": 12,
-      "edge": {
-       "color": "#2C1001",
-       "width": 4
-      }
+      "dy": 12
      }
     },
     "主標": {
@@ -380,16 +388,23 @@
      "w": 560,
      "h": 84,
      "size": 64,
+     "ticks": {
+      "color": "#FFFFFF",
+      "width": 7,
+      "length": 84,
+      "angle": 32,
+      "gap": 28,
+      "edge": {
+       "color": "#2C1001",
+       "width": 4
+      }
+     },
      "line": {
       "style": "swoosh",
       "color": "#FFC42E",
       "width": 18,
       "curve": 10,
-      "dy": 8,
-      "edge": {
-       "color": "#2C1001",
-       "width": 3
-      }
+      "dy": 8
      }
     },
     "標籤": {
@@ -414,7 +429,7 @@
      "size": 42
     }
    },
-   "css": "[data-name=\"小標\"] .tx{position:relative}\n[data-name=\"小標\"] .tx::before{content:\"\";position:absolute;top:8%;width:7px;height:84%;border-radius:4px;background:#FFFFFF;box-shadow:0 0 0 4px #2C1001;left:-28px;transform:rotate(-32deg)}\n[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:8%;width:7px;height:84%;border-radius:4px;background:#FFFFFF;box-shadow:0 0 0 4px #2C1001;right:-28px;transform:rotate(32deg)}\n",
+   "css": "",
    "images": [
     {
      "id": "底圖",
@@ -481,13 +496,9 @@
      "line": {
       "style": "hook",
       "color": "#E5342B",
-      "width": 26,
+      "width": 30,
       "curve": 12,
-      "dy": 8,
-      "edge": {
-       "color": "#FFFFFF",
-       "width": 4
-      }
+      "dy": 10
      }
     },
     "主標": {

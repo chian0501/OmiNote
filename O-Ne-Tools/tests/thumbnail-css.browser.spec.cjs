@@ -118,6 +118,7 @@ test('字下弧線：四種樣式、跟著字寬走、可調、輸出帶到；�
   await expect(page.locator('#tBox')).toHaveCount(0);
   const seen = new Set();
   for (const n of ['俐落弧', '筆刷', '雙弧', '回勾']) { await page.locator('#tLine button', { hasText: n }).click(); await expect(page.locator(line)).toHaveCount(1); seen.add(await d()); }
+  expect(await page.$eval(line + ' path', q => q.getAttribute('stroke'))).toBeNull(); // 線條不描邊
   expect(seen.size).toBe(4);
   await expect(page.locator('#thumb [data-name="筆刷"]')).toBeHidden();
   const width = () => page.$eval(line, v => +v.getAttribute('width')), long = await width();
@@ -164,4 +165,44 @@ test('對話框的尖角：按方向、拖綠點、輸出和重開都帶到', as
   await expect(page.locator('#thumb .bb')).toHaveCount(1);
   expect(await d()).toBe(after);
   expect(errors).toEqual([]);
+});
+
+test('畫面上直接旋轉、拉寬拉高、拉斜、放大，把手跟著走，輸出和重開都帶到', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const css = n => page.$eval(`#thumb [data-name="${n}"]`, d => d.style.transform);
+  const pull = async (id, dx, dy) => { const b = await page.locator(id).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 5 }); await page.mouse.up(); const c = await page.locator(id).boundingBox(); return [c.x + c.width / 2 - x - dx, c.y + c.height / 2 - y - dy]; };
+  await page.locator('#layers li span', { hasText: '問句' }).click();
+  await page.locator('#insp button', { hasText: '還原形狀' }).click();
+  await page.locator('#stage').scrollIntoViewIfNeeded();
+  expect(await css('問句')).toBe('');
+  const size = () => page.$eval('#thumb [data-name="問句"] .tx', t => parseFloat(t.style.fontSize)), was = await size();
+  await pull('#grip', 60, 14);
+  await expect.poll(size).toBeGreaterThan(was);
+  const off = await pull('#sideX', 50, 0); expect(Math.abs(off[0])).toBeLessThan(4);
+  expect(await css('問句')).toMatch(/^scale\(1\.\d+, 1\)$/);
+  await pull('#sideY', 0, 20); await pull('#slant', 14, 0); await pull('#turn', 60, 0);
+  expect(await css('問句')).toMatch(/^rotate\([\d.]+deg\) skew\(-[\d.]+deg, 0deg\) scale\(1\.\d+, 1\.\d+\)$/);
+  await page.locator('#layers li span', { hasText: '人物' }).click();
+  await pull('#turn', 40, 0);
+  expect(await css('人物')).toMatch(/^rotate\(/);
+  expect(await page.evaluate(async () => (await window.__oneExport(1)).how)).toBe('html');
+  const done = [await css('問句'), await css('人物')];
+  await page.waitForTimeout(600); await page.reload();
+  await expect.poll(async () => [await css('問句').catch(() => ''), await css('人物').catch(() => '')]).toEqual(done);
+  expect(errors).toEqual([]);
+});
+
+test('字兩旁的撇線可以拿掉、加回、調整，舊存檔寫死的也會變成可調', async ({ page }) => {
+  const n = () => page.locator('#thumb [data-name="小標"] .tk rect');
+  await expect(n()).toHaveCount(4); // 左右各一：外框＋本體
+  expect(await page.inputValue('#css')).not.toContain('小標"] .tx::before');
+  await page.locator('#layers li span', { hasText: '小標' }).click();
+  const at = () => n().nth(1).getAttribute('transform'), was = await at();
+  await page.locator('#insp .row', { hasText: '兩旁撇線' }).locator('input[type="number"]').nth(2).fill('10');
+  await expect.poll(at).not.toBe(was);
+  await page.locator('#tTicks button', { hasText: '拿掉' }).click();
+  await expect(n()).toHaveCount(0);
+  await page.locator('#layers li span', { hasText: '問句' }).click();
+  await page.locator('#tTicks button', { hasText: '加上' }).click();
+  await expect(page.locator('#thumb [data-name="問句"] .tk rect')).toHaveCount(4);
 });

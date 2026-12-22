@@ -72,7 +72,7 @@
    "type": "text",
    "text": "$100",
    "x": 90,
-   "y": 28.0,
+   "y": 28,
    "w": 462,
    "h": 230,
    "font": "soft",
@@ -127,7 +127,19 @@
     }
    ],
    "rotate": -3.5,
-   "fit": true
+   "fit": true,
+   "ticks": {
+    "color": "#FBECD2",
+    "width": 6,
+    "length": 84,
+    "angle": 36,
+    "gap": 26,
+    "angle2": 42,
+    "edge": {
+     "color": "#2C1001",
+     "width": 4
+    }
+   }
   },
   {
    "id": "品牌框",
@@ -140,5 +152,5 @@
    "lock": true
   }
  ],
- "css": "/* 模板開始 */\n[data-name=\"主標\"] .tx{transform:scaleX(1.11) skewX(-5.5deg);transform-origin:0 50%}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}\n[data-name=\"問句\"] .tx{transform:scaleX(0.99) skewX(-7.5deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx b{line-height:0;position:relative;top:0.11em}\n[data-name=\"小標\"] .tx{position:relative;transform:skewX(-4deg)}\n[data-name=\"小標\"] .tx::before,[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:8%;width:6px;height:84%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name=\"小標\"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name=\"小標\"] .tx::after{right:-26px;transform:rotate(42deg)}\n/* 模板結束 */"
+ "css": "/* 模板開始 */\n[data-name=\"主標\"] .tx{transform:scaleX(1.11) skewX(-5.5deg);transform-origin:0 50%}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}\n[data-name=\"問句\"] .tx{transform:scaleX(0.99) skewX(-7.5deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx b{line-height:0;position:relative;top:0.11em}\n[data-name=\"小標\"] .tx{position:relative;transform:skewX(-4deg)}\n/* 模板結束 */"
 }

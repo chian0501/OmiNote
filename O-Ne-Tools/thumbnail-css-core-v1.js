@@ -23,14 +23,15 @@
     '工具網址': TOOL_URL,
     '完整用法': GUIDE_URL,
     '座標': '畫布 1280×720，左上角是 0,0，單位 px。layers 由下往上疊，後面的蓋住前面的。',
-    '共用欄位': 'id 圖層名（不能重複）；x、y 左上角；w、h 寬高；rotate 旋轉角度（正數順時針）；opacity 0–1；visible false＝隱藏；lock true＝畫面上不能拖。',
+    '共用欄位': 'id 圖層名（不能重複）；x、y 左上角；w、h 寬高；rotate 旋轉角度（正數順時針）；stretch 拉寬拉高 {"x":1.2,"y":1}（1＝原樣）；skew 拉斜角度 {"x":-8,"y":0}（x 負的往右倒）；opacity 0–1；visible false＝隱藏；lock true＝畫面上不能拖。',
     '圖片層': 'type:"image"；src 是 ZIP 裡的圖片路徑，例如 圖片/人物.png。寫著「圖片沿用」的不要動。outline 沿著去背輪廓描一圈：{"color":"#FBECD2","width":4}；shadow 沿輪廓加陰影。',
     '文字層': 'type:"text"；text 文字（\\n 換行）；font title 思源黑體／soft 昭源圓體／round 圓體；weight 粗細（soft 只有 400、500、700、900 四種）；fat 再加胖幾 px（0–30）；size 字級；lineHeight；letterSpacing；align left／center／right；fill 字色；fit true＝字太長自動縮小塞進 w、h。',
     'strokes': '字邊，由內到外最多三圈：[{"color":"#2C1001","width":10}]。第一圈跟 fill 同色＝字變胖。',
     'hot': '重點字：{"text":"6","color":"#F44D29","scale":1.4,"edge":1}。scale 大小倍率，edge 字邊粗細倍率。text 是數字時，換成別的數字也會跟著變色。',
     'shadow': '字或圖片的陰影：{"color":"rgba(0,0,0,0.5)","x":3,"y":6,"blur":10}。blur 0＝邊緣俐落的厚影；x、y 都 0、blur 大＝發光。',
     'box': '字後面的框：{"color":"#E0453A","shape":"round","radius":4,"border":{"color":"#2A1F17","width":3},"shadow":{"color":"rgba(0,0,0,0.5)","x":0,"y":6,"blur":10}}。shape：round 圓角、pill 膠囊、bubble 對話框（尖角指向誰寫 "tail":{"x":12,"y":140}，是尖端的位置，用框的寬高百分比算：左上角 0,0、右下角 100,100，要超出框外才看得到；例如 y 140 朝下、y -40 朝上、x -20 朝左、x 120 朝右）。color 寫 transparent＝只留線。text 留空＝純裝飾框。',
-    'line': '字下面的弧線，會跟著字的寬度和斜度走：{"style":"swoosh","color":"#1FA59A","width":18,"curve":12,"dy":0,"edge":{"color":"#2C1001","width":4}}。style：swoosh 俐落弧、brush 筆刷、double 雙弧、hook 回勾；width 粗細；curve 彎度（正的往上拱、負的往下兜）；dy 往下移幾 px；edge 可不寫。一張圖只放一條。',
+    'line': '字下面的弧線，會跟著字的寬度和斜度走：{"style":"swoosh","color":"#1FA59A","width":18,"curve":12,"dy":0}。style：swoosh 俐落弧、brush 筆刷、double 雙弧、hook 回勾；width 粗細；curve 彎度（正的往上拱、負的往下兜）；dy 往下移幾 px；線條不描邊，要乾淨的一筆；真的要外框才加 "edge":{"color":"#2C1001","width":4}。一張圖只放一條。',
+    'ticks': '字兩旁的 \\ / 撇線：{"color":"#FBECD2","width":6,"length":84,"angle":36,"gap":26,"edge":{"color":"#2C1001","width":4}}。length 是字高的百分比，angle 斜度，gap 離字多遠；不要撇線就把整個 ticks 設成 null。',
     'css': '欄位做不到的效果才寫。用 [data-name="圖層名"] 選圖層，.tx 是整行字、.f 是文字本體、.s1～.s3 是字邊、b 是重點字、img 是圖片。不能用外部網址和 @import。',
     '怎麼交回': '只改幾個地方就回 patch：{"schema":"' + PATCH_SCHEMA + '","patches":[{"op":"update","layerId":"主標","set":{"text":"新標題"}}]}；要整份重做就回同格式的 JSON。貼進工具的「貼上 AI 改稿」，錯了可以按復原。',
     '不要做': '不要把字畫進圖片（之後會改不了）；不要改人物的臉；不要自己編價格、數字或標題。'
@@ -38,10 +39,10 @@
 
   const COLOR = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([\d\s.,%]+\)|transparent)$/i;
   const TOP = ['schema', 'tool_version', '說明', 'name', 'canvas', 'note', 'ref', 'layers', 'css', 'home'];
-  const COMMON = ['id', 'type', 'x', 'y', 'w', 'h', 'rotate', 'opacity', 'visible', 'lock'];
+  const COMMON = ['id', 'type', 'x', 'y', 'w', 'h', 'rotate', 'stretch', 'skew', 'opacity', 'visible', 'lock'];
   const FIELDS = {
     image: COMMON.concat(['src', 'file', 'shadow', 'outline']),
-    text: COMMON.concat(['text', 'font', 'weight', 'size', 'lineHeight', 'letterSpacing', 'align', 'fill', 'strokes', 'shadow', 'box', 'fit', 'hot', 'fat', 'line'])
+    text: COMMON.concat(['text', 'font', 'weight', 'size', 'lineHeight', 'letterSpacing', 'align', 'fill', 'strokes', 'shadow', 'box', 'fit', 'hot', 'fat', 'line', 'ticks'])
   };
   const RANGE = { x: [-4000, 4000], y: [-4000, 4000], w: [1, 6000], h: [1, 6000], rotate: [-360, 360], opacity: [0, 1], weight: [100, 900], size: [8, 600], lineHeight: [0.5, 3], fat: [0, 30], letterSpacing: [-100, 200] };
   const SHAPES = ['round', 'pill', 'bubble'], LINES = ['swoosh', 'brush', 'double', 'hook'],
@@ -94,6 +95,11 @@
         else l.strokes.forEach((s, n) => { if (!isObj(s)) { errors.push(at + '的 strokes 第 ' + (n + 1) + ' 圈要寫 color 和 width。'); return; } color(s.color, 'strokes 第 ' + (n + 1) + ' 圈'); num(s.width, 'strokes 第 ' + (n + 1) + ' 圈 width', 0, 80); });
       }
       if (l.box != null) { if (!isObj(l.box)) bad('box', '寫成物件'); else { color(l.box.color, 'box.color'); if (l.box.radius != null) num(l.box.radius, 'box.radius', 0, 500); if (l.box.shape != null && !SHAPES.includes(l.box.shape) && !OLD_SHAPES.includes(l.box.shape)) errors.push(at + '的 box.shape 是「' + l.box.shape + '」，可用 ' + SHAPES.join('、') + '。'); if (l.box.tail != null) { if (!isObj(l.box.tail)) errors.push(at + '的 box.tail 要寫 x 和 y。'); else { num(l.box.tail.x, 'box.tail.x', -400, 500); num(l.box.tail.y, 'box.tail.y', -400, 500); } } shade(l.box.shadow, 'box.shadow'); if (l.box.border != null) { if (!isObj(l.box.border)) errors.push(at + '的 box.border 要寫 color 和 width。'); else { color(l.box.border.color, 'box.border.color'); num(l.box.border.width, 'box.border.width', 0, 80); } } } }
+      for (const [key, lo, hi] of [['stretch', 0.1, 8], ['skew', -60, 60]]) if (l[key] != null) { if (!isObj(l[key])) errors.push(at + '的 ' + key + ' 要寫 x 和 y。'); else for (const a of ['x', 'y']) if (l[key][a] != null) num(l[key][a], key + '.' + a, lo, hi); }
+      if (l.ticks != null) {
+        if (!isObj(l.ticks)) errors.push(at + '的 ticks 要寫成物件。');
+        else { const t = l.ticks; color(t.color, 'ticks.color'); num(t.width, 'ticks.width', 1, 60); num(t.length, 'ticks.length', 5, 300); num(t.angle, 'ticks.angle', -90, 90); if (t.angle2 != null) num(t.angle2, 'ticks.angle2', -90, 90); num(t.gap, 'ticks.gap', -200, 400); if (t.edge != null) { if (!isObj(t.edge)) errors.push(at + '的 ticks.edge 要寫 color 和 width。'); else { color(t.edge.color, 'ticks.edge.color'); num(t.edge.width, 'ticks.edge.width', 0, 30); } } }
+      }
       if (l.line != null) {
         if (!isObj(l.line) || !LINES.includes(l.line.style)) errors.push(at + '的 line.style 可用 ' + LINES.join('、') + '。');
         else { color(l.line.color, 'line.color'); num(l.line.width, 'line.width', 2, 80); num(l.line.curve, 'line.curve', -120, 120); if (l.line.dy != null) num(l.line.dy, 'line.dy', -200, 200); if (l.line.edge != null) { if (!isObj(l.line.edge)) errors.push(at + '的 line.edge 要寫 color 和 width。'); else { color(l.line.edge.color, 'line.edge.color'); num(l.line.edge.width, 'line.edge.width', 0, 30); } } }
@@ -190,6 +196,25 @@
       return `L${at(A[0], A[1])}Q${at(a[0], a[1])} ${at(X, Y)}Q${at(z[0], z[1])} ${at(B[0], B[1])}L${at(x1, y1)}`;
     };
     return `M${at(q, 0)}` + edge('top', q, 0, W - q, 0) + `Q${at(W, 0)} ${at(W, q)}` + edge('right', W, q, W, H - q) + `Q${at(W, H)} ${at(W - q, H)}` + edge('bottom', W - q, H, q, H) + `Q${at(0, H)} ${at(0, H - q)}` + edge('left', 0, H - q, 0, q) + `Q${at(0, 0)} ${at(q, 0)}Z`;
+  }
+
+  /* 早期的撇線寫死在 css 裡，改成 ticks 欄位；layers 可以是陣列（圖層）或物件（模板） */
+  function liftTicks(css, layers) {
+    const get = id => Array.isArray(layers) ? layers.find(l => l.id === id && l.type === 'text') : layers[id];
+    const names = new Set([...String(css || '').matchAll(/^\[data-name="([^"]+)"\] \.tx::before.*rotate\(-/gm)].map(m => m[1]));
+    names.forEach(id => {
+      const l = get(id), mine = s => s.startsWith('[data-name="' + id + '"] .tx::'), rows = css.split('\n').filter(mine), all = rows.join('\n');
+      const n = (re, d) => { const m = re.exec(all); return m ? +m[1] : d; }, edge = /box-shadow:0 0 0 (\d+)px (#\w+)/.exec(all), bg = /background:(#\w+)/.exec(all);
+      if (!l || !bg || !/content:""/.test(all) || !/height:\d+%/.test(all)) return;
+      if (!l.ticks) {
+        const a = n(/rotate\(-([\d.]+)deg/, 36), b = n(/rotate\(([\d.]+)deg/, a);
+        l.ticks = { color: bg[1], width: n(/;width:([\d.]+)px/, 6), length: n(/height:([\d.]+)%/, 84), angle: a, gap: n(/left:-([\d.]+)px/, 26) };
+        if (b !== a) l.ticks.angle2 = b;
+        if (edge) l.ticks.edge = { color: edge[2], width: +edge[1] };
+      }
+      css = css.split('\n').filter(s => !mine(s)).join('\n');
+    });
+    return css;
   }
 
   const isPatch = d => Array.isArray(d) || !!(d && (d.patches || d.schema === PATCH_SCHEMA));
@@ -378,5 +403,5 @@ node thumbnail-css-core-v1.js pack 新設定.json 新縮圖.zip
     } catch (e) { console.log('⛔ ' + e.message); process.exitCode = 1; }
   }
 
-  return { VERSION, SCHEMA, PATCH_SCHEMA, NOTES, SHAPES, LINES, linePath, tailOf, bubblePath, IMAGE_KEPT, check, applyPatch, isPatch, wrap, unwrap, makeZip, readZip, pack, unpack, guide, cli };
+  return { VERSION, SCHEMA, PATCH_SCHEMA, NOTES, SHAPES, LINES, linePath, liftTicks, tailOf, bubblePath, IMAGE_KEPT, check, applyPatch, isPatch, wrap, unwrap, makeZip, readZip, pack, unpack, guide, cli };
 });

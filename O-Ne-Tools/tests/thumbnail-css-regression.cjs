@@ -39,6 +39,15 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     const d = C.bubblePath({ shape: 'bubble', border: { width: 5 }, tail }, w, h); assert(!/NaN|Infinity/.test(d)); seen.add(d);
   }
   assert.equal(seen.size, 14);
+  assert.match(errorsOf((c, l) => { l.stretch = { x: 0 }; }), /stretch\.x/);
+  assert.match(errorsOf((c, l) => { l.skew = 12; }), /skew/);
+  assert.match(errorsOf((c, l) => { l.ticks = { color: '#fff', width: 6, length: 84, angle: 200, gap: 26 }; }), /ticks\.angle/);
+  {
+    const L = [{ id: '小標', type: 'text' }], css = 'a{}\n[data-name="小標"] .tx::before,[data-name="小標"] .tx::after{content:"";position:absolute;top:8%;width:6px;height:84%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name="小標"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name="小標"] .tx::after{right:-26px;transform:rotate(42deg)}';
+    assert.equal(C.liftTicks(css, L), 'a{}');
+    assert.deepEqual(L[0].ticks, { color: '#FBECD2', width: 6, length: 84, angle: 36, gap: 26, angle2: 42, edge: { color: '#2C1001', width: 4 } });
+  }
+  assert.match(errorsOf((c, l) => { l.stretch = { x: 1.4 }; l.skew = { x: -8, y: 0 }; }) + 'ok', /^ok$/);
   assert.match(errorsOf((c, l) => { l.line = { style: 'zigzag', color: '#fff', width: 9, curve: 0 }; }), /line\.style.*swoosh/);
   assert.match(errorsOf((c, l) => { l.line = { style: 'swoosh', color: '青綠', width: 9, curve: 0 }; }), /line\.color/);
   assert.match(errorsOf((c, l) => { l.line = { style: 'swoosh', color: '#fff', width: 900, curve: 0 }; }), /line\.width/);
