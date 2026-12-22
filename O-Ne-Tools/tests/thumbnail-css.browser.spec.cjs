@@ -85,11 +85,17 @@ test('模板帶著自己的圖；換過自己的圖就不蓋掉；我的模板�
   // 事件款多帶紅標籤和對話框；沒改過字，回京都款就收走，改過就藏起來、再套又出現
   await layout('事件款');
   await expect.poll(order).toEqual(['底圖', '人物', '主標', '標籤', '小標', '問句', '對話', '品牌框']);
+  await expect(page.locator('#thumb [data-name="主標"]')).toContainText('大標寫這裡'); // 沒打過字：字也換成模板的
+  await layout('京都款');
+  await expect(page.locator('#thumb [data-name="主標"]')).toContainText('$100');
+  await layout('事件款');
+  await expect(page.locator('#thumb [data-name="對話"]')).toHaveCount(1);
   await page.locator('#layers li span', { hasText: '對話' }).click();
   await page.locator('#insp textarea').fill('怎麼辦？');
   await layout('京都款');
   await expect(page.locator('#thumb [data-name="對話"]')).toBeHidden();
   await expect(page.locator('#thumb [data-name="標籤"]')).toHaveCount(0);
+  await expect(page.locator('#thumb [data-name="主標"]')).toContainText('大標寫這裡'); // 打過字：全部留著
   await layout('事件款');
   await expect(page.locator('#thumb [data-name="對話"]')).toContainText('怎麼辦？');
   await expect(page.locator('#thumb [data-name="標籤"]')).toHaveCount(1);

@@ -104,7 +104,7 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
 </header>
 <main>
   <section>
-    <div id="stage"><div id="thumb"></div><img id="ref" alt=""><div id="sel"><svg><polygon/></svg><i id="slant" title="拉斜">◇</i><i id="sideX" title="拉寬">↔</i><i id="sideY" title="拉高">↕</i><i id="turn" title="旋轉">↻</i><i id="grip" title="整體放大縮小"></i><i id="tip" title="拖尖角"></i></div></div>
+    <div id="stage"><div id="thumb"></div><img id="ref" alt=""><div id="sel"><svg><polygon/></svg><i id="slant" title="拉斜">◇</i><i id="sideX" title="拉寬">↔︎</i><i id="sideY" title="拉高">↕︎</i><i id="turn" title="旋轉">↻</i><i id="grip" title="整體放大縮小"></i><i id="tip" title="拖尖角"></i></div></div>
     <div class="bar">
       <label>原圖對照 <input id="refop" type="range" min="0" max="100" value="0"></label>
       <label>輸出 <select id="outsz"><option value="1">1280×720</option><option value="1.5">1920×1080</option></select></label>
@@ -119,7 +119,7 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
     <div class="card" id="tplcard">
       <h2>套用模板</h2>
       <p>按一下就換字的位置、大小、描邊和顏色，不喜歡按「復原」。</p>
-      <h3>版面</h3><label class="ck"><input type="checkbox" id="tpics" checked> 連模板的圖一起換（底圖、人物）</label>
+      <h3>版面</h3><label class="ck"><input type="checkbox" id="tpics" checked> 連模板的圖和字一起換（自己打的字不會動）</label>
       <div class="tgrid" id="tLayout"></div>
       <h3>配色</h3><div class="rowb" id="tColor"></div>
       <h3>字邊粗細</h3><div class="rowb" id="tEdge"></div>
@@ -491,7 +491,7 @@ $('aino').onclick=()=>{$('previewCss').textContent='';$('aiact').hidden=true;$('
 /* ---------- 模板：內建的在 thumbnail-css-templates-v1.json，AI 做出新效果就加一筆在那裡 ---------- */
 const TA='/* 模板開始 */',TB='/* 模板結束 */',STY=['x','y','w','h','font','weight','size','lineHeight','letterSpacing','align','fill','strokes','shadow','box','rotate','stretch','skew','fit','opacity','hot','fat','line','ticks'];
 let TPL={layouts:[],colors:[],edges:[]},mine=[];
-let baseCss='',baseIds=[],baseTxt=[];
+let baseCss='',baseIds=[],baseTxt=[],baseWords=[];
 const noTpl=c=>{const a=(c||'').indexOf(TA),b=(c||'').indexOf(TB);return (a>=0&&b>a?c.slice(0,a)+c.slice(b+TB.length):c||'').trim()};
 function breakLines(t,two){if(two){if(t.includes('\n'))return t;if(/\S\s+\S/.test(t))return t.replace(/\s+/,'\n');return t.replace(/([！？，。])(?=.)/,'$1\n')}return t.replace(/([！？，。])\n/g,'$1').replace(/\n/g,' ')}
 function changed(m){tidy();$('css').value=cfg.css||'';live();list();inspector();msg(m)}
@@ -512,25 +512,29 @@ function putPics(images,order){
   const pos=id=>{const i=order.indexOf(id);return i<0?order.length:i},txt=keep.filter(l=>l.type==='text').sort((a,b)=>pos(a.id)-pos(b.id)),own=keep.filter(l=>l.type!=='text');
   const mk=q=>{const{above,...l}=clone(q);return{type:'image',...l}};
   cfg.layers=[...images.filter(q=>!q.above).map(mk),...own,...txt,...images.filter(q=>q.above).map(mk)];delete cfg.home}
+/* 連圖一起換時，字也換成模板的字；只要有一行是自己打的，就全部留著 */
+const ourWord=x=>[...TPL.layouts.flatMap(t=>Object.values(t.words||{})),...Object.values(TPL.texts||{}).flatMap(v=>Object.values(v).flatMap(q=>Object.values(q))),...baseWords,'標籤',EXTRA_BLANK].some(w=>flat(w)===flat(x));
+const ownWords=()=>cfg.layers.some(l=>l.type==='text'&&!ourWord(l.text));
+function putWords(t,own){if(!t.words||!withPics())return '';if(own)return '。字是自己打的，沒有動';for(const l of cfg.layers)if(l.type==='text'&&t.words[l.id]!=null)l.text=t.words[l.id];return '，圖和字都換了'}
 /* 模板自己多帶的字層（例如對話框）：換到沒有它的模板時，沒改過字就收走，改過就先藏起來 */
 const EXTRA_BLANK='對話寫這裡';
 function extras(want=[]){const sel=cfg.layers[cur]?.id;
-  for(const q of TPL.layouts.flatMap(t=>t.extra||[])){const i=cfg.layers.findIndex(l=>l.id===q.id&&l.type==='text');if(i<0||baseTxt.includes(q.id)||want.some(w=>w.id===q.id))continue;if([q.text,EXTRA_BLANK].includes(cfg.layers[i].text))cfg.layers.splice(i,1);else cfg.layers[i].visible=false}
+  for(const q of TPL.layouts.flatMap(t=>t.extra||[])){const i=cfg.layers.findIndex(l=>l.id===q.id&&l.type==='text');if(i<0||baseTxt.includes(q.id)||want.some(w=>w.id===q.id))continue;if(ourWord(cfg.layers[i].text))cfg.layers.splice(i,1);else cfg.layers[i].visible=false}
   for(const q of want){if(cfg.layers.some(l=>l.id===q.id))continue;const at=cfg.layers.findLastIndex(l=>l.type==='text')+1;cfg.layers.splice(at,0,{id:q.id,type:'text',text:cfg.layers.some(l=>l.type==='text'&&flat(l.text)===flat(q.text))?EXTRA_BLANK:q.text})}
   cur=cfg.layers.findIndex(l=>l.id===sel)}
 /* 這版本來就是京都款：回到它自己的排法，字留著 */
 /* 「字再胖一圈」和往內縮的字距是給數字用的，中文筆畫多，套上去會糊在一起 */
 function easeCJK(l){if(l.type!=='text'||!/[\u3040-\u30ff\u3400-\u9fff]/.test(l.text||''))return;const q=l.strokes?.[0];if(q&&l.fill&&q.color.toLowerCase()===l.fill.toLowerCase())l.strokes=l.strokes.slice(1);if((l.letterSpacing||0)<-4)l.letterSpacing=0}
-async function kyotoBack(){const d=await loadDefault();if(!d.layers.length)return;push();extras();const sel=cfg.layers[cur]?.id;
+async function kyotoBack(t){const d=await loadDefault();if(!d.layers.length)return;push();const typed=ownWords();extras();const sel=cfg.layers[cur]?.id,said=putWords(t,typed);
   if(withPics()){let past=false;putPics(d.layers.filter(l=>{if(l.type==='text'){past=true;return false}l.above=past;return true}),d.layers.filter(l=>l.type==='text').map(l=>l.id));cur=cfg.layers.findIndex(l=>l.id===sel)}
   for(const l of cfg.layers){const q=d.layers.find(x=>x.id===l.id);if(!q)continue;if(l.type==='text'){STY.forEach(k=>delete l[k]);const{text,...st}=clone(q);Object.assign(l,st);delete l.visible;easeCJK(l)}else Object.assign(l,{x:q.x,y:q.y,w:q.w,h:q.h})}
-  delete cfg.home;cfg.css=d.css;changed('已回到京都款的排法，字沒有動')}
-function applyLayout(t){if(/^(kyoto|blank)/.test(ver)&&t.name==='京都款'&&!mine.includes(t))return kyotoBack();if(!cfg.layers.some(l=>l.type==='text'&&t.layers[l.id])){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
-  const pics=withPics()&&t.images?.length;push();placeParts(pics?{...t,pics:null}:t);extras(t.extra);const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(pics){const sel=cfg.layers[cur]?.id;putPics(t.images,Object.keys(t.layers));cur=cfg.layers.findIndex(l=>l.id===sel)}
+  delete cfg.home;cfg.css=d.css;changed('已回到京都款的排法'+(said||'，字沒有動'))}
+function applyLayout(t){if(/^(kyoto|blank)/.test(ver)&&t.name==='京都款'&&!mine.includes(t))return kyotoBack(t);if(!cfg.layers.some(l=>l.type==='text'&&t.layers[l.id])){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
+  const pics=withPics()&&t.images?.length;push();const typed=ownWords();placeParts(pics?{...t,pics:null}:t);extras(t.extra);const said=putWords(t,typed);const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(pics){const sel=cfg.layers[cur]?.id;putPics(t.images,Object.keys(t.layers));cur=cfg.layers.findIndex(l=>l.id===sel)}
   for(const l of hit){STY.forEach(k=>delete l[k]);Object.assign(l,clone(t.layers[l.id]));delete l.visible;if(pics&&t.hide?.includes(l.id))l.visible=false;
     if(l.hot?.pick){l.hot.text=l.hot.pick.find(w=>(l.text||'').includes(w))||(/\d+/.exec(l.text||'')||[''])[0];delete l.hot.pick}if(l.id==='主標'&&'twoLines' in t)l.text=breakLines(l.text||'',t.twoLines);easeCJK(l)}
   const css=pics&&t.imagesCss!=null?t.imagesCss:t.css,own=noTpl(cfg.css);const plain=[t.css,t.imagesCss].concat(TPL.layouts.flatMap(x=>[x.css,x.imagesCss])).some(c=>c&&c.trim()===own)||own===baseCss;
-  cfg.css=[plain?'':own,css?TA+'\n'+css+'\n'+TB:''].filter(Boolean).join('\n');changed('已套用「'+t.name+'」'+(pics?'，圖也一起換了':''))}
+  cfg.css=[plain?'':own,css?TA+'\n'+css+'\n'+TB:''].filter(Boolean).join('\n');changed('已套用「'+t.name+'」'+(said||(pics?'，圖也一起換了':'')))}
 function applyColor(t){push();for(const l of cfg.layers){const c=l.type==='text'&&t.layers[l.id];if(!c)continue;if(l.id==='標籤'||!l.box)l.fill=c.fill;if(c.box&&l.box)l.box.color=c.box}changed('已套用配色「'+t.name+'」')}
 /* 第一圈若跟字同色是「加胖」，字邊要改的是外面那圈 */
 function applyEdge(t){push();for(const l of cfg.layers){const e=l.type==='text'&&t.layers[l.id]&&(l.strokes||[]).find(x=>String(x.color).toLowerCase()!==String(l.fill).toLowerCase());if(e)e.width=t.layers[l.id]}changed('字邊改成「'+t.name+'」')}
@@ -612,7 +616,7 @@ async function openVer(id){ver=id;$('ver').value=id;layoutBtns();let saved=null;
   /* 弧線早期預設帶外框，舊存檔清一次；之後自己在右邊加的不動 */
   try{const q=KEY+'-line-'+id;if(!localStorage.getItem(q)){cfg.layers.forEach(l=>{if(l.line)delete l.line.edge});localStorage.setItem(q,'1')}const z=KEY+'-cjk-'+id;if(!localStorage.getItem(z)){cfg.layers.forEach(easeCJK);localStorage.setItem(z,'1')}}catch(e){}
   tidy();cur=-1;hist=[];$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';
-  loadDefault().then(d=>{baseCss=noTpl(d.css);baseIds=d.layers.filter(l=>l.type==='image').map(l=>l.id);baseTxt=d.layers.filter(l=>l.type==='text').map(l=>l.id)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
+  loadDefault().then(d=>{baseCss=noTpl(d.css);baseIds=d.layers.filter(l=>l.type==='image').map(l=>l.id);baseTxt=d.layers.filter(l=>l.type==='text').map(l=>l.id);baseWords=d.layers.filter(l=>l.type==='text').map(l=>l.text)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
 $('ver').onchange=async()=>{const s=$('ver'),id=s.value;s.disabled=true;try{clearTimeout(cssT);if(keepT||hist.length){clearTimeout(keepT);keepT=0;await store(JSON.stringify(cfg),vkey())}await openVer(id)}finally{s.disabled=false}};
 async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=$('swap').hidden=!su.home;if(su.home){const j=document.createElement('script');j.src='./thumbnail-swap-v1.js?v=100';j.onload=()=>ONEThumbSwap('#swap a','one-thumb-css','one-thumb-frame');document.head.append(j)}$('ver').parentNode.hidden=VERS.length<2;
   VERS.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('ver').append(o)});

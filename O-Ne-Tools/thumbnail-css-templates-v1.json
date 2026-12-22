@@ -1,5 +1,5 @@
 {
- "說明": "縮圖手調台的內建模板。layouts 換版面，colors 只換顏色，edges 只換字邊粗細（px）。新效果做好就在 layouts 加一筆：name、note、preview（按鈕上的小圖）、twoLines（主標要不要分兩行）、layers（圖層名對應字樣，順序就是上下順序）、css（特效）、images（模板帶的圖，欄位同圖片層，above:true 是蓋在字上面）、imagesCss（連圖一起換時改用這份 css）、hide（連圖一起換時要藏的字層）。extra 是模板多帶的字層（id、text，樣式寫在 layers），畫面上沒有才加。hot 是重點字，pick 列候選字。pics 是不換圖時，原本的圖要搬到哪。texts 是各文案版本怎麼分到四個字層。",
+ "說明": "縮圖手調台的內建模板。layouts 換版面，colors 只換顏色，edges 只換字邊粗細（px）。新效果做好就在 layouts 加一筆：name、note、preview（按鈕上的小圖）、twoLines（主標要不要分兩行）、layers（圖層名對應字樣，順序就是上下順序）、css（特效）、images（模板帶的圖，欄位同圖片層，above:true 是蓋在字上面）、imagesCss（連圖一起換時改用這份 css）、hide（連圖一起換時要藏的字層）。words 是模板自己的字，連圖一起換而且沒自己打過字時才換上。extra 是模板多帶的字層（id、text，樣式寫在 layers），畫面上沒有才加。hot 是重點字，pick 列候選字。pics 是不換圖時，原本的圖要搬到哪。texts 是各文案版本怎麼分到四個字層。",
  "layouts": [
   {
    "name": "京都款",
@@ -173,7 +173,12 @@
    "hide": [
     "標籤"
    ],
-   "textSet": "kyoto"
+   "textSet": "kyoto",
+   "words": {
+    "主標": "$100",
+    "問句": "第2行寫這裡",
+    "小標": "小標寫這裡"
+   }
   },
   {
    "name": "事件款",
@@ -356,7 +361,14 @@
     }
    ],
    "hide": [],
-   "preview": "./assets/thumbnail-css/preview-event.jpg"
+   "preview": "./assets/thumbnail-css/preview-event.jpg",
+   "words": {
+    "主標": "大標寫這裡！",
+    "標籤": "標籤",
+    "小標": "小標寫這裡",
+    "問句": "問句寫這裡？",
+    "對話": "對話寫這裡"
+   }
   }
  ],
  "colors": [
