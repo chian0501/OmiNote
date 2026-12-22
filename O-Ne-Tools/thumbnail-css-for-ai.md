@@ -1,6 +1,6 @@
 # 縮圖手調台：給 AI 看的用法
 工具：https://chian0501.github.io/OmiNote/O-Ne-Tools/thumbnail-css.html
-格式：`o-ne.thumbnail-css.v1`（改稿 `o-ne.thumbnail-css-patch.v1`），工具版本 1.2.0
+格式：`o-ne.thumbnail-css.v1`（改稿 `o-ne.thumbnail-css-patch.v1`），工具版本 1.3.0
 
 縮圖＝一份設定（文字、位置、顏色）＋幾張圖片。字都是真的字，改設定就會重畫，不用重新生圖。
 

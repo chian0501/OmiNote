@@ -141,6 +141,13 @@ o.close()`;
   const companion = registry.tools.find(t => t.id === 'thumbnail-frame').guide.companions[0];
   assert.equal(companion.schema, C.SCHEMA);
   for (const f of [companion.href, companion.ai_guide]) assert(fs.existsSync(path.join(root, f.split('?')[0])));
+{ // 外部網址換寫法也要擋；一般 CSS 和內嵌圖不能誤擋
+  const C = require('../thumbnail-css-core-v1.js'), base = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../thumbnail-css-start-v1.json'), 'utf8'));
+  const bad = x => C.check({ ...base, ...x }).errors.length;
+  for (const css of ['a{background:image-set("https://x.y/a" 1x)}', 'a{background:u\\72l(https://x.y)}', 'a{background:url(/**/"//x.y")}']) assert(bad({ css }), css);
+  assert.equal(bad({ css: '.f::before{content:"\\2605"} a{background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\'/%3E")}' }), bad({}));
+  assert(bad({ ref: 'https://x.y/a.png' })); assert.equal(bad({ ref: 'data:image/png;base64,AA' }), bad({}));
+}
 { // 素材清單和資料庫名稱要跟縮圖品牌框一致，兩邊才是同一個素材庫
   const read = f => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8'), a = read('thumbnail-frame.html'), b = read('thumbnail-css.html');
   for (const k of ['LIB_BUILTIN', 'LIB_EMOTION']) { const q = new RegExp(k + '=(\\[\\[.*?\\]\\]);'); assert.equal(q.exec(b)[1], q.exec(a)[1], k); }

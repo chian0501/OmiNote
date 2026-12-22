@@ -1,4 +1,4 @@
-/* 縮圖手調台共用核心 V1.0.0：檔案格式、檢查、patch、ZIP。瀏覽器和 node 都能跑。
+/* 縮圖手調台共用核心 V1.3.0：檔案格式、檢查、patch、ZIP。瀏覽器和 node 都能跑。
    CLI：node thumbnail-css-core-v1.js check 設定.json｜專案.zip
         node thumbnail-css-core-v1.js patch 設定.json 改稿.json 輸出.json
         node thumbnail-css-core-v1.js pack 設定.json 輸出.zip（圖片照 src 路徑從設定檔旁邊找）
@@ -9,7 +9,7 @@
   else root.OneThumbCss = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const VERSION = '1.2.0';
+  const VERSION = '1.3.0';
   const SCHEMA = 'o-ne.thumbnail-css.v1';
   const PATCH_SCHEMA = 'o-ne.thumbnail-css-patch.v1';
   const TOOL_URL = 'https://chian0501.github.io/OmiNote/O-Ne-Tools/thumbnail-css.html';
@@ -52,14 +52,18 @@
   const kept = s => typeof s !== 'string' || !s || s.charAt(0) === '（';
 
   /* 回傳 {errors, warnings}；errors 有東西就不能套用 */
+  /* 註解和 \\75 這種跳脫字先還原，才擋得到換寫法的外部網址 */
+  const plainCss = s => s.replace(/\/\*[\s\S]*?(\*\/|$)/g, '').replace(/\\([0-9a-f]{1,6})\s?/gi, (m, h) => { const n = parseInt(h, 16); return n && n < 0x110000 ? String.fromCodePoint(n) : ''; }).replace(/\\(.)/g, '$1');
+  const badSrc = s => !/^data:image\//i.test(s) && (/^[a-z][a-z0-9+.-]*:|^\/|^\\/i.test(s) || s.split(/[\\/]/).includes('..'));
   function check(cfg) {
     const errors = [], warnings = [];
     if (!isObj(cfg)) return { errors: ['內容不是一份設定（要是 { } 開頭的 JSON）。'], warnings };
     if (cfg.schema && cfg.schema !== SCHEMA) errors.push('schema 是「' + cfg.schema + '」，這個工具只收「' + SCHEMA + '」。縮圖品牌框的檔案請用縮圖品牌框開。');
     Object.keys(cfg).forEach(k => { if (!TOP.includes(k)) errors.push('不認得最外層的欄位「' + k + '」。'); });
     if (!isObj(cfg.canvas) || !(cfg.canvas.w > 0 && cfg.canvas.w <= 4000) || !(cfg.canvas.h > 0 && cfg.canvas.h <= 4000)) errors.push('canvas 要寫成 {"w":1280,"h":720}。');
+    if (cfg.ref != null && (typeof cfg.ref !== 'string' || badSrc(cfg.ref))) errors.push('ref 要寫 ZIP 裡的路徑，不能用網址或絕對路徑。');
     if (cfg.css != null && typeof cfg.css !== 'string') errors.push('css 要是文字。');
-    else if (/@import|<\/?style|<script|url\(\s*["']?\s*(https?:|\/\/)/i.test(cfg.css || '')) errors.push('css 不能用 @import、HTML 標籤或外部網址。');
+    else if (/@import|<\/?style|<script|image-set\(|(url|src|image)\(\s*["']?\s*(https?:|\/\/)/i.test(plainCss(cfg.css || ''))) errors.push('css 不能用 @import、HTML 標籤或外部網址。');
     if (!Array.isArray(cfg.layers) || !cfg.layers.length) { errors.push('layers 要是陣列，而且至少一層。'); return { errors, warnings }; }
     const seen = new Set();
     cfg.layers.forEach((l, i) => {
@@ -83,7 +87,7 @@
       if (l.type === 'image') {
         if (l.outline != null) { if (!isObj(l.outline)) bad('outline', '寫 color 和 width'); else { color(l.outline.color, 'outline.color'); num(l.outline.width, 'outline.width', 0, 40); } }
         if (kept(l.src)) warnings.push(at + '沒有附圖。');
-        else if (!/^data:image\//i.test(l.src) && (/^[a-z][a-z0-9+.-]*:|^\/|^\\/i.test(l.src) || l.src.split(/[\\/]/).includes('..'))) bad('src', '寫 ZIP 裡的路徑（例如 圖片/人物.png），不能用網址或絕對路徑');
+        else if (badSrc(l.src)) bad('src', '寫 ZIP 裡的路徑（例如 圖片/人物.png），不能用網址或絕對路徑');
         return;
       }
       if (typeof l.text !== 'string') bad('text', '寫文字');

@@ -52,7 +52,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 #aiask{min-height:64px;font-family:inherit;font-size:16px}
 #aiout{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;max-height:240px;overflow:auto;display:none}
 .lines button{height:auto;padding:6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px}.lines svg{width:112px;height:30px;display:block}
-#swap{display:inline-flex;border:1px solid var(--line,#e5dccf);border-radius:8px;overflow:hidden;font-size:14px}#swap[hidden]{display:none}#swap>*{padding:7px 12px;text-decoration:none;color:inherit;white-space:nowrap}#swap>b{background:#2a1f17;color:#fff}
+#swap{display:inline-flex;border:1px solid var(--line,#e5dccf);border-radius:8px;overflow:hidden;font-size:14px}#swap[hidden]{display:none}#swap>*{padding:7px 12px;text-decoration:none;color:inherit;white-space:nowrap}#swap>b{background:var(--gold);color:#2a1f17}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin:6px 0 10px}.mgrid button{height:auto;aspect-ratio:1;padding:5px;background:repeating-conic-gradient(#d9d2c7 0 25%,#efe9df 0 50%) 0 0/14px 14px}.mgrid img{width:100%;height:100%;object-fit:contain;display:block}
 .hint{color:var(--mute);font-size:14px;margin:4px 0 0}.ck{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.ck input{width:20px;height:20px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tgrid button{height:auto;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center}.tgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;display:block}
@@ -90,7 +90,7 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
 <header>
   <a id="home" href="./index.html" hidden>← 工具入口</a>
   <h1>O-Ne 縮圖手調台</h1>
-  <nav id="swap" aria-label="切換縮圖工具" hidden><a href="./thumbnail-frame.html">縮圖品牌框</a><b aria-current="page">手調台</b></nav>
+  <nav id="swap" aria-label="切換縮圖工具" hidden><a href="./thumbnail-frame.html" target="_blank">縮圖品牌框</a><b aria-current="page">手調台</b></nav>
   <label class="ver">文案版本 <select id="ver"></select></label>
   <button id="undo" title="Ctrl+Z">復原</button>
   <button id="imp">匯入檔案</button>
@@ -163,7 +163,7 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
   </aside>
 </main>
 <dialog id="dlg"><p id="dhint">把 AI 回的內容整段貼進來，再按「套用」：</p><textarea id="dtx" spellcheck="false" aria-labelledby="dhint"></textarea><p id="derr" role="alert"></p><p><button id="dapply" class="pri">套用</button> <button id="dclose">關閉</button></p></dialog>
-<script src="./thumbnail-css-core-v1.js?v=120"></script>
+<script src="./thumbnail-css-core-v1.js?v=130"></script>
 <script>
 {
 const CORE=window.OneThumbCss;
@@ -187,6 +187,8 @@ function push(){hist.push(JSON.stringify(cfg));if(hist.length>40)hist.shift()}
 let keepT=0;
 async function store(t,key){try{await idbSet(t,key);try{localStorage.removeItem(key)}catch(e){}}catch(e){try{localStorage.setItem(key,t)}catch(x){msg('瀏覽器沒有空間記住這次的調整，記得按「存設定檔」。')}}}
 function keep(){clearTimeout(keepT);const key=vkey();keepT=setTimeout(()=>{keepT=0;store(JSON.stringify(cfg),key)},300)}
+/* 剛改完就離開，最後一筆也要存到 */
+addEventListener('pagehide',()=>{if(keepT){clearTimeout(keepT);keepT=0;store(JSON.stringify(cfg),vkey())}});
 const srcOf=s=>files[s]||s;
 
 /* ---------- 把設定畫成 HTML＋CSS ---------- */
@@ -584,7 +586,7 @@ let matUrls=[];
 async function drawPhotos(){const g=$('mMine');try{const L=(await libAll()).sort((a,b)=>b.added-a.added);matUrls.forEach(u=>URL.revokeObjectURL(u));matUrls=[];g.textContent=L.length?'':'還沒有。在「縮圖品牌框」存過的去背照片會自動出現在這裡（同一台電腦、同一個瀏覽器）。';g.style.display=L.length?'':'block';L.forEach(it=>{const u=URL.createObjectURL(it.blob);matUrls.push(u);g.append(matBtn(u,it.name,()=>putPhoto(it)))})}catch(e){g.style.display='block';g.textContent='素材庫打不開：'+(e?.message||'')}}
 $('mAdd').onclick=()=>$('mFile').click();
 $('mFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0;try{for(const f of fs)if(await libAdd(f))n++;msg(n?'已加 '+n+' 張到素材庫':'這些圖素材庫裡已經有了')}catch(x){msg('加不進素材庫：'+(x?.message||''))}drawPhotos()};
-addEventListener('pageshow',drawPhotos);addEventListener('focus',drawPhotos);
+drawPhotos();document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawPhotos()});
 
 /* ---------- 開頁 ---------- */
 async function loadDefault(){try{const d=await (await fetch(VERS.find(v=>v[0]===ver)[2])).json();d.css=CORE.liftTicks(d.css||'',d.layers);return d}catch(e){msg('讀不到預設設定檔');return {canvas:{w:1280,h:720},layers:[]}}}
@@ -606,7 +608,7 @@ async function openVer(id){ver=id;$('ver').value=id;layoutBtns();let saved=null;
   tidy();cur=-1;hist=[];$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';
   loadDefault().then(d=>{baseCss=noTpl(d.css);baseIds=d.layers.filter(l=>l.type==='image').map(l=>l.id)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
 $('ver').onchange=async()=>{const s=$('ver'),id=s.value;s.disabled=true;try{clearTimeout(cssT);if(keepT||hist.length){clearTimeout(keepT);keepT=0;await store(JSON.stringify(cfg),vkey())}await openVer(id)}finally{s.disabled=false}};
-async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=$('swap').hidden=!su.home;$('ver').parentNode.hidden=VERS.length<2;
+async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=$('swap').hidden=!su.home;if(su.home){const j=document.createElement('script');j.src='./thumbnail-swap-v1.js?v=100';j.onload=()=>ONEThumbSwap('#swap a','one-thumb-css','one-thumb-frame');document.head.append(j)}$('ver').parentNode.hidden=VERS.length<2;
   VERS.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('ver').append(o)});
   let last=null;try{last=localStorage.getItem(KEY+'-last')}catch(e){}
   await openVer(VERS.some(v=>v[0]===last)?last:VERS[0][0]);document.fonts.ready.then(redraw)}
