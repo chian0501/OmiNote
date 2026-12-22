@@ -58,7 +58,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tgrid button{height:auto;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center}.tgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;display:block}
 .rowb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;align-self:start}
-#layers{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:8px}
+#ladd{margin:0 0 10px}#layers{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:8px}
 #layers li{display:flex;align-items:center;gap:4px;padding:6px 8px;border-top:1px solid var(--line);cursor:pointer}
 #layers li:first-child{border-top:0}
 #layers li.on{background:light-dark(#fdf0d2,#3a2e1c)}
@@ -177,6 +177,7 @@ body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-
   </section>
   <aside data-p="lay adj">
     <div data-p="lay"><h2>圖層（上面蓋在下面之上）</h2>
+    <div class="rowb" id="ladd"><button id="addTxt">＋ 字</button><button id="addBub">＋ 對話框</button><button id="addPic">＋ 圖片</button><input type="file" id="addFile" accept="image/*" multiple hidden></div>
     <ul id="layers"></ul></div>
     <div data-p="adj"><h2 id="ih">選一個圖層來調</h2>
     <div id="insp"></div></div>
@@ -346,7 +347,7 @@ TABS.forEach(([t,n])=>{const b=document.createElement('button');b.textContent=n;
 $('msg').onclick=()=>$('msg').classList.toggle('all');
 /* 手機點畫面或名字就是要調它；在素材、效果頁時留在原頁，才能「先點字再按效果」 */
 const pickOn=i=>{if(i>=0&&i!==cur&&PHONE.matches)msg('一指拖移，兩指放大縮小、旋轉');select(i);if(i>=0&&['tpl','more','lay'].includes(document.body.dataset.tab))tab('adj')};
-function chips(){const c=$('chips');c.textContent='';cfg.layers.map((l,i)=>[l,i]).reverse().forEach(([l,i])=>{if(l.lock||l.visible===false)return;const b=document.createElement('button');b.textContent=l.id;if(i===cur)b.className='on';b.onclick=()=>pickOn(i);c.append(b)});if(PHONE.matches){const on=c.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.offsetWidth/2}}
+function chips(){const c=$('chips');c.textContent='';cfg.layers.map((l,i)=>[l,i]).reverse().forEach(([l,i])=>{if(l.lock||l.visible===false)return;const b=document.createElement('button');b.textContent=l.id;if(i===cur)b.className='on';b.onclick=()=>pickOn(i);c.append(b)});{const b=document.createElement('button');b.textContent='＋';b.setAttribute('aria-label','新增或刪除圖層');b.onclick=()=>tab('lay');c.append(b)}if(PHONE.matches){const on=c.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.offsetWidth/2}}
 function select(i){cur=i;list();inspector();placeSel()}
 function list(){chips();const ul=$('layers');ul.textContent='';[...cfg.layers].map((l,i)=>({l,i})).reverse().forEach(({l,i})=>{const li=document.createElement('li');if(i===cur)li.className='on';const sp=document.createElement('span');sp.textContent=(l.type==='text'?'字　':'圖　')+l.id+(l.lock?'（鎖）':'');li.append(sp);
   const b=(t,f,ti)=>{const x=document.createElement('button');x.textContent=t;x.title=ti;x.onclick=ev=>{ev.stopPropagation();push();f();keep();list();build()};li.append(x)};
@@ -354,7 +355,18 @@ function list(){chips();const ul=$('layers');ul.textContent='';[...cfg.layers].m
   b(l.lock?'解鎖':'鎖定',()=>{l.lock=!l.lock},'鎖定後畫面上不能拖');
   b('↑',()=>{if(i<cfg.layers.length-1){cfg.layers.splice(i,1);cfg.layers.splice(i+1,0,l);cur=i+1}},'往上一層');
   b('↓',()=>{if(i>0){cfg.layers.splice(i,1);cfg.layers.splice(i-1,0,l);cur=i-1}},'往下一層');
+  if(!l.lock){b('刪',()=>{removeLayer(i)},'刪掉這層，按復原可以找回來');li.lastChild.setAttribute('aria-label','刪掉「'+l.id+'」')}
   li.onclick=()=>select(i);ul.append(li)})}
+function removeLayer(i){const id=cfg.layers[i].id;cfg.layers.splice(i,1);cur=cur===i?-1:cur>i?cur-1:cur;inspector();msg('已刪掉「'+id+'」，按「復原」可以找回來')}
+/* 新的一層放在品牌框下面、其他東西上面 */
+function putLayer(name,l){let id=name,n=2;while(cfg.layers.some(q=>q.id===id))id=name+n++;const last=cfg.layers.length-1,at=cfg.layers[last]?.id==='品牌框'?last:last+1;cfg.layers.splice(at,0,{id,...l});cur=at;return id}
+const NEW_TEXT='新的字';
+function addText(bubble){push();const n=cfg.layers.filter(l=>[NEW_TEXT,EXTRA_BLANK].includes(l.text)).length%4*40,w=bubble?300:420,h=bubble?90:110;
+  const id=putLayer(bubble?'對話':'文字',{type:'text',text:bubble?EXTRA_BLANK:NEW_TEXT,x:Math.round((cfg.canvas.w-w)/2)+n,y:Math.round((cfg.canvas.h-h)/2)+n,w,h,font:'title',weight:900,size:bubble?44:84,lineHeight:1.1,letterSpacing:1,align:'center',fit:true,rotate:0,...(bubble?{fill:'#2A1F17',strokes:[],box:{color:'#FFF6E3',shape:'bubble',radius:22,border:{color:'#2A1F17',width:5},tail:{x:50,y:142}}}:{fill:'#FFF6E3',strokes:[{color:'#2A1F17',width:9}]})});
+  changed('已加上「'+id+'」，直接改字');if(PHONE.matches)tab('adj')}
+$('addTxt').onclick=()=>addText();$('addBub').onclick=()=>addText(true);$('addPic').onclick=()=>$('addFile').click();
+$('addFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';try{const L=[];for(const f of fs){const u=await imgData(f);L.push([f,u,await loadI(u)])}if(!L.length)return;push();
+  for(const[f,u,im]of L){const z=Math.min(1,cfg.canvas.w*.6/im.naturalWidth,cfg.canvas.h*.7/im.naturalHeight);dropPic(f.name.replace(/\.\w+$/,'')||'圖片',u,im.naturalWidth*z,im.naturalHeight*z,f.name)}changed('已加上 '+L.length+' 張圖');if(PHONE.matches)tab('adj')}catch(x){msg('這張圖打不開：'+(x?.message||''))}};
 function field(lab,el,hint){const d=document.createElement('div');d.className='row';const t=document.createElement('label');t.textContent=lab;d.append(t,el);if(hint){const s=document.createElement('small');s.textContent=hint;d.append(document.createElement('span'),s)}return d}
 const live=()=>{keep();redraw()};
 function num(v,on,step=1){const i=document.createElement('input');i.type='number';i.step=step;i.value=Math.round(v*100)/100;let armed=true;i.onblur=()=>{armed=true};i.oninput=()=>{if(i.value===''||!isFinite(+i.value))return;if(armed){push();armed=false}on(+i.value);live()};return i}
@@ -415,7 +427,7 @@ function inspector(){const box=$('insp');box.textContent='';const l=cfg.layers[c
   }
   const r=document.createElement('button');r.textContent='改名';r.onclick=()=>{const t=document.createElement('input');t.value=l.id;r.replaceWith(t);t.focus();t.onchange=()=>{const v=t.value.trim();if(cfg.layers.some(x=>x!==l&&x.id===v)){msg('已經有圖層叫「'+v+'」，換一個名字');return}push();l.id=v||l.id;live();list();inspector()}};
   const dup=document.createElement('button');dup.textContent='複製一層';dup.onclick=()=>{push();const c=clone(l);{let k=2;while(cfg.layers.some(x=>x.id===l.id+k))k++;c.id=l.id+k}c.x+=20;c.y+=20;cfg.layers.splice(cur+1,0,c);cur++;live();list();inspector()};
-  const del=document.createElement('button');del.textContent='刪除這層';del.onclick=()=>{push();cfg.layers.splice(cur,1);cur=-1;live();list();inspector()};
+  const del=document.createElement('button');del.textContent='刪除這層';del.onclick=()=>{push();removeLayer(cur);live();list()};
   box.append(grp('three',r,dup,del));
 }
 $('refop').oninput=e=>{$('ref').style.opacity=e.target.value/100};
@@ -558,8 +570,10 @@ function putPics(images,order){
   const mk=q=>{const{above,...l}=clone(q);return{type:'image',...l}};
   cfg.layers=[...images.filter(q=>!q.above).map(mk),...own,...txt,...images.filter(q=>q.above).map(mk)];delete cfg.home}
 /* 連圖一起換時，字也換成模板的字；只要有一行是自己打的，就全部留著 */
-const ourWord=x=>[...TPL.layouts.flatMap(t=>Object.values(t.words||{})),...Object.values(TPL.texts||{}).flatMap(v=>Object.values(v).flatMap(q=>Object.values(q))),...baseWords,'標籤',EXTRA_BLANK].some(w=>flat(w)===flat(x));
+const ourWord=x=>[...TPL.layouts.flatMap(t=>Object.values(t.words||{})),...Object.values(TPL.texts||{}).flatMap(v=>Object.values(v).flatMap(q=>Object.values(q))),...baseWords,'標籤',EXTRA_BLANK,NEW_TEXT].some(w=>flat(w)===flat(x));
 const ownWords=()=>cfg.layers.some(l=>l.type==='text'&&!ourWord(l.text));
+/* 刪掉過的字層，連圖和字一起換時補回來 */
+const wordList=t=>Object.entries(t.words).map(([id,text])=>({id,text}));
 function putWords(t,own){if(!t.words||!withPics())return '';if(own)return '。字是自己打的，沒有動';for(const l of cfg.layers)if(l.type==='text'&&t.words[l.id]!=null)l.text=t.words[l.id];return '，圖和字都換了'}
 /* 模板自己多帶的字層（例如對話框）：換到沒有它的模板時，沒改過字就收走，改過就先藏起來 */
 const EXTRA_BLANK='對話寫這裡';
@@ -570,12 +584,12 @@ function extras(want=[]){const sel=cfg.layers[cur]?.id;
 /* 這版本來就是京都款：回到它自己的排法，字留著 */
 /* 「字再胖一圈」和往內縮的字距是給數字用的，中文筆畫多，套上去會糊在一起 */
 function easeCJK(l){if(l.type!=='text'||!/[\u3040-\u30ff\u3400-\u9fff]/.test(l.text||''))return;const q=l.strokes?.[0];if(q&&l.fill&&q.color.toLowerCase()===l.fill.toLowerCase())l.strokes=l.strokes.slice(1);if((l.letterSpacing||0)<-4)l.letterSpacing=0}
-async function kyotoBack(t){const d=await loadDefault();if(!d.layers.length)return;push();const typed=ownWords();extras();const sel=cfg.layers[cur]?.id,said=putWords(t,typed);
+async function kyotoBack(t){const d=await loadDefault();if(!d.layers.length)return;push();const typed=ownWords();extras(withPics()&&!typed&&t.words?wordList(t):[]);const sel=cfg.layers[cur]?.id,said=putWords(t,typed);
   if(withPics()){let past=false;putPics(d.layers.filter(l=>{if(l.type==='text'){past=true;return false}l.above=past;return true}),d.layers.filter(l=>l.type==='text').map(l=>l.id));cur=cfg.layers.findIndex(l=>l.id===sel)}
   for(const l of cfg.layers){const q=d.layers.find(x=>x.id===l.id);if(!q)continue;if(l.type==='text'){STY.forEach(k=>delete l[k]);const{text,...st}=clone(q);Object.assign(l,st);delete l.visible;easeCJK(l)}else Object.assign(l,{x:q.x,y:q.y,w:q.w,h:q.h})}
   delete cfg.home;cfg.css=d.css;changed('已回到京都款的排法'+(said||'，字沒有動'))}
 function applyLayout(t){if(/^(kyoto|blank)/.test(ver)&&t.name==='京都款'&&!mine.includes(t))return kyotoBack(t);if(!cfg.layers.some(l=>l.type==='text'&&t.layers[l.id])){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
-  const pics=withPics()&&t.images?.length;push();const typed=ownWords();placeParts(pics?{...t,pics:null}:t);extras(t.extra);const said=putWords(t,typed);const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(pics){const sel=cfg.layers[cur]?.id;putPics(t.images,Object.keys(t.layers));cur=cfg.layers.findIndex(l=>l.id===sel)}
+  const pics=withPics()&&t.images?.length;push();const typed=ownWords();placeParts(pics?{...t,pics:null}:t);extras(pics&&!typed&&t.words?wordList(t):t.extra);const said=putWords(t,typed);const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(pics){const sel=cfg.layers[cur]?.id;putPics(t.images,Object.keys(t.layers));cur=cfg.layers.findIndex(l=>l.id===sel)}
   for(const l of hit){STY.forEach(k=>delete l[k]);Object.assign(l,clone(t.layers[l.id]));delete l.visible;if(pics&&t.hide?.includes(l.id))l.visible=false;
     if(l.hot?.pick){l.hot.text=l.hot.pick.find(w=>(l.text||'').includes(w))||(/\d+/.exec(l.text||'')||[''])[0];delete l.hot.pick}if(l.id==='主標'&&'twoLines' in t)l.text=breakLines(l.text||'',t.twoLines);easeCJK(l)}
   const css=pics&&t.imagesCss!=null?t.imagesCss:t.css,own=noTpl(cfg.css);const plain=[t.css,t.imagesCss].concat(TPL.layouts.flatMap(x=>[x.css,x.imagesCss])).some(c=>c&&c.trim()===own)||own===baseCss;
@@ -627,8 +641,7 @@ const LIB_EMOTION=[["emo-sweat","汗滴",20],["emo-sweat-fly","飛汗",20],["emo
 const libDb=()=>new Promise((r,j)=>{if(!window.indexedDB)return j(new Error('這個瀏覽器不支援素材庫'));const q=indexedDB.open('one-thumbnail-cutouts',1);q.onupgradeneeded=()=>q.result.createObjectStore('items',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 async function libAll(){const db=await libDb();try{return await new Promise((r,j)=>{const q=db.transaction('items').objectStore('items').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})}finally{db.close()}}
 async function libAdd(f){if(!/^image\/(png|webp)$/.test(f.type)||(await libAll()).some(x=>x.name===f.name&&x.size===f.size))return false;const db=await libDb();try{await new Promise((r,j)=>{const t=db.transaction('items','readwrite');t.objectStore('items').add({name:f.name||'去背圖',size:f.size,type:f.type,blob:f,added:Date.now()});t.oncomplete=r;t.onerror=()=>j(t.error)});return true}finally{db.close()}}
-/* 新圖放在品牌框下面、其他東西上面 */
-function dropPic(name,src,w,h,file){let id=name,n=2;while(cfg.layers.some(l=>l.id===id))id=name+n++;const last=cfg.layers.length-1,at=cfg.layers[last]?.id==='品牌框'?last:last+1;cfg.layers.splice(at,0,{id,type:'image',src,...(file?{file}:{}),x:Math.round((cfg.canvas.w-w)/2),y:Math.round((cfg.canvas.h-h)/2),w:Math.round(w),h:Math.round(h)});cur=at;return id}
+const dropPic=(name,src,w,h,file)=>putLayer(name,{type:'image',src,...(file?{file}:{}),x:Math.round((cfg.canvas.w-w)/2),y:Math.round((cfg.canvas.h-h)/2),w:Math.round(w),h:Math.round(h)});
 async function putSticker(id,name,scale){const src='./assets/thumbnail-stickers/'+id+'.png';try{const im=await loadI(src),h=scale?cfg.canvas.h*scale/100:im.naturalHeight*.867;push();changed('已放上「'+dropPic(name,src,h*im.naturalWidth/im.naturalHeight,h)+'」，拖到要的位置')}catch(e){msg('圖案讀取失敗')}}
 async function putPhoto(it){try{const f=new File([it.blob],it.name,{type:it.type||it.blob.type||'image/png'}),u=await imgData(f),im=await loadI(u),rt=im.naturalWidth/im.naturalHeight;
   const pick=cfg.layers[cur],ph=l=>l?.type==='image'&&!l.lock&&l.id!=='底圖'&&l.id!=='品牌框'&&!/thumbnail-stickers/.test(srcOf(l.src)),l=ph(pick)?pick:cfg.layers.find(q=>/person-here/.test(srcOf(q.src||'')));push();

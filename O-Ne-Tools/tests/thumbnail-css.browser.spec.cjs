@@ -325,6 +325,25 @@ test('那個分頁換去別張卡時，切換不會蓋掉它', async ({ page: cs
   expect(context.pages().length).toBe(3);
 });
 
+test('圖層可以加字、加對話框、加圖、刪除；刪掉的復原或重套模板會回來', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const order = () => page.$$eval('#thumb .layer', els => els.map(d => d.dataset.name));
+  const start = await order();
+  await page.click('#addTxt'); await page.click('#addBub');
+  await page.setInputFiles('#addFile', { name: '貼圖.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
+  await expect.poll(order).toEqual([...start.slice(0, -1), '文字', '對話', '貼圖', '品牌框']);
+  const row = n => page.locator('#layers li').filter({ has: page.locator('span', { hasText: new RegExp(n + '$') }) });
+  for (const n of ['貼圖', '對話', '文字', '小標']) await row(n).getByRole('button', { name: '刪掉' }).click();
+  await expect.poll(order).toEqual(start.filter(n => n !== '小標'));
+  await page.click('#undo');
+  await expect.poll(order).toEqual(start);
+  await row('小標').getByRole('button', { name: '刪掉' }).click();
+  await page.click('#tLayout [data-name="京都款"]');
+  await expect.poll(async () => (await order()).includes('小標')).toBe(true);
+  await expect(page.locator('#layers li').last().getByRole('button', { name: '刪掉' })).toHaveCount(0); // 鎖住的底圖不給刪
+  expect(errors).toEqual([]);
+});
+
 test.describe('手機', () => {
   test.use({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true });
   test('縮圖固定在上面、設定分頁、把手不擋字、兩指縮放旋轉、拉桿', async ({ page, context }) => {
@@ -359,6 +378,9 @@ test.describe('手機', () => {
     await expect(page.locator('#tLine')).toBeVisible();
     await page.evaluate(() => scrollTo(0, 600));
     await expect(page.locator('#stage')).toBeInViewport({ ratio: 0.95 });
+    await page.locator('#chips button', { hasText: '＋' }).click(); await page.click('#addBub');
+    await expect(page.locator('#chips .on')).toHaveText('對話2');
+    await expect(page.locator('#insp textarea')).toHaveValue('對話寫這裡');
     for (const n of ['模板', '素材', '圖層', '更多', '調整']) { await page.locator('#tabs button', { hasText: n }).click(); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390); }
     expect(errors).toEqual([]);
   });
