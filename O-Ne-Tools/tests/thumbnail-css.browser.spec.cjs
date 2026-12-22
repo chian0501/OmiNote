@@ -287,3 +287,19 @@ test('從縮圖品牌框先開，切到手調台再切回來，放好的圖還�
   expect(context.pages().length).toBe(2);
   expect(await page.evaluate(() => window.stillHere)).toBe(true);
 });
+
+test('那個分頁換去別張卡時，切換不會蓋掉它', async ({ page: css, context }) => {
+  await expect.poll(() => css.evaluate(() => window.name)).toBe('one-thumb-css');
+  const [other] = await Promise.all([context.waitForEvent('page'), css.click('#swap a')]);
+  await expect(other).toHaveURL(/thumbnail-frame\.html$/);
+  await other.goto(other.url().replace('thumbnail-frame.html', 'focus-card.html'));
+  await other.evaluate(() => { window.stillHere = true; });
+  const [frame] = await Promise.all([context.waitForEvent('page'), css.click('#swap a')]);
+  await expect(frame).toHaveURL(/thumbnail-frame\.html$/);
+  await expect(other).toHaveURL(/focus-card\.html$/);
+  expect(await other.evaluate(() => window.stillHere)).toBe(true);
+  await frame.waitForLoadState('load');
+  await css.click('#swap a');
+  await css.waitForTimeout(300);
+  expect(context.pages().length).toBe(3);
+});

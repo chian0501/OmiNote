@@ -63,7 +63,7 @@
     if (!isObj(cfg.canvas) || !(cfg.canvas.w > 0 && cfg.canvas.w <= 4000) || !(cfg.canvas.h > 0 && cfg.canvas.h <= 4000)) errors.push('canvas 要寫成 {"w":1280,"h":720}。');
     if (cfg.ref != null && (typeof cfg.ref !== 'string' || badSrc(cfg.ref))) errors.push('ref 要寫 ZIP 裡的路徑，不能用網址或絕對路徑。');
     if (cfg.css != null && typeof cfg.css !== 'string') errors.push('css 要是文字。');
-    else if (/@import|<\/?style|<script|image-set\(|(url|src|image)\(\s*["']?\s*(https?:|\/\/)/i.test(plainCss(cfg.css || ''))) errors.push('css 不能用 @import、HTML 標籤或外部網址。');
+    else if (/@import|<\/?style|<script|image-set\(|(url|src|image)\(\s*["']?\s*(https?:|\/\/)/i.test((cfg.css || '') + '\n' + plainCss(cfg.css || ''))) errors.push('css 不能用 @import、HTML 標籤或外部網址。');
     if (!Array.isArray(cfg.layers) || !cfg.layers.length) { errors.push('layers 要是陣列，而且至少一層。'); return { errors, warnings }; }
     const seen = new Set();
     cfg.layers.forEach((l, i) => {

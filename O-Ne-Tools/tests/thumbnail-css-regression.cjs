@@ -144,7 +144,7 @@ o.close()`;
 { // 外部網址換寫法也要擋；一般 CSS 和內嵌圖不能誤擋
   const C = require('../thumbnail-css-core-v1.js'), base = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../thumbnail-css-start-v1.json'), 'utf8'));
   const bad = x => C.check({ ...base, ...x }).errors.length;
-  for (const css of ['a{background:image-set("https://x.y/a" 1x)}', 'a{background:u\\72l(https://x.y)}', 'a{background:url(/**/"//x.y")}']) assert(bad({ css }), css);
+  for (const css of ['a{background:image-set("https://x.y/a" 1x)}', 'a{background:u\\72l(https://x.y)}', 'a{background:url(/**/"//x.y")}', 'a{content:"/*"} b{background:url(https://x.y/p)}']) assert(bad({ css }), css);
   assert.equal(bad({ css: '.f::before{content:"\\2605"} a{background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\'/%3E")}' }), bad({}));
   assert(bad({ ref: 'https://x.y/a.png' })); assert.equal(bad({ ref: 'data:image/png;base64,AA' }), bad({}));
 }
