@@ -324,3 +324,42 @@ test('那個分頁換去別張卡時，切換不會蓋掉它', async ({ page: cs
   await css.waitForTimeout(300);
   expect(context.pages().length).toBe(3);
 });
+
+test.describe('手機', () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true });
+  test('縮圖固定在上面、設定分頁、把手不擋字、兩指縮放旋轉、拉桿', async ({ page, context }) => {
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.click('#tLayout [data-name="事件款"]');
+    await page.locator('#chips button', { hasText: '對話' }).click();
+    await expect(page.locator('#insp textarea')).toBeVisible(); // 點名字就到「調整」，字在最上面
+    await expect(page.locator('#tip')).toBeVisible();
+    for (const id of ['grip', 'turn', 'sideX', 'sideY', 'slant']) await expect(page.locator('#' + id)).toBeHidden();
+    const layer = () => page.$eval('#thumb [data-name="對話"]', d => ({ w: d.offsetWidth, cx: d.offsetLeft + d.offsetWidth / 2, t: d.style.transform }));
+    const a = await layer(), box = await page.locator('#stage').boundingBox(), cdp = await context.newCDPSession(page);
+    const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x: box.x + x, y: box.y + y, id })) });
+    // 兩指放在別的地方，動的還是選著的對話框
+    await touch('touchStart', [[80, 60]]); await touch('touchStart', [[80, 60], [140, 60]]);
+    for (let i = 1; i <= 5; i++) await touch('touchMove', [[80 - i * 6, 60], [140 + i * 6, 60 + i * 8]]);
+    await touch('touchEnd', []);
+    await expect(page.locator('#chips .on')).toHaveText('對話');
+    await expect.poll(async () => (await layer()).w).toBeGreaterThan(a.w * 1.5);
+    expect((await layer()).t).not.toBe(a.t);
+    await page.click('#undo');
+    await expect.poll(async () => (await layer()).w).toBe(a.w);
+    // 拉桿從中心放大，一次復原就回來
+    await page.locator('#chips button', { hasText: '對話' }).click();
+    await page.locator('#insp .sl input').first().fill('88');
+    await expect.poll(async () => (await layer()).w).toBeGreaterThan(a.w * 1.9);
+    expect(Math.abs((await layer()).cx - a.cx)).toBeLessThan(2);
+    await page.click('#undo');
+    await expect.poll(async () => (await layer()).w).toBe(a.w);
+    // 在效果頁點字不會跳走；往下滑縮圖還在
+    await page.locator('#tabs button', { hasText: '效果' }).click();
+    await page.locator('#chips button', { hasText: '主標' }).click();
+    await expect(page.locator('#tLine')).toBeVisible();
+    await page.evaluate(() => scrollTo(0, 600));
+    await expect(page.locator('#stage')).toBeInViewport({ ratio: 0.95 });
+    for (const n of ['模板', '素材', '圖層', '更多', '調整']) { await page.locator('#tabs button', { hasText: n }).click(); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390); }
+    expect(errors).toEqual([]);
+  });
+});

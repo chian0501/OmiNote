@@ -75,6 +75,24 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;pa
 #msg{min-height:1.5em;color:var(--mute);font-size:14px;margin-top:8px}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);max-width:min(720px,94vw)}
 dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+#chips,#tabs{display:none}
+#insp .sl{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;min-height:44px}#insp .sl input{padding:0;border:0;background:none;accent-color:var(--gold);min-height:40px}#insp .sl output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-size:16px}}
+/* 手機：縮圖固定在上面，設定分頁切換；畫面上只留尖角的綠點，其他用兩指或拉桿 */
+@media(max-width:700px){
+  header{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;scrollbar-width:none}header::-webkit-scrollbar{display:none}header>*{flex:none}header .sp{display:none}header h1{display:none}#undo,#png{order:1}header .ver{order:2}header>button:not(#undo):not(#png){order:3}header .ver select{max-width:150px}
+  main{display:block;padding:0 12px 40px}main>section{display:contents}
+  #dock{position:sticky;top:0;z-index:5;margin:0 -12px;padding:8px 12px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+  #msg{min-height:20px;margin:4px 0;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msg:focus,#msg.all{white-space:normal}
+  #chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 6px}#chips::-webkit-scrollbar{display:none}#chips button{flex:none;padding:4px 12px;border-radius:20px}#chips button.on{background:var(--gold);border-color:var(--gold);color:#2a1f17;font-weight:700}
+  #tabs{display:grid;grid-template-columns:repeat(6,1fr);margin:0 -12px}#tabs button{min-height:44px;padding:0;border:0;border-radius:0;background:none;border-bottom:3px solid transparent;color:var(--mute)}#tabs button.on{color:var(--ink);font-weight:800;border-color:var(--gold)}
+  [data-p]{display:none!important}
+  [data-tab=tpl] [data-p~=tpl],[data-tab=fx] [data-p~=fx],[data-tab=mat] [data-p~=mat],[data-tab=lay] [data-p~=lay],[data-tab=adj] [data-p~=adj]{display:block!important}[data-tab=more] [data-p~=more]:not([hidden]){display:block!important}[data-tab=more] .bar{display:flex!important}
+  aside{margin-top:14px}#layers li button{min-height:40px;min-width:40px}
+  #insp input:not([type=range]),#insp select{min-height:42px}#insp input[type=color]{height:42px}
+  #sel i{display:none!important}#sel #tip.show{display:block!important;width:18px;height:18px;margin:-9px 0 0 -9px}#sel #tip::after{content:"";position:absolute;inset:-14px}
+  .tgrid{grid-template-columns:1fr 1fr}
+}
 /* 縮圖內部的基本樣式（輸出時也會帶進去） */
 #thumb,#thumb *{box-sizing:border-box;min-width:0}
 #thumb .layer{position:absolute;margin:0}
@@ -104,49 +122,51 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
 </header>
 <main>
   <section>
-    <div id="stage"><div id="thumb"></div><img id="ref" alt=""><div id="sel"><svg><polygon/></svg><i id="slant" title="拉斜">◇</i><i id="sideX" title="拉寬">↔︎</i><i id="sideY" title="拉高">↕︎</i><i id="turn" title="旋轉">↻</i><i id="grip" title="整體放大縮小"></i><i id="tip" title="拖尖角"></i></div></div>
-    <div class="bar">
+    <div id="dock"><div id="stage"><div id="thumb"></div><img id="ref" alt=""><div id="sel"><svg><polygon/></svg><i id="slant" title="拉斜">◇</i><i id="sideX" title="拉寬">↔︎</i><i id="sideY" title="拉高">↕︎</i><i id="turn" title="旋轉">↻</i><i id="grip" title="整體放大縮小"></i><i id="tip" title="拖尖角"></i></div></div>
+    <div id="msg" role="status"></div>
+    <div id="chips" aria-label="選圖層"></div>
+    <nav id="tabs" aria-label="設定分頁"></nav></div>
+    <div class="bar" data-p="more">
       <label>原圖對照 <input id="refop" type="range" min="0" max="100" value="0"></label>
       <label>輸出 <select id="outsz"><option value="1">1280×720</option><option value="1.5">1920×1080</option></select></label>
       <span id="pos"></span>
     </div>
-    <div id="msg"></div>
-    <details class="card" id="aihelp"><summary>怎麼給其他 AI 改（GPT、Gemini、Codex 都可以）</summary>
+    <details class="card" data-p="more" id="aihelp"><summary>怎麼給其他 AI 改（GPT、Gemini、Codex 都可以）</summary>
       <ol><li><b>只改字、顏色、位置</b>：按「複製給 AI 改」，貼給 AI 並說想改什麼。AI 回的內容整段貼進「貼上 AI 改稿」，圖片不會動。</li>
       <li><b>要連圖一起給</b>：按「存專案 ZIP」，把檔案傳給 AI。裡面有設定、圖片、預覽和給 AI 看的說明。AI 改好的 ZIP 按「匯入檔案」打開。</li>
       <li>格式寫錯會整份不套用，並告訴你哪一層哪一欄錯，把那段話貼回給 AI 就能改。</li></ol>
     </details>
-    <div class="card" id="tplcard">
-      <h2>套用模板</h2>
+    <div class="card" id="tplcard" data-p="tpl fx">
+      <div data-p="tpl"><h2>套用模板</h2>
       <p>按一下就換字的位置、大小、描邊和顏色，不喜歡按「復原」。</p>
       <h3>版面</h3><label class="ck"><input type="checkbox" id="tpics" checked> 連模板的圖和字一起換（自己打的字不會動）</label>
       <div class="tgrid" id="tLayout"></div>
       <h3>配色</h3><div class="rowb" id="tColor"></div>
       <h3>字邊粗細</h3><div class="rowb" id="tEdge"></div>
-      <h3>字下面的弧線</h3><p class="hint">跟著字的寬度和斜度走。沒選字就加在第二行。</p><div class="rowb lines" id="tLine"></div>
+      </div><div data-p="fx"><h3>字下面的弧線</h3><p class="hint">跟著字的寬度和斜度走。沒選字就加在第二行。</p><div class="rowb lines" id="tLine"></div>
       <h3>一個字一個圈</h3><p class="hint">先點一個字再按。打幾個字就幾個圈。</p><div class="rowb lines" id="tDots"></div>
       <h3>字兩旁的 \ / 撇線</h3><p class="hint">先點一個字再按。</p><div class="rowb" id="tTicks"></div>
       <h3>對話框的尖角</h3><p class="hint">先點一個字，再按尖角要在哪。畫面上的綠點可以直接拖，方向、長短都跟著走。</p><div class="rowb" id="tTail"></div>
       <h3>陰影和外框線</h3><p class="hint">先點一個字或圖。有底色的標籤會加在底色上。</p><div class="rowb" id="tShade"></div>
-      <h3>我的模板</h3><div class="rowb" id="tMine"></div>
+      </div><div data-p="tpl"><h3>我的模板</h3><div class="rowb" id="tMine"></div>
       <div class="rowb"><input id="tplname" maxlength="20" placeholder="模板名稱" aria-label="模板名稱"><button id="tplsave">把現在的樣子存成模板</button></div>
-      <p>模板做不到的效果再請 AI 寫進設定檔，匯入後按上面這顆，下次就能直接套。我的模板會連現在的圖一起存，只記在這台的瀏覽器；要給別人或別台用，請存專案 ZIP。</p>
+      <p>模板做不到的效果再請 AI 寫進設定檔，匯入後按上面這顆，下次就能直接套。我的模板會連現在的圖一起存，只記在這台的瀏覽器；要給別人或別台用，請存專案 ZIP。</p></div>
     </div>
-    <div class="card" id="matcard">
+    <div class="card" id="matcard" data-p="mat">
       <h2>素材庫</h2>
-      <p>點一下就放進畫面，再用把手旋轉、縮放。</p>
+      <p>點一下就放進畫面，再用把手旋轉、縮放（手機用兩指）。</p>
       <h3>情緒小圖案</h3><div class="mgrid" id="mEmo"></div>
       <h3>頻道貼紙</h3><div class="mgrid" id="mTag"></div>
       <h3>我的去背照片</h3><p class="hint" id="mHint">先點畫面上的人物再選照片，就是換掉那個人物；沒點會先補上空的「人物」位置，都有人了才多加一張。</p><div class="mgrid" id="mMine"></div>
       <div class="rowb"><button id="mAdd">＋ 加去背圖到素材庫</button><input type="file" id="mFile" accept="image/png,image/webp" multiple hidden></div>
     </div>
-    <div class="card">
+    <div class="card" data-p="more">
       <h2>自訂 CSS</h2>
       <p>固定欄位做不到的設計直接寫在這裡，打字就會套用，也會跟設定一起存。每層用名字選：<code>[data-name="主標"]</code>，文字本體是 <code>.f</code>、描邊是 <code>.s1</code>、<code>.s2</code>，圖片是 <code>img</code>。</p>
       <textarea id="css" spellcheck="false" placeholder='例：[data-name="主標"] { transform: rotate(-3deg) skewX(-6deg); }'></textarea>
       <div class="rowb"><button id="insSel">插入選取這層的寫法</button></div>
     </div>
-    <div class="card" id="aicard" hidden>
+    <div class="card" id="aicard" data-p="more" hidden>
       <h2>請 AI 寫 CSS</h2>
       <p>說你想要的效果，AI 寫好會先預覽，按「套用」才會加進自訂 CSS。</p>
       <textarea id="aiask" placeholder="例：主標每個字高低錯開一點、整排往右上斜，像在搖晃"></textarea>
@@ -155,11 +175,11 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
       <div class="rowb" id="aiact" hidden><button id="aiok" class="pri">套用</button><button id="aino">不要</button></div>
     </div>
   </section>
-  <aside>
-    <h2>圖層（上面蓋在下面之上）</h2>
-    <ul id="layers"></ul>
-    <h2 id="ih">選一個圖層來調</h2>
-    <div id="insp"></div>
+  <aside data-p="lay adj">
+    <div data-p="lay"><h2>圖層（上面蓋在下面之上）</h2>
+    <ul id="layers"></ul></div>
+    <div data-p="adj"><h2 id="ih">選一個圖層來調</h2>
+    <div id="insp"></div></div>
   </aside>
 </main>
 <dialog id="dlg"><p id="dhint">把 AI 回的內容整段貼進來，再按「套用」：</p><textarea id="dtx" spellcheck="false" aria-labelledby="dhint"></textarea><p id="derr" role="alert"></p><p><button id="dapply" class="pri">套用</button> <button id="dclose">關閉</button></p></dialog>
@@ -276,7 +296,7 @@ function placeSel(){const l=cfg.layers[cur];if(!l){sel.style.display='none';$('p
   const put=(id,p,on=true)=>{const e=$(id);e.style.display=on&&!l.lock?'grid':'none';if(on)Object.assign(e.style,{left:Math.max(12,Math.min(W-12,p[0]))+'px',top:Math.max(12,Math.min(H-12,p[1]))+'px'})};
   const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],T=mid(C[0],C[1]),B=mid(C[2],C[3]),L=Math.hypot(T[0]-B[0],T[1]-B[1])||1,out=(p,q)=>[p[0]+(p[0]-q[0])/L*32,p[1]+(p[1]-q[1])/L*32],up=out(T,B),bad=p=>p[0]<12||p[0]>W-12||p[1]<12||p[1]>H-12;
   put('slant',C[0]);put('sideX',mid(C[1],C[2]));put('sideY',B);put('grip',C[2]);put('turn',bad(up)&&!bad(out(B,T))?out(B,T):up);
-  const bb=l.box?.shape==='bubble',t=bb&&CORE.tailOf(l.box,l.w,l.h);put('tip',bb?at(t.x/100*l.w,t.y/100*l.h):[0,0],bb);
+  const bb=l.box?.shape==='bubble',t=bb&&CORE.tailOf(l.box,l.w,l.h);put('tip',bb?at(t.x/100*l.w,t.y/100*l.h):[0,0],bb);$('tip').classList.toggle('show',!!bb&&!l.lock);
   $('pos').textContent=`${l.id}：x ${Math.round(l.x)}　y ${Math.round(l.y)}　寬 ${Math.round(l.w)}　高 ${Math.round(l.h)}${l.rotate?'　轉 '+l.rotate+'°':''}`}
 function hit(px,py){for(let i=cfg.layers.length-1;i>=0;i--){const l=cfg.layers[i];if(l.visible===false||l.lock)continue;const[u,v]=toLayer(l,px,py);if(u>=0&&u<=l.w&&v>=0&&v<=l.h)return i}return -1}
 function moveEl(l,i){const d=thumb.querySelector(`[data-i="${i}"]`);if(!d)return;Object.assign(d.style,{left:l.x+'px',top:l.y+'px',width:l.w+'px',height:l.h+'px',transform:shapeOf(l)})}
@@ -287,10 +307,19 @@ function scaleLayer(l,o,f){const r=n=>Math.round(n*f*10)/10;l.w=r(o.w);l.h=r(o.h
   if(o.box){l.box={...o.box};if(o.box.radius)l.box.radius=r(o.box.radius);if(o.box.border)l.box.border={...o.box.border,width:r(o.box.border.width)};if(o.box.shadow)l.box.shadow={...o.box.shadow,x:r(o.box.shadow.x),y:r(o.box.shadow.y),blur:r(o.box.shadow.blur)}}}
 const near=(v,to,d)=>Math.abs(v-to)<=d?to:v,mid2=(v,a,z)=>Math.max(a,Math.min(z,v)),HANDLES=['grip','tip','turn','sideX','sideY','slant'];
 let drag=null,frame=0;const redrawSoon=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;build()})};
-stage.addEventListener('pointerdown',e=>{const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s,h=e.target.closest?.('#sel i')?.id;
+/* 觸控：兩指縮放旋轉「本來選著的那層」，小小的對話框也捏得到，不用剛好按在上面 */
+const fingers=new Map();let before=null;
+const spread=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,a:Math.atan2(b[1]-a[1],b[0]-a[0]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
+const point=e=>{const r=stage.getBoundingClientRect(),s=k();return[(e.clientX-r.left)/s,(e.clientY-r.top)/s]};
+function pinchStart(){const m=drag;if(m&&m.mode!=='move')return;if(m)Object.assign(cfg.layers[cur],{x:m.o.x,y:m.o.y}),moveEl(cfg.layers[cur],cur);
+  const i=before!=null&&before>=0&&!cfg.layers[before]?.lock?before:cur;if(i<0||!cfg.layers[i])return;if(!m)push();if(i!==cur)select(i);drag={mode:'pinch',o:clone(cfg.layers[i]),s:spread()}}
+function pinchMove(){const l=cfg.layers[cur],o=drag.o,q=spread(),text=o.type==='text',f=mid2(q.d/drag.s.d,(text?12:30)/(text?o.size:o.w),(text?600:6000)/(text?o.size:o.w));scaleLayer(l,o,f);
+  let a=(q.a-drag.s.a)*180/Math.PI;a=((a+180)%360+360)%360-180;/* 小於 6 度當成沒有要轉 */a=Math.abs(a)<6?0:a-Math.sign(a)*6;const z=((o.rotate||0)+a+540)%360-180;if(a)l.rotate=Math.round(near(z,0,2)*10)/10;else if(o.rotate)l.rotate=o.rotate;else delete l.rotate;
+  l.x=o.x;l.y=o.y;hold(l,o,.5,.5);l.x=Math.round(l.x+q.x-drag.s.x);l.y=Math.round(l.y+q.y-drag.s.y);if(text)redrawSoon();else moveEl(l,cur);placeSel()}
+stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){if(fingers.size>1)return;fingers.set(e.pointerId,point(e));if(fingers.size===2){pinchStart();try{stage.setPointerCapture(e.pointerId)}catch(x){}return}before=cur}const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s,h=e.target.closest?.('#sel i')?.id;
   if(HANDLES.includes(h)&&cur>=0){push();const o=clone(cfg.layers[cur]);drag={mode:h,sx:px,sy:py,o,p:toLayer(o,px,py),a:Math.atan2(py-o.y-o.h/2,px-o.x-o.w/2)};if(h==='tip'){const t=CORE.tailOf(o.box,o.w,o.h);drag.t=[t.x/100*o.w-drag.p[0],t.y/100*o.h-drag.p[1]]}stage.setPointerCapture(e.pointerId);return}
-  const i=hit(px,py);select(i);if(i<0)return;push();drag={mode:'move',sx:px,sy:py,o:clone(cfg.layers[i])};stage.setPointerCapture(e.pointerId)});
-stage.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s,l=cfg.layers[cur],o=drag.o,dx=px-drag.sx,dy=py-drag.sy,m=drag.mode;
+  let i=hit(px,py);if(e.pointerType==='touch'&&cur>=0&&!cfg.layers[cur].lock){const l=cfg.layers[cur],g=14/s,[u,v]=toLayer(l,px,py);if(u>-g&&u<l.w+g&&v>-g&&v<l.h+g)i=cur}/* 選著的那層優先，邊上多留一點好按 */if(PHONE.matches)pickOn(i);else select(i);if(i<0){if(e.pointerType==='touch')stage.setPointerCapture(e.pointerId);return}push();drag={mode:'move',sx:px,sy:py,o:clone(cfg.layers[i])};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,point(e));if(!drag)return;if(drag.mode==='pinch'){if(fingers.size===2)pinchMove();return}const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s,l=cfg.layers[cur],o=drag.o,dx=px-drag.sx,dy=py-drag.sy,m=drag.mode;
   if(m==='move'){l.x=Math.round(o.x+dx);l.y=Math.round(o.y+dy)}
   else if(m==='tip'){const[x,y]=toLayer(l,px,py);l.box.tail={x:mid2(Math.round((x+drag.t[0])/l.w*100),-400,500),y:mid2(Math.round((y+drag.t[1])/l.h*100),-400,500)};thumb.querySelector(`[data-i="${cur}"] .bb path`)?.setAttribute('d',CORE.bubblePath(l.box,l.w,l.h));placeSel();return}
   else if(m==='turn'){let a=(o.rotate||0)+(Math.atan2(py-o.y-o.h/2,px-o.x-o.w/2)-drag.a)*180/Math.PI;a=((a+180)%360+360)%360-180;if(e.shiftKey)a=Math.round(a/15)*15;else for(const z of[-180,-90,0,90,180])a=near(a,z,2);l.rotate=Math.round(a*10)/10}
@@ -301,8 +330,8 @@ stage.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundi
     if(m==='grip'){const top=o.type==='text'?Math.min(600/o.size,6000/o.w):6000/Math.max(o.w,o.h),low=o.type==='text'?Math.max(8/o.size,10/Math.min(o.w,o.h)):10/Math.min(o.w,o.h);scaleLayer(l,o,mid2(1+(du*o.w+dv*o.h)/(o.w*o.w+o.h*o.h),low,top));hold(l,o,0,0);if(l.type==='text'){redrawSoon();return}}
     else{const z={x:1,y:1,...o.stretch},ax=m==='sideX'?'x':'y',f=1+(ax==='x'?du/o.w:dv/o.h);z[ax]=Math.round(near(mid2(z[ax]*f,.1,8),1,.02)*100)/100;l.stretch=z;hold(l,o,ax==='x'?0:.5,ax==='x'?.5:0)}}
   moveEl(l,cur);placeSel()});
-function dragEnd(){if(!drag)return;const m=drag.mode;drag=null;keep();inspector();if(m==='grip')build()}
-stage.addEventListener('pointerup',dragEnd);stage.addEventListener('pointercancel',dragEnd);
+function dragEnd(){if(!drag)return;const m=drag.mode;drag=null;keep();inspector();if(m==='grip'||m==='pinch')build()}
+for(const t of ['pointerup','pointercancel'])stage.addEventListener(t,e=>{fingers.delete(e.pointerId);dragEnd()});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo();return}
   if(cur<0||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const st=e.shiftKey?10:1,l=cfg.layers[cur];
   const m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!m||l.lock)return;e.preventDefault();push();l.x+=m[0];l.y+=m[1];moveEl(l,cur);placeSel();keep();inspector()});
@@ -310,8 +339,16 @@ function undo(){const s=hist.pop();if(!s){msg('沒有可以復原的步驟');ret
 $('undo').onclick=undo;
 
 /* ---------- 圖層清單與調整欄 ---------- */
+const PHONE=matchMedia('(max-width:700px)');PHONE.onchange=()=>{scale();inspector();placeSel()};
+const TABS=[['adj','調整'],['tpl','模板'],['mat','素材'],['fx','效果'],['lay','圖層'],['more','更多']];
+function tab(t){document.body.dataset.tab=t;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(PHONE.matches&&scrollY>$('dock').offsetTop)scrollTo(0,document.querySelector('main').offsetTop)}
+TABS.forEach(([t,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.t=t;b.onclick=()=>tab(t);$('tabs').append(b)});tab('tpl');
+$('msg').onclick=()=>$('msg').classList.toggle('all');
+/* 手機點畫面或名字就是要調它；在素材、效果頁時留在原頁，才能「先點字再按效果」 */
+const pickOn=i=>{if(i>=0&&i!==cur&&PHONE.matches)msg('一指拖移，兩指放大縮小、旋轉');select(i);if(i>=0&&['tpl','more','lay'].includes(document.body.dataset.tab))tab('adj')};
+function chips(){const c=$('chips');c.textContent='';cfg.layers.map((l,i)=>[l,i]).reverse().forEach(([l,i])=>{if(l.lock||l.visible===false)return;const b=document.createElement('button');b.textContent=l.id;if(i===cur)b.className='on';b.onclick=()=>pickOn(i);c.append(b)});if(PHONE.matches){const on=c.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.offsetWidth/2}}
 function select(i){cur=i;list();inspector();placeSel()}
-function list(){const ul=$('layers');ul.textContent='';[...cfg.layers].map((l,i)=>({l,i})).reverse().forEach(({l,i})=>{const li=document.createElement('li');if(i===cur)li.className='on';const sp=document.createElement('span');sp.textContent=(l.type==='text'?'字　':'圖　')+l.id+(l.lock?'（鎖）':'');li.append(sp);
+function list(){chips();const ul=$('layers');ul.textContent='';[...cfg.layers].map((l,i)=>({l,i})).reverse().forEach(({l,i})=>{const li=document.createElement('li');if(i===cur)li.className='on';const sp=document.createElement('span');sp.textContent=(l.type==='text'?'字　':'圖　')+l.id+(l.lock?'（鎖）':'');li.append(sp);
   const b=(t,f,ti)=>{const x=document.createElement('button');x.textContent=t;x.title=ti;x.onclick=ev=>{ev.stopPropagation();push();f();keep();list();build()};li.append(x)};
   b(l.visible===false?'顯示':'隱藏',()=>{l.visible=l.visible===false},'顯示或隱藏');
   b(l.lock?'解鎖':'鎖定',()=>{l.lock=!l.lock},'鎖定後畫面上不能拖');
@@ -322,6 +359,13 @@ function field(lab,el,hint){const d=document.createElement('div');d.className='r
 const live=()=>{keep();redraw()};
 function num(v,on,step=1){const i=document.createElement('input');i.type='number';i.step=step;i.value=Math.round(v*100)/100;let armed=true;i.onblur=()=>{armed=true};i.oninput=()=>{if(i.value===''||!isFinite(+i.value))return;if(armed){push();armed=false}on(+i.value);live()};return i}
 function txt(v,on,area){const i=document.createElement(area?'textarea':'input');i.value=v??'';i.onfocus=()=>push();i.oninput=()=>{on(i.value);live()};return i}
+/* 手機的拉桿：從中心變大變小、轉、拉寬、拉高、拉斜。拉的時候不重建欄位，手指才不會斷 */
+function sliders(l){const row=(name,min,max,step,get,set,unit)=>{const d=document.createElement('label'),t=document.createElement('span'),i=document.createElement('input'),o=document.createElement('output');d.className='sl';t.textContent=name;Object.assign(i,{type:'range',min,max,step});i.value=get();const show=()=>{o.textContent=Math.round(get()*10)/10+unit};show();let from=null;
+    i.oninput=()=>{if(!from){push();from=clone(l)}set(+i.value,from);hold(l,from,.5,.5);show();placeSel();if(l.type==='text')redrawSoon();else moveEl(l,cur)};i.onchange=()=>{if(!from)return;from=null;keep();inspector();build()};d.append(t,i,o);return d};
+  const text=l.type==='text',z=()=>({x:1,y:1,...l.stretch}),size=()=>text?l.size:l.w,max=text?Math.max(260,l.size):Math.max(1600,l.w);
+  return[row('大小',text?12:30,max,1,size,(v,o)=>scaleLayer(l,o,v/(text?o.size:o.w)),''),row('旋轉',-180,180,1,()=>l.rotate||0,v=>l.rotate=near(v,0,2),'°'),
+    row('拉寬',30,250,1,()=>z().x*100,v=>l.stretch={...z(),x:near(v,100,3)/100},'%'),row('拉高',30,250,1,()=>z().y*100,v=>l.stretch={...z(),y:near(v,100,3)/100},'%'),
+    row('拉斜',-45,45,1,()=>l.skew?.x||0,v=>l.skew={y:0,...l.skew,x:near(v,0,2)},'°')]}
 function shapeField(l){const lim=(v,a,z)=>Math.max(a,Math.min(z,v||0)),q={x:0,y:0,...l.skew},z={x:1,y:1,...l.stretch},b=btn('還原形狀',()=>{push();delete l.rotate;delete l.skew;delete l.stretch;changed('「'+l.id+'」轉回正的，也不變形了')});b.style.cssText='grid-column:span 2;white-space:nowrap';
   return field('旋轉變形',grp('two',num(l.rotate||0,v=>l.rotate=lim(v,-360,360)),num(q.x,v=>{q.x=lim(v,-60,60);l.skew=q}),num(q.y,v=>{q.y=lim(v,-60,60);l.skew=q}),num(z.x*100,v=>{z.x=lim(v,10,800)/100;l.stretch=z}),num(z.y*100,v=>{z.y=lim(v,10,800)/100;l.stretch=z}),b),'旋轉、左右斜、上下斜、拉寬%、拉高%。畫面上的白色把手也可以直接拖')}
 function col(v,on){const i=document.createElement('input');i.type='color';i.value=(v&&/^#[0-9a-f]{6}$/i.test(v))?v:'#000000';i.onfocus=()=>push();i.oninput=()=>{on(i.value);live()};return i}
@@ -337,6 +381,8 @@ const WNAME={soft:[[400,'一般'],[500,'中等'],[700,'粗'],[900,'特粗']],any
 const nearW=l=>{const w=l.weight||900;if(l.font==='soft')return w<450?400:w<600?500:w<850?700:900;return WNAME.any.reduce((a,b)=>Math.abs(b[0]-w)<Math.abs(a[0]-w)?b:a)[0]};
 function inspector(){const box=$('insp');box.textContent='';const l=cfg.layers[cur];if(!l){$('ih').textContent='選一個圖層來調（點畫面或清單）';return}
   $('ih').textContent='調整：'+l.id;
+  if(l.type==='text')box.append(field('文字',txt(l.text,v=>{l.text=v;easeCJK(l)},true),'換行就是分兩行。'));
+  if(PHONE.matches)box.append(...sliders(l));
   box.append(field('位置',grp('two',num(l.x,v=>l.x=v),num(l.y,v=>l.y=v),num(l.w,v=>l.w=v),num(l.h,v=>l.h=v)),'x、y、寬、高（px）。換標題框不動。'));
   if(l.type==='image'){
     const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;push();const u=await imgData(fl);const im=await loadI(u);l.src=u;l.file=fl.name;l.h=Math.round(l.w*im.naturalHeight/im.naturalWidth);live();inspector();msg('已換成 '+fl.name+'，圖會跟設定一起存')};
@@ -346,7 +392,6 @@ function inspector(){const box=$('insp');box.textContent='';const l=cfg.layers[c
     const ol=l.outline||{color:'#FBECD2',width:0},setO=()=>{if(ol.width)l.outline=ol;else delete l.outline};
     box.append(field('輪廓線',grp('two',col(ol.color,v=>{ol.color=v;setO()}),num(ol.width,v=>{ol.width=Math.max(0,Math.min(40,v||0));setO()})),'沿去背邊緣：顏色、粗細（0＝不加）'),shadeField('陰影',l));
   }else{
-    box.append(field('文字',txt(l.text,v=>{l.text=v;easeCJK(l)},true),'換行就是分兩行。'));
     box.append(field('字型',pick(Object.keys(FONTS).map(x=>[x,FNAME[x]]),l.font||'title',v=>{l.font=v;inspector()})));
     box.append(field('大小',grp('two',num(l.size,v=>l.size=v),num(l.letterSpacing||0,v=>l.letterSpacing=v),num(l.lineHeight||1.1,v=>l.lineHeight=v,.05)),'字級、字距、行高'));
     box.append(field('字的粗細',grp('two',pick(WNAME[l.font==='soft'?'soft':'any'],nearW(l),v=>l.weight=+v),num(l.fat||0,v=>{l.fat=Math.max(0,Math.min(30,v||0))})),'字型粗細、再加胖（px，0＝不加）'));
