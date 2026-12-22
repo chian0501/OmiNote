@@ -72,6 +72,7 @@ test('模板帶著自己的圖；換過自己的圖就不蓋掉；我的模板�
   const layout = n => page.click(`#tLayout [data-name="${n}"]`);
   await expect(page.locator('#tLayout button img')).toHaveCount(5);
   await expect(page.locator('#tpics')).toBeChecked();
+  await expect.poll(async () => (await person()).x).toBe(20); // 等樣式套好再量
   const first = await person();
   await layout('上下橫排');
   await expect.poll(async () => (await person()).x).not.toBe(first.x);
