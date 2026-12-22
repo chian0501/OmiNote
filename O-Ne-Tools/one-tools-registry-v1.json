@@ -1,5 +1,5 @@
 {
-  "version": "V2.40_20261106",
+  "version": "V2.41_20261222",
   "ui_shell_version": "V1.3.3",
   "public_boundary": "semantic_references_only",
   "principle": "one_function_one_entry",
@@ -1364,11 +1364,23 @@
       "tool_id": "thumbnail-frame",
       "guide": {
         "summary": "影片縮圖的品牌框",
+        "companions": [
+          {
+            "id": "thumbnail-css",
+            "name": "縮圖手調台",
+            "href": "./thumbnail-css.html?v=100",
+            "ai_guide": "./thumbnail-css-for-ai.md",
+            "schema": "o-ne.thumbnail-css.v1",
+            "patch_schema": "o-ne.thumbnail-css-patch.v1",
+            "use_when": "要做京都款這種多層字邊、重點字放大的大標，或要把整張縮圖交給 AI 改"
+          }
+        ],
         "aliases": [
           "縮圖",
           "封面",
           "品牌框",
-          "首頁框"
+          "首頁框",
+          "手調台"
         ],
         "use_when": [
           "做影片縮圖時套品牌框"

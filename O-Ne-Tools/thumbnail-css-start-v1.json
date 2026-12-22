@@ -1,0 +1,156 @@
+{
+ "name": "新縮圖",
+ "canvas": {
+  "w": 1280,
+  "h": 720
+ },
+ "note": "空白範本：點「人物」和「底圖」換成自己的圖，再改三行字。",
+ "layers": [
+  {
+   "id": "底圖",
+   "type": "image",
+   "src": "./assets/thumbnail-css/sky.jpg",
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 720,
+   "lock": true
+  },
+  {
+   "id": "人物",
+   "type": "image",
+   "src": "./assets/thumbnail-css/person-here.png",
+   "x": 20,
+   "y": 392,
+   "w": 328,
+   "h": 328
+  },
+  {
+   "id": "筆刷",
+   "type": "image",
+   "src": "./assets/thumbnail-css/brush.png",
+   "x": 248,
+   "y": 308,
+   "w": 462,
+   "h": 82
+  },
+  {
+   "id": "問句",
+   "type": "text",
+   "text": "第2行寫這裡",
+   "x": 102,
+   "y": 204,
+   "w": 740,
+   "h": 140,
+   "font": "soft",
+   "weight": 900,
+   "size": 92.5,
+   "lineHeight": 1,
+   "letterSpacing": 7,
+   "align": "left",
+   "fill": "#FBECD2",
+   "strokes": [
+    {
+     "color": "#2C1001",
+     "width": 10
+    },
+    {
+     "color": "#519BDD",
+     "width": 4
+    }
+   ],
+   "rotate": -5.25,
+   "fit": true,
+   "hot": {
+    "text": "2",
+    "color": "#F44D29",
+    "scale": 1.38
+   }
+  },
+  {
+   "id": "主標",
+   "type": "text",
+   "text": "$100",
+   "x": 90,
+   "y": 28,
+   "w": 462,
+   "h": 230,
+   "font": "soft",
+   "weight": 900,
+   "size": 184,
+   "lineHeight": 1,
+   "letterSpacing": -11.5,
+   "align": "left",
+   "fill": "#FDB21C",
+   "strokes": [
+    {
+     "color": "#FDB21C",
+     "width": 6.5
+    },
+    {
+     "color": "#2C1001",
+     "width": 10
+    },
+    {
+     "color": "#519BDD",
+     "width": 4
+    }
+   ],
+   "rotate": -4.75,
+   "fit": true,
+   "hot": {
+    "text": "$",
+    "color": "#FDB21C",
+    "scale": 0.67,
+    "edge": 0.58
+   }
+  },
+  {
+   "id": "小標",
+   "type": "text",
+   "text": "小標寫這裡",
+   "x": 612,
+   "y": 104,
+   "w": 200,
+   "h": 50,
+   "font": "soft",
+   "weight": 900,
+   "size": 37,
+   "lineHeight": 1,
+   "letterSpacing": 0,
+   "align": "center",
+   "fill": "#FBECD2",
+   "strokes": [
+    {
+     "color": "#2C1001",
+     "width": 5
+    }
+   ],
+   "rotate": -3.5,
+   "fit": true,
+   "ticks": {
+    "color": "#FBECD2",
+    "width": 6,
+    "length": 84,
+    "angle": 36,
+    "gap": 26,
+    "angle2": 42,
+    "edge": {
+     "color": "#2C1001",
+     "width": 4
+    }
+   }
+  },
+  {
+   "id": "品牌框",
+   "type": "image",
+   "src": "./assets/thumbnail-home-frame-v124.png",
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 720,
+   "lock": true
+  }
+ ],
+ "css": "/* 模板開始 */\n[data-name=\"主標\"] .tx{transform:scaleX(1.11) skewX(-5.5deg);transform-origin:0 50%}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}\n[data-name=\"問句\"] .tx{transform:scaleX(0.99) skewX(-7.5deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx b{line-height:0;position:relative;top:0.11em}\n[data-name=\"小標\"] .tx{position:relative;transform:skewX(-4deg)}\n/* 模板結束 */"
+}
