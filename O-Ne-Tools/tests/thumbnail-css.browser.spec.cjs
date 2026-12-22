@@ -214,6 +214,7 @@ test('京都款的加粗只給數字，打中文會自動拿掉，不糊在一�
   await page.locator('#insp textarea').fill('房間滲水');
   await expect.poll(rings).toBe(3);
   await page.click('#tLayout [data-name="京都款"]');
+  await expect(page.locator('#msg')).toContainText('已回到京都款'); // 套完才會重畫右邊欄位，先等它
   await expect.poll(rings).toBe(3);
   await page.locator('#insp textarea').fill('$310');
   await page.click('#tLayout [data-name="京都款"]');
