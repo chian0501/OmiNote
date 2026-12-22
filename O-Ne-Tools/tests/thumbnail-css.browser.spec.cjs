@@ -206,3 +206,16 @@ test('字兩旁的撇線可以拿掉、加回、調整，舊存檔寫死的也�
   await page.locator('#tTicks button', { hasText: '加上' }).click();
   await expect(page.locator('#thumb [data-name="問句"] .tk rect')).toHaveCount(4);
 });
+
+test('京都款的加粗只給數字，打中文會自動拿掉，不糊在一起', async ({ page }) => {
+  const rings = () => page.locator('#thumb [data-name="主標"] .tx > span').count();
+  await expect.poll(rings).toBe(4); // 加粗、深色邊、藍邊、字本體
+  await page.locator('#layers li span', { hasText: '主標' }).click();
+  await page.locator('#insp textarea').fill('房間滲水');
+  await expect.poll(rings).toBe(3);
+  await page.click('#tLayout [data-name="京都款"]');
+  await expect.poll(rings).toBe(3);
+  await page.locator('#insp textarea').fill('$310');
+  await page.click('#tLayout [data-name="京都款"]');
+  await expect.poll(rings).toBe(4);
+});

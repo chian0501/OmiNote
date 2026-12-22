@@ -323,7 +323,7 @@ function inspector(){const box=$('insp');box.textContent='';const l=cfg.layers[c
     const ol=l.outline||{color:'#FBECD2',width:0},setO=()=>{if(ol.width)l.outline=ol;else delete l.outline};
     box.append(field('輪廓線',grp('two',col(ol.color,v=>{ol.color=v;setO()}),num(ol.width,v=>{ol.width=Math.max(0,Math.min(40,v||0));setO()})),'沿去背邊緣：顏色、粗細（0＝不加）'),shadeField('陰影',l));
   }else{
-    box.append(field('文字',txt(l.text,v=>l.text=v,true),'換行就是分兩行。'));
+    box.append(field('文字',txt(l.text,v=>{l.text=v;easeCJK(l)},true),'換行就是分兩行。'));
     box.append(field('字型',pick(Object.keys(FONTS).map(x=>[x,FNAME[x]]),l.font||'title',v=>{l.font=v;inspector()})));
     box.append(field('大小',grp('two',num(l.size,v=>l.size=v),num(l.letterSpacing||0,v=>l.letterSpacing=v),num(l.lineHeight||1.1,v=>l.lineHeight=v,.05)),'字級、字距、行高'));
     box.append(field('字的粗細',grp('two',pick(WNAME[l.font==='soft'?'soft':'any'],nearW(l),v=>l.weight=+v),num(l.fat||0,v=>{l.fat=Math.max(0,Math.min(30,v||0))})),'字型粗細、再加胖（px，0＝不加）'));
@@ -488,14 +488,16 @@ function putPics(images,order){
   const mk=q=>{const{above,...l}=clone(q);return{type:'image',...l}};
   cfg.layers=[...images.filter(q=>!q.above).map(mk),...own,...txt,...images.filter(q=>q.above).map(mk)];delete cfg.home}
 /* 這版本來就是京都款：回到它自己的排法，字留著 */
+/* 「字再胖一圈」和往內縮的字距是給數字用的，中文筆畫多，套上去會糊在一起 */
+function easeCJK(l){if(l.type!=='text'||!/[\u3040-\u30ff\u3400-\u9fff]/.test(l.text||''))return;const q=l.strokes?.[0];if(q&&l.fill&&q.color.toLowerCase()===l.fill.toLowerCase())l.strokes=l.strokes.slice(1);if((l.letterSpacing||0)<-4)l.letterSpacing=0}
 async function kyotoBack(){const d=await loadDefault();if(!d.layers.length)return;push();
   if(withPics()){let past=false;putPics(d.layers.filter(l=>{if(l.type==='text'){past=true;return false}l.above=past;return true}),d.layers.filter(l=>l.type==='text').map(l=>l.id))}
-  for(const l of cfg.layers){const q=d.layers.find(x=>x.id===l.id);if(!q)continue;if(l.type==='text'){STY.forEach(k=>delete l[k]);const{text,...st}=clone(q);Object.assign(l,st);delete l.visible}else Object.assign(l,{x:q.x,y:q.y,w:q.w,h:q.h})}
+  for(const l of cfg.layers){const q=d.layers.find(x=>x.id===l.id);if(!q)continue;if(l.type==='text'){STY.forEach(k=>delete l[k]);const{text,...st}=clone(q);Object.assign(l,st);delete l.visible;easeCJK(l)}else Object.assign(l,{x:q.x,y:q.y,w:q.w,h:q.h})}
   delete cfg.home;cfg.css=d.css;changed('已回到京都款的排法，字沒有動')}
 function applyLayout(t){if(/^(kyoto|blank)/.test(ver)&&t.name==='京都款'&&!mine.includes(t))return kyotoBack();const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(!hit.length){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
   const pics=withPics()&&t.images?.length;push();placeParts(pics?{...t,pics:null}:t);if(pics)putPics(t.images,Object.keys(t.layers));
   for(const l of hit){STY.forEach(k=>delete l[k]);Object.assign(l,clone(t.layers[l.id]));delete l.visible;if(pics&&t.hide?.includes(l.id))l.visible=false;
-    if(l.hot?.pick){l.hot.text=l.hot.pick.find(w=>(l.text||'').includes(w))||(/\d+/.exec(l.text||'')||[''])[0];delete l.hot.pick}if(l.id==='主標'&&'twoLines' in t)l.text=breakLines(l.text||'',t.twoLines)}
+    if(l.hot?.pick){l.hot.text=l.hot.pick.find(w=>(l.text||'').includes(w))||(/\d+/.exec(l.text||'')||[''])[0];delete l.hot.pick}if(l.id==='主標'&&'twoLines' in t)l.text=breakLines(l.text||'',t.twoLines);easeCJK(l)}
   const css=pics&&t.imagesCss!=null?t.imagesCss:t.css,own=noTpl(cfg.css);const plain=[t.css,t.imagesCss].concat(TPL.layouts.flatMap(x=>[x.css,x.imagesCss])).some(c=>c&&c.trim()===own)||own===baseCss;
   cfg.css=[plain?'':own,css?TA+'\n'+css+'\n'+TB:''].filter(Boolean).join('\n');changed('已套用「'+t.name+'」'+(pics?'，圖也一起換了':''))}
 function applyColor(t){push();for(const l of cfg.layers){const c=l.type==='text'&&t.layers[l.id];if(!c)continue;if(l.id==='標籤'||!l.box)l.fill=c.fill;if(c.box&&l.box)l.box.color=c.box}changed('已套用配色「'+t.name+'」')}
@@ -550,7 +552,7 @@ async function openVer(id){ver=id;$('ver').value=id;layoutBtns();let saved=null;
   if(saved&&saved.layers){cfg=saved;msg('接著你上次調到的「'+VERS.find(v=>v[0]===id)[1]+'」。要重來可以按「回到預設版」。')}
   else{msg('');cfg=await loadDefault()}
   /* 弧線早期預設帶外框，舊存檔清一次；之後自己在右邊加的不動 */
-  try{const q=KEY+'-line-'+id;if(!localStorage.getItem(q)){cfg.layers.forEach(l=>{if(l.line)delete l.line.edge});localStorage.setItem(q,'1')}}catch(e){}
+  try{const q=KEY+'-line-'+id;if(!localStorage.getItem(q)){cfg.layers.forEach(l=>{if(l.line)delete l.line.edge});localStorage.setItem(q,'1')}const z=KEY+'-cjk-'+id;if(!localStorage.getItem(z)){cfg.layers.forEach(easeCJK);localStorage.setItem(z,'1')}}catch(e){}
   tidy();cur=-1;hist=[];$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';
   loadDefault().then(d=>{baseCss=noTpl(d.css);baseIds=d.layers.filter(l=>l.type==='image').map(l=>l.id)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
 $('ver').onchange=async()=>{const s=$('ver'),id=s.value;s.disabled=true;try{clearTimeout(cssT);if(keepT||hist.length){clearTimeout(keepT);keepT=0;await store(JSON.stringify(cfg),vkey())}await openVer(id)}finally{s.disabled=false}};
