@@ -17,6 +17,17 @@ O-Ne 字卡工具入口與編輯器集合。
 - 說明卡單一編輯 V3.5（工具版本 V0.4.9）：一般說明與純圖片卡在同一編輯器切換，主標／副標／內文預設為 7／3／4 級。
 - 片尾結算卡 V0.1.3 READY：QST-03／FORMAL V1.1＋Omi 核准擴充，支援 1–8 列自由增減、Icon 替換、欄位名稱預設／自訂、左側觀眾互動問題／下一影片模式。
 
+## 縮圖手調台 V1.0.0（2026-12-22）
+
+`thumbnail-css.html`：整張縮圖用圖層和真的字排，適合京都款這種三層字邊、重點字放大的大標。入口在首頁「縮圖品牌框」那張卡上；它是縮圖品牌框的搭配頁，不算第 14 個字卡工具，兩邊檔案不互通。
+
+- 檔案格式 `o-ne.thumbnail-css.v1`，每份匯出檔最前面帶欄位說明；改稿用 `o-ne.thumbnail-css-patch.v1`。給 AI 看的用法在 `thumbnail-css-for-ai.md`，由 `node thumbnail-css-core-v1.js guide` 產生，不要直接改。
+- 「存專案 ZIP」含設定、圖片、預覽和說明；「貼上 AI 改稿」收 patch 或整份 JSON，格式錯整份不套用並寫出哪層哪欄。
+- `thumbnail-css-core-v1.js` 是格式、檢查、patch、ZIP 的唯一正本，瀏覽器和 node 共用，可用 `check`、`patch`、`pack` 指令。
+- 內建模板在 `thumbnail-css-templates-v1.json`，新效果加一筆 `layouts`。開頁範本在 `thumbnail-css-setup-v1.json`。
+- 這裡是公開頁，不放人物照片；有人物的縮圖用專案 ZIP 保存。
+- 測試：`tests/thumbnail-css-regression.cjs`、`tests/thumbnail-css.browser.spec.cjs`。
+
 ## 縮圖檢查器 V1（第一步，2026-12-19）
 
 `thumbnail-check-v1.js` 是縮圖品牌框的檢查器純函式，瀏覽器和 node 都能跑，還沒接上 `thumbnail-frame.html` 畫面。格式在 `thumbnail-check.schema.json`，測試在 `tests/thumbnail-check-regression.cjs`。

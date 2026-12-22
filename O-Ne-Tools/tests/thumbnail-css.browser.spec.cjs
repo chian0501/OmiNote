@@ -1,0 +1,66 @@
+'use strict';
+/* 縮圖手調台：真的瀏覽器走一輪「給 AI 改 → 貼回來 → 存 ZIP → 重開」。 */
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const C = require('../thumbnail-css-core-v1.js');
+const URL_ = '/O-Ne-Tools/thumbnail-css.html';
+const texts = p => p.$$eval('#thumb .txt', els => Object.fromEntries(els.map(d => [d.dataset.name, d.querySelector('.f').textContent])));
+const paste = async (p, text) => { await p.click('#paste'); await p.fill('#dtx', text); await p.click('#dapply'); };
+
+test.beforeEach(async ({ page }) => {
+  await page.route(/googleapis|gstatic/, r => r.abort());
+  await page.goto(URL_);
+  await expect(page.locator('#thumb .txt')).toHaveCount(3);
+});
+
+test('AI 改稿：patch、整份 JSON、寫錯不套用、復原', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await paste(page, '好的，改好了：\n```json\n{"schema":"' + C.PATCH_SCHEMA + '","patches":[{"op":"update","layerId":"主標","set":{"text":"$320"}}]}\n```\n還需要調整再說。');
+  await expect.poll(async () => (await texts(page))['主標']).toBe('$320');
+  await expect(page.locator('#dlg')).toBeHidden();
+
+  await paste(page, '[{"op":"update","layerId":"主標","set":{"text":"$999","fill":"金色"}}]');
+  await expect(page.locator('#derr')).toContainText('fill');
+  expect((await texts(page))['主標']).toBe('$320');
+  await page.click('#dclose');
+
+  const src = () => page.$eval('#thumb [data-name="底圖"] img', i => i.getAttribute('src'));
+  const was = await src();
+  const doc = C.wrap(JSON.parse(fs.readFileSync(require.resolve('../thumbnail-css-start-v1.json'), 'utf8')));
+  doc.layers.find(l => l.id === '主標').text = '整份重貼';
+  await paste(page, JSON.stringify(doc));
+  await expect.poll(async () => (await texts(page))['主標']).toBe('整份重貼');
+  expect(await src()).toBe(was);
+  await page.click('#undo');
+  await expect.poll(async () => (await texts(page))['主標']).toBe('$320');
+  expect(errors).toEqual([]);
+});
+
+test('專案 ZIP 存出再打開，字和圖都在，輸出 PNG 一樣', async ({ page }) => {
+  await paste(page, '[{"op":"update","layerId":"問句","set":{"text":"吃大阪8間老店"}}]');
+  const save = async sel => { const [d] = await Promise.all([page.waitForEvent('download'), page.click(sel)]); return { name: d.suggestedFilename(), data: fs.readFileSync(await d.path()) }; };
+  const png = await save('#png');
+  expect(png.name).toMatch(/1280x720\.png$/);
+  const zip = await save('#savej');
+  const files = await C.readZip(new Uint8Array(zip.data));
+  expect(Object.keys(files)).toEqual(expect.arrayContaining(['設定.json', '給AI看的說明.md', '預覽.png', '圖片/底圖.jpg', '圖片/品牌框.png']));
+  await page.click('#reset');
+  await expect.poll(async () => (await texts(page))['問句']).toBe('第2行寫這裡');
+  await page.setInputFiles('#file', { name: 'a.zip', mimeType: 'application/zip', buffer: zip.data });
+  await expect.poll(async () => (await texts(page))['問句']).toBe('吃大阪8間老店');
+  await expect(page.locator('#msg')).toContainText('已匯入');
+  expect(Buffer.compare((await save('#png')).data, png.data)).toBe(0);
+});
+
+test('複製給 AI 的內容帶說明；手機寬不溢出；首頁進得來', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.click('#copy');
+  await expect(page.locator('#msg')).toContainText('已複製');
+  const t = await page.evaluate(() => navigator.clipboard.readText());
+  expect(t).toContain('怎麼交回'); expect(t).not.toContain('data:image');
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goto('/O-Ne-Tools/index.html');
+  await page.locator('[data-tool-id="thumbnail-frame"] a', { hasText: '縮圖手調台' }).click();
+  await expect(page.locator('h1')).toHaveText('O-Ne 縮圖手調台');
+});

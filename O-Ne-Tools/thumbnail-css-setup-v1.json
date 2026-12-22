@@ -1,0 +1,10 @@
+{
+ "home": true,
+ "versions": [
+  {
+   "id": "blank",
+   "name": "京都款空白範本",
+   "file": "./thumbnail-css-start-v1.json"
+  }
+ ]
+}

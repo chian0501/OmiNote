@@ -1,0 +1,110 @@
+'use strict';
+/* 縮圖手調台：格式檢查、patch、ZIP 往返、說明檔同步、公開檔不含人物。 */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { execFileSync, spawnSync } = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const C = require(path.join(root, 'thumbnail-css-core-v1.js'));
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const start = JSON.parse(read('thumbnail-css-start-v1.json'));
+const clone = v => JSON.parse(JSON.stringify(v));
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+(async () => {
+  assert.deepEqual(C.check(start).errors, []);
+  assert.equal(read('thumbnail-css-for-ai.md'), C.guide(), '說明檔要重新用 guide 指令產生');
+
+  const errorsOf = f => { const c = clone(start); f(c, c.layers.find(l => l.id === '主標')); return C.check(c).errors.join('\n'); };
+  assert.match(errorsOf((c, l) => { l.colour = 'red'; }), /主標.*不認得的欄位「colour」/);
+  assert.match(errorsOf((c, l) => { l.fill = 'gold'; }), /主標.*fill 顏色/);
+  assert.match(errorsOf((c, l) => { l.size = '184'; }), /主標.*size/);
+  assert.match(errorsOf((c, l) => { l.strokes = [1, 2, 3, 4]; }), /最多三圈/);
+  assert.match(errorsOf((c, l) => { l.strokes = [null]; }), /第 1 圈/);
+  assert.match(errorsOf((c, l) => { l.box = { color: '#fff', border: null }; }) + 'ok', /^ok$/);
+  assert.match(errorsOf((c, l) => { l.id = '問句'; }), /重複/);
+  assert.match(errorsOf(c => { c.layers[0].src = 'https://example.com/a.png'; }), /不能用網址/);
+  assert.match(errorsOf(c => { c.layers[0].src = '../a.png'; }), /src/);
+  assert.match(errorsOf(c => { c.css = '@import "x"'; }), /@import/);
+  assert.match(errorsOf(c => { c.schema = 'o-ne.thumbnail-layers.v1'; }), /縮圖品牌框/);
+  for (const junk of [null, [], 'x', {}, { layers: [null] }, { layers: [{}] }]) assert(C.check(junk).errors.length);
+
+  const before = JSON.stringify(start);
+  const out = C.applyPatch(start, { schema: C.PATCH_SCHEMA, patches: [
+    { op: 'update', layerId: '主標', set: { text: '$320', hot: { scale: 0.5 } } },
+    { op: 'move', layerId: '小標', dx: -40 },
+    { op: 'add', layer: { id: '貼紙', type: 'text', text: '必看', x: 1, y: 1, w: 90, h: 60, size: 40 } },
+    { op: 'remove', layerId: '筆刷' }] });
+  assert.equal(JSON.stringify(start), before, '原稿不能被改到');
+  const by = id => out.layers.find(l => l.id === id);
+  assert.equal(by('主標').text, '$320');
+  assert.equal(by('主標').hot.scale, 0.5);
+  assert.equal(by('主標').hot.color, start.layers.find(l => l.id === '主標').hot.color, '沒寫到的重點字欄位要留著');
+  assert.equal(by('小標').x, start.layers.find(l => l.id === '小標').x - 40);
+  assert.equal(out.layers.at(-1).id, '品牌框');
+  assert(!by('筆刷'));
+  assert.throws(() => C.applyPatch(start, [{ op: 'update', layerId: '大標', set: {} }]), /找不到圖層「大標」.*主標/s);
+  assert.throws(() => C.applyPatch(start, [{ op: 'update', layerId: '主標', set: { size: -1 } }]), /size/);
+  assert.throws(() => C.applyPatch(start, { schema: 'o-ne.thumbnail-patch.v1', patches: [{}] }), /schema/);
+
+  const wrapped = C.wrap(start);
+  assert.equal(Object.keys(wrapped)[0], 'schema');
+  assert(wrapped['說明']['怎麼交回'].includes(C.PATCH_SCHEMA));
+  assert.deepEqual(C.unwrap(wrapped, start), start, '不帶圖片的 JSON 貼回來要沿用現在的圖');
+  const fromZipJson = clone(wrapped); fromZipJson.layers[0].src = '圖片/底圖.jpg';
+  assert.equal(C.unwrap(fromZipJson, start).layers[0].src, start.layers[0].src, '只交回 ZIP 裡的設定.json 也要找得到圖');
+
+  const zip = await C.pack(start, () => PNG);
+  assert.deepEqual(Object.keys(await C.readZip(zip)).slice(0, 2), ['給AI看的說明.md', '設定.json']);
+  const back = await C.unpack(zip);
+  assert.deepEqual(back.missing, []);
+  assert(back.cfg.layers.filter(l => l.type === 'image').every(l => l.src === PNG));
+  assert.deepEqual(C.check(back.cfg).errors, []);
+  await assert.rejects(C.unpack(new Uint8Array([1, 2, 3])), /不是 ZIP/);
+
+  // 別的程式壓的 ZIP（有壓縮、多包一層資料夾）也要能開；缺圖要說出來
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'thumb-css-'));
+  try {
+    const py = `import zipfile,sys,json
+z=zipfile.ZipFile(sys.argv[1]);o=zipfile.ZipFile(sys.argv[2],'w',zipfile.ZIP_DEFLATED)
+for n in z.namelist():
+    if '筆刷' not in n: o.writestr('改好/'+n,z.read(n))
+o.close()`;
+    fs.writeFileSync(path.join(tmp, 'a.zip'), zip);
+    const run = spawnSync('python3', ['-I', '-c', py, path.join(tmp, 'a.zip'), path.join(tmp, 'b.zip')]);
+    assert.equal(run.status, 0, String(run.stderr));
+    const other = await C.unpack(new Uint8Array(fs.readFileSync(path.join(tmp, 'b.zip'))));
+    assert.deepEqual(other.missing, ['圖片/筆刷.png']);
+    assert(other.cfg.layers.some(l => l.id === '底圖' && l.src === PNG));
+
+    const cli = (...a) => execFileSync(process.execPath, [path.join(root, 'thumbnail-css-core-v1.js'), ...a], { encoding: 'utf8' });
+    fs.writeFileSync(path.join(tmp, 'p.json'), JSON.stringify([{ op: 'update', layerId: '主標', set: { text: '$999' } }]));
+    cli('patch', path.join(root, 'thumbnail-css-start-v1.json'), path.join(tmp, 'p.json'), path.join(tmp, 'n.json'));
+    assert.match(cli('check', path.join(tmp, 'n.json')), /格式正確/);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(tmp, 'n.json'))).layers.find(l => l.id === '主標').text, '$999');
+    cli('pack', path.join(root, 'thumbnail-css-start-v1.json'), path.join(tmp, 'c.zip'));
+    assert.match(cli('check', path.join(tmp, 'c.zip')), /格式正確/);
+    cli('patch', path.join(tmp, 'c.zip'), path.join(tmp, 'p.json'), path.join(tmp, 'd.zip'));
+    const d = await C.unpack(new Uint8Array(fs.readFileSync(path.join(tmp, 'd.zip'))));
+    assert.deepEqual(d.missing, []);
+    assert.equal(d.cfg.layers.find(l => l.id === '主標').text, '$999');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+
+  const setup = JSON.parse(read('thumbnail-css-setup-v1.json'));
+  for (const v of setup.versions) {
+    const cfg = JSON.parse(read(v.file));
+    assert.deepEqual(C.check(cfg).errors, []);
+    for (const l of cfg.layers) if (l.type === 'image') { assert(fs.existsSync(path.join(root, l.src)), l.src); assert.notEqual(l.id, '人物', '公開頁不放人物照片'); }
+  }
+  const tpl = JSON.parse(read('thumbnail-css-templates-v1.json'));
+  for (const t of tpl.layouts) for (const [id, st] of Object.entries(t.layers)) {
+    const s = clone(st); if (s.hot) { delete s.hot.pick; s.hot.text = s.hot.text || ''; }
+    assert.deepEqual(C.check({ canvas: { w: 1280, h: 720 }, layers: [{ id, type: 'text', text: '字', ...s }] }).errors, [], t.name);
+  }
+  const registry = JSON.parse(read('one-tools-registry-v1.json'));
+  const companion = registry.tools.find(t => t.id === 'thumbnail-frame').guide.companions[0];
+  assert.equal(companion.schema, C.SCHEMA);
+  for (const f of [companion.href, companion.ai_guide]) assert(fs.existsSync(path.join(root, f.split('?')[0])));
+  console.log('PASS: 縮圖手調台 格式、patch、ZIP 往返、CLI、公開範本');
+})().catch(e => { console.error(e); process.exit(1); });

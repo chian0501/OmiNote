@@ -136,6 +136,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-off
       var actions=el('div','actions'),open=link('open',tool);open.textContent='開啟'+tool.name;actions.appendChild(open);
       var ref=(g.references||[])[0];
       if(ref){var video=el('a','sub','範例影片 ↗');video.href=ref.url;video.target='_blank';video.rel='noopener';actions.appendChild(video)}
+      (g.companions||[]).forEach(function(item){var extra=el('a','sub',item.name);extra.href=item.href;actions.appendChild(extra)});
       var ai=el('a','sub','AI 助手');ai.href=tool.href+'&open=ai';actions.appendChild(ai);
       card.append(thumb,el('h3','',tool.name),el('p','',g.summary||''),actions);
       grid.appendChild(card);
@@ -163,7 +164,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-off
       a.append(img,text);results.appendChild(a);
     });
   }
-  fetch('./one-tools-registry-v1.json?v=2400',{cache:'no-store'}).then(function(response){if(!response.ok)throw new Error('HTTP '+response.status);return response.json()}).then(function(registry){
+  fetch('./one-tools-registry-v1.json?v=2410',{cache:'no-store'}).then(function(response){if(!response.ok)throw new Error('HTTP '+response.status);return response.json()}).then(function(registry){
     tools=(registry.tools||[]).filter(function(tool){return tool.status==='ready'&&tool.href});
     guide=registry.card_guide||{};
     document.documentElement.setAttribute('data-registry-version',registry.version||'unknown');
