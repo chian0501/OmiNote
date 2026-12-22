@@ -70,11 +70,11 @@ test('模板帶著自己的圖；換過自己的圖就不蓋掉；我的模板�
   const order = () => page.$$eval('#thumb .layer', els => els.map(d => d.dataset.name));
   const person = () => page.$eval('#thumb [data-name="人物"]', d => ({ x: d.offsetLeft, src: d.querySelector('img').getAttribute('src').slice(0, 40) }));
   const layout = n => page.click(`#tLayout [data-name="${n}"]`);
-  await expect(page.locator('#tLayout button img')).toHaveCount(4);
+  await expect(page.locator('#tLayout button img')).toHaveCount(2);
   await expect(page.locator('#tpics')).toBeChecked();
   await expect.poll(async () => (await person()).x).toBe(20); // 等樣式套好再量
   const first = { ...(await person()), x: 20 }; // 重畫的瞬間會量到 0
-  await layout('底部一行大字');
+  await layout('事件款');
   await expect.poll(async () => (await person()).x).not.toBe(first.x);
   expect(await order()).not.toContain('筆刷');
   expect((await order()).at(-1)).toBe('品牌框');
@@ -82,10 +82,25 @@ test('模板帶著自己的圖；換過自己的圖就不蓋掉；我的模板�
   await expect.poll(order).toEqual(['底圖', '人物', '筆刷', '問句', '主標', '小標', '品牌框']);
   await expect.poll(person).toEqual(first);
 
+  // 事件款多帶紅標籤和對話框；沒改過字，回京都款就收走，改過就藏起來、再套又出現
+  await layout('事件款');
+  await expect.poll(order).toEqual(['底圖', '人物', '主標', '標籤', '小標', '問句', '對話', '品牌框']);
+  await page.locator('#layers li span', { hasText: '對話' }).click();
+  await page.locator('#insp textarea').fill('怎麼辦？');
+  await layout('京都款');
+  await expect(page.locator('#thumb [data-name="對話"]')).toBeHidden();
+  await expect(page.locator('#thumb [data-name="標籤"]')).toHaveCount(0);
+  await layout('事件款');
+  await expect(page.locator('#thumb [data-name="對話"]')).toContainText('怎麼辦？');
+  await expect(page.locator('#thumb [data-name="標籤"]')).toHaveCount(1);
+  await page.locator('#layers li span', { hasText: '對話' }).click(); await page.locator('#insp textarea').fill('對話寫這裡');
+  await layout('京都款');
+  await expect.poll(order).toEqual(['底圖', '人物', '筆刷', '問句', '主標', '小標', '品牌框']);
+
   const doc = [{ op: 'update', layerId: '人物', set: { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' } }];
   await paste(page, JSON.stringify(doc));
   await expect(page.locator('#tpics')).not.toBeChecked();
-  await layout('底部一行大字');
+  await layout('事件款');
   expect((await person()).src).toMatch(/^data:/);
   await page.fill('#tplname', '我的版'); await page.click('#tplsave');
   await page.check('#tpics'); await layout('京都款');

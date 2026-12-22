@@ -1,5 +1,5 @@
 {
- "說明": "縮圖手調台的內建模板。layouts 換版面，colors 只換顏色，edges 只換字邊粗細（px）。新效果做好就在 layouts 加一筆：name、note、preview（按鈕上的小圖）、twoLines（主標要不要分兩行）、layers（圖層名對應字樣，順序就是上下順序）、css（特效）、images（模板帶的圖，欄位同圖片層，above:true 是蓋在字上面）、imagesCss（連圖一起換時改用這份 css）、hide（連圖一起換時要藏的字層）。hot 是重點字，pick 列候選字。pics 是不換圖時，原本的圖要搬到哪。texts 是各文案版本怎麼分到四個字層。",
+ "說明": "縮圖手調台的內建模板。layouts 換版面，colors 只換顏色，edges 只換字邊粗細（px）。新效果做好就在 layouts 加一筆：name、note、preview（按鈕上的小圖）、twoLines（主標要不要分兩行）、layers（圖層名對應字樣，順序就是上下順序）、css（特效）、images（模板帶的圖，欄位同圖片層，above:true 是蓋在字上面）、imagesCss（連圖一起換時改用這份 css）、hide（連圖一起換時要藏的字層）。extra 是模板多帶的字層（id、text，樣式寫在 layers），畫面上沒有才加。hot 是重點字，pick 列候選字。pics 是不換圖時，原本的圖要搬到哪。texts 是各文案版本怎麼分到四個字層。",
  "layouts": [
   {
    "name": "京都款",
@@ -176,401 +176,155 @@
    "textSet": "kyoto"
   },
   {
-   "name": "斜標厚影",
-   "note": "紅標籤、黃色大標、白色第二行，微斜加厚影，下面一條弧線",
-   "textSet": "kyoto",
-   "layers": {
-    "問句": {
-     "font": "soft",
-     "weight": 900,
-     "lineHeight": 1,
-     "letterSpacing": 0,
-     "align": "left",
-     "fill": "#FFFFFF",
-     "strokes": [
-      {
-       "color": "#2C1001",
-       "width": 11
-      }
-     ],
-     "rotate": -5,
-     "fit": true,
-     "x": 58,
-     "y": 322,
-     "w": 640,
-     "h": 140,
-     "size": 122,
-     "shadow": {
-      "color": "#2C1001",
-      "x": 6,
-      "y": 8,
-      "blur": 0
-     },
-     "line": {
-      "style": "swoosh",
-      "color": "#1FA59A",
-      "width": 28,
-      "curve": 14,
-      "dy": 12
-     }
-    },
-    "主標": {
-     "font": "soft",
-     "weight": 900,
-     "lineHeight": 1,
-     "letterSpacing": -2,
-     "align": "left",
-     "fill": "#FFC42E",
-     "strokes": [
-      {
-       "color": "#2C1001",
-       "width": 13
-      }
-     ],
-     "rotate": -5,
-     "fit": true,
-     "x": 52,
-     "y": 140,
-     "w": 700,
-     "h": 180,
-     "size": 168,
-     "shadow": {
-      "color": "#2C1001",
-      "x": 7,
-      "y": 9,
-      "blur": 0
-     }
-    },
-    "小標": {
-     "font": "soft",
-     "weight": 900,
-     "lineHeight": 1,
-     "letterSpacing": 0,
-     "align": "center",
-     "fill": "#FFFFFF",
-     "strokes": [],
-     "rotate": -5,
-     "fit": true,
-     "x": 92,
-     "y": 56,
-     "w": 420,
-     "h": 66,
-     "size": 42,
-     "box": {
-      "color": "#E5342B",
-      "shape": "pill",
-      "radius": 0,
-      "border": {
-       "color": "#FFFFFF",
-       "width": 4
-      }
-     }
-    },
-    "標籤": {
-     "font": "soft",
-     "weight": 900,
-     "lineHeight": 1,
-     "letterSpacing": 0,
-     "align": "left",
-     "fill": "#FFFFFF",
-     "strokes": [
-      {
-       "color": "#2C1001",
-       "width": 8
-      }
-     ],
-     "rotate": -5,
-     "fit": true,
-     "x": 84,
-     "y": 566,
-     "w": 480,
-     "h": 60,
-     "size": 46
-    }
-   },
-   "css": "",
-   "images": [
-    {
-     "id": "底圖",
-     "src": "./assets/thumbnail-css/sky.jpg",
-     "x": 0,
-     "y": 0,
-     "w": 1280,
-     "h": 720,
-     "lock": true
-    },
-    {
-     "id": "人物",
-     "src": "./assets/thumbnail-css/person-here.png",
-     "x": 800,
-     "y": 240,
-     "w": 480,
-     "h": 480
-    },
-    {
-     "id": "品牌框",
-     "src": "./assets/thumbnail-home-frame-v124.png",
-     "x": 0,
-     "y": 0,
-     "w": 1280,
-     "h": 720,
-     "lock": true,
-     "above": true
-    }
-   ],
-   "hide": [],
-   "preview": "./assets/thumbnail-css/preview-tilt.jpg"
-  },
-  {
-   "name": "底部一行大字",
-   "note": "人臉留在上面，標題壓在最下面一整行，第二段變黃",
-   "textSet": "kyoto",
+   "name": "事件款",
+   "note": "上面一整行大標，左下紅標籤加黃色問句，人物旁邊一個對話框",
+   "textSet": "std",
    "layers": {
     "主標": {
-     "font": "soft",
+     "x": 66,
+     "y": 64,
+     "w": 980,
+     "h": 132,
+     "font": "title",
      "weight": 900,
-     "lineHeight": 1,
-     "letterSpacing": -3,
-     "align": "right",
-     "fill": "#FFFFFF",
-     "strokes": [
-      {
-       "color": "#2C1001",
-       "width": 13
-      }
-     ],
-     "rotate": 0,
-     "fit": true,
-     "x": 30,
-     "y": 536,
-     "w": 540,
-     "h": 140,
-     "size": 128
-    },
-    "問句": {
-     "font": "soft",
-     "weight": 900,
-     "lineHeight": 1,
-     "letterSpacing": -3,
+     "size": 116,
+     "lineHeight": 1.1,
+     "letterSpacing": 2,
      "align": "left",
-     "fill": "#FFC42E",
+     "fill": "#FFF6E3",
      "strokes": [
       {
-       "color": "#2C1001",
-       "width": 13
-      }
-     ],
-     "rotate": 0,
-     "fit": true,
-     "x": 576,
-     "y": 536,
-     "w": 620,
-     "h": 140,
-     "size": 128
-    },
-    "小標": {
-     "font": "soft",
-     "weight": 900,
-     "lineHeight": 1,
-     "letterSpacing": 0,
-     "align": "center",
-     "fill": "#FFFFFF",
-     "strokes": [
-      {
-       "color": "#2C1001",
+       "color": "#2A1F17",
        "width": 9
       }
      ],
-     "rotate": -3,
-     "fit": true,
-     "x": 110,
-     "y": 52,
-     "w": 560,
-     "h": 84,
-     "size": 64,
-     "ticks": {
-      "color": "#FFFFFF",
-      "width": 7,
-      "length": 84,
-      "angle": 32,
-      "gap": 28,
-      "edge": {
-       "color": "#2C1001",
-       "width": 4
-      }
+     "shadow": {
+      "color": "rgba(0,0,0,0.55)",
+      "x": 3,
+      "y": 6,
+      "blur": 10
      },
-     "line": {
-      "style": "swoosh",
-      "color": "#FFC42E",
-      "width": 18,
-      "curve": 10,
-      "dy": 8
-     }
+     "rotate": 0,
+     "fit": true
     },
     "標籤": {
-     "font": "soft",
+     "x": 80,
+     "y": 496,
+     "w": 196,
+     "h": 48,
+     "font": "title",
      "weight": 900,
+     "size": 34,
      "lineHeight": 1,
-     "letterSpacing": 0,
+     "letterSpacing": 2,
      "align": "center",
-     "fill": "#FFC42E",
-     "strokes": [
-      {
-       "color": "#2C1001",
-       "width": 7
-      }
-     ],
-     "rotate": -3,
-     "fit": true,
-     "x": 120,
-     "y": 172,
-     "w": 420,
-     "h": 56,
-     "size": 42
-    }
-   },
-   "css": "",
-   "images": [
-    {
-     "id": "底圖",
-     "src": "./assets/thumbnail-css/sky.jpg",
-     "x": 0,
-     "y": 0,
-     "w": 1280,
-     "h": 720,
-     "lock": true
-    },
-    {
-     "id": "人物",
-     "src": "./assets/thumbnail-css/person-here.png",
-     "x": 800,
-     "y": 240,
-     "w": 480,
-     "h": 480
-    },
-    {
-     "id": "品牌框",
-     "src": "./assets/thumbnail-home-frame-v124.png",
-     "x": 0,
-     "y": 0,
-     "w": 1280,
-     "h": 720,
-     "lock": true,
-     "above": true
-    }
-   ],
-   "hide": [],
-   "preview": "./assets/thumbnail-css/preview-low.jpg"
-  },
-  {
-   "name": "左邊兩行滿版",
-   "note": "兩行一樣寬的超大字，下面回勾弧線，適合字少",
-   "textSet": "kyoto",
-   "layers": {
-    "問句": {
-     "font": "soft",
-     "weight": 900,
-     "lineHeight": 1,
-     "letterSpacing": -3,
-     "align": "left",
-     "fill": "#FFC42E",
-     "strokes": [
-      {
-       "color": "#2C1001",
-       "width": 13
-      }
-     ],
-     "rotate": 0,
-     "fit": true,
-     "x": 44,
-     "y": 316,
-     "w": 640,
-     "h": 190,
-     "size": 150,
-     "shadow": {
-      "color": "#2C1001",
-      "x": 0,
-      "y": 9,
-      "blur": 0
-     },
-     "line": {
-      "style": "hook",
-      "color": "#E5342B",
-      "width": 30,
-      "curve": 12,
-      "dy": 10
-     }
-    },
-    "主標": {
-     "font": "soft",
-     "weight": 900,
-     "lineHeight": 1,
-     "letterSpacing": -3,
-     "align": "left",
      "fill": "#FFFFFF",
-     "strokes": [
-      {
-       "color": "#2C1001",
-       "width": 13
+     "strokes": [],
+     "box": {
+      "color": "#E0453A",
+      "radius": 4,
+      "border": {
+       "color": "#2A1F17",
+       "width": 3
       }
-     ],
+     },
      "rotate": 0,
-     "fit": true,
-     "x": 44,
-     "y": 126,
-     "w": 640,
-     "h": 190,
-     "size": 176,
-     "shadow": {
-      "color": "#2C1001",
-      "x": 0,
-      "y": 9,
-      "blur": 0
-     }
+     "fit": true
     },
     "小標": {
-     "font": "soft",
-     "weight": 900,
+     "x": 288,
+     "y": 496,
+     "w": 360,
+     "h": 48,
+     "font": "title",
+     "weight": 800,
+     "size": 34,
      "lineHeight": 1,
-     "letterSpacing": 0,
+     "letterSpacing": 1,
      "align": "left",
      "fill": "#FFFFFF",
      "strokes": [
       {
-       "color": "#2C1001",
-       "width": 8
+       "color": "#2A1F17",
+       "width": 5
       }
      ],
+     "shadow": {
+      "color": "rgba(0,0,0,0.5)",
+      "x": 2,
+      "y": 3,
+      "blur": 6
+     },
      "rotate": 0,
-     "fit": true,
-     "x": 48,
-     "y": 56,
-     "w": 520,
-     "h": 62,
-     "size": 48
+     "fit": true
     },
-    "標籤": {
-     "font": "soft",
+    "問句": {
+     "x": 70,
+     "y": 552,
+     "w": 580,
+     "h": 106,
+     "font": "title",
      "weight": 900,
+     "size": 96,
      "lineHeight": 1,
-     "letterSpacing": 0,
-     "align": "center",
-     "fill": "#2C1001",
-     "strokes": [],
+     "letterSpacing": 3,
+     "align": "left",
+     "fill": "#F2B632",
+     "strokes": [
+      {
+       "color": "#2A1F17",
+       "width": 9
+      }
+     ],
+     "shadow": {
+      "color": "rgba(0,0,0,0.55)",
+      "x": 3,
+      "y": 6,
+      "blur": 10
+     },
      "rotate": 0,
+     "fit": true
+    },
+    "對話": {
+     "font": "title",
+     "weight": 900,
+     "lineHeight": 1.1,
+     "letterSpacing": 1,
+     "align": "center",
+     "fill": "#2A1F17",
+     "strokes": [],
+     "rotate": -3,
      "fit": true,
-     "x": 52,
-     "y": 590,
-     "w": 440,
-     "h": 66,
+     "x": 670,
+     "y": 250,
+     "w": 244,
+     "h": 82,
      "size": 44,
      "box": {
-      "color": "#FFC42E",
-      "shape": "pill",
-      "radius": 0
+      "color": "#FFF6E3",
+      "shape": "bubble",
+      "radius": 22,
+      "border": {
+       "color": "#2A1F17",
+       "width": 5
+      },
+      "tail": {
+       "x": 112,
+       "y": 118
+      }
      }
     }
    },
+   "extra": [
+    {
+     "id": "標籤",
+     "text": "標籤"
+    },
+    {
+     "id": "對話",
+     "text": "對話寫這裡"
+    }
+   ],
    "css": "",
    "images": [
     {
@@ -602,7 +356,7 @@
     }
    ],
    "hide": [],
-   "preview": "./assets/thumbnail-css/preview-big.jpg"
+   "preview": "./assets/thumbnail-css/preview-event.jpg"
   }
  ],
  "colors": [

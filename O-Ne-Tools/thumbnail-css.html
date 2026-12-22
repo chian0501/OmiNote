@@ -491,7 +491,7 @@ $('aino').onclick=()=>{$('previewCss').textContent='';$('aiact').hidden=true;$('
 /* ---------- 模板：內建的在 thumbnail-css-templates-v1.json，AI 做出新效果就加一筆在那裡 ---------- */
 const TA='/* 模板開始 */',TB='/* 模板結束 */',STY=['x','y','w','h','font','weight','size','lineHeight','letterSpacing','align','fill','strokes','shadow','box','rotate','stretch','skew','fit','opacity','hot','fat','line','ticks'];
 let TPL={layouts:[],colors:[],edges:[]},mine=[];
-let baseCss='',baseIds=[];
+let baseCss='',baseIds=[],baseTxt=[];
 const noTpl=c=>{const a=(c||'').indexOf(TA),b=(c||'').indexOf(TB);return (a>=0&&b>a?c.slice(0,a)+c.slice(b+TB.length):c||'').trim()};
 function breakLines(t,two){if(two){if(t.includes('\n'))return t;if(/\S\s+\S/.test(t))return t.replace(/\s+/,'\n');return t.replace(/([！？，。])(?=.)/,'$1\n')}return t.replace(/([！？，。])\n/g,'$1').replace(/\n/g,' ')}
 function changed(m){tidy();$('css').value=cfg.css||'';live();list();inspector();msg(m)}
@@ -512,15 +512,21 @@ function putPics(images,order){
   const pos=id=>{const i=order.indexOf(id);return i<0?order.length:i},txt=keep.filter(l=>l.type==='text').sort((a,b)=>pos(a.id)-pos(b.id)),own=keep.filter(l=>l.type!=='text');
   const mk=q=>{const{above,...l}=clone(q);return{type:'image',...l}};
   cfg.layers=[...images.filter(q=>!q.above).map(mk),...own,...txt,...images.filter(q=>q.above).map(mk)];delete cfg.home}
+/* 模板自己多帶的字層（例如對話框）：換到沒有它的模板時，沒改過字就收走，改過就先藏起來 */
+const EXTRA_BLANK='對話寫這裡';
+function extras(want=[]){const sel=cfg.layers[cur]?.id;
+  for(const q of TPL.layouts.flatMap(t=>t.extra||[])){const i=cfg.layers.findIndex(l=>l.id===q.id&&l.type==='text');if(i<0||baseTxt.includes(q.id)||want.some(w=>w.id===q.id))continue;if([q.text,EXTRA_BLANK].includes(cfg.layers[i].text))cfg.layers.splice(i,1);else cfg.layers[i].visible=false}
+  for(const q of want){if(cfg.layers.some(l=>l.id===q.id))continue;const at=cfg.layers.findLastIndex(l=>l.type==='text')+1;cfg.layers.splice(at,0,{id:q.id,type:'text',text:cfg.layers.some(l=>l.type==='text'&&flat(l.text)===flat(q.text))?EXTRA_BLANK:q.text})}
+  cur=cfg.layers.findIndex(l=>l.id===sel)}
 /* 這版本來就是京都款：回到它自己的排法，字留著 */
 /* 「字再胖一圈」和往內縮的字距是給數字用的，中文筆畫多，套上去會糊在一起 */
 function easeCJK(l){if(l.type!=='text'||!/[\u3040-\u30ff\u3400-\u9fff]/.test(l.text||''))return;const q=l.strokes?.[0];if(q&&l.fill&&q.color.toLowerCase()===l.fill.toLowerCase())l.strokes=l.strokes.slice(1);if((l.letterSpacing||0)<-4)l.letterSpacing=0}
-async function kyotoBack(){const d=await loadDefault();if(!d.layers.length)return;push();
-  if(withPics()){let past=false;putPics(d.layers.filter(l=>{if(l.type==='text'){past=true;return false}l.above=past;return true}),d.layers.filter(l=>l.type==='text').map(l=>l.id))}
+async function kyotoBack(){const d=await loadDefault();if(!d.layers.length)return;push();extras();const sel=cfg.layers[cur]?.id;
+  if(withPics()){let past=false;putPics(d.layers.filter(l=>{if(l.type==='text'){past=true;return false}l.above=past;return true}),d.layers.filter(l=>l.type==='text').map(l=>l.id));cur=cfg.layers.findIndex(l=>l.id===sel)}
   for(const l of cfg.layers){const q=d.layers.find(x=>x.id===l.id);if(!q)continue;if(l.type==='text'){STY.forEach(k=>delete l[k]);const{text,...st}=clone(q);Object.assign(l,st);delete l.visible;easeCJK(l)}else Object.assign(l,{x:q.x,y:q.y,w:q.w,h:q.h})}
   delete cfg.home;cfg.css=d.css;changed('已回到京都款的排法，字沒有動')}
-function applyLayout(t){if(/^(kyoto|blank)/.test(ver)&&t.name==='京都款'&&!mine.includes(t))return kyotoBack();const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(!hit.length){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
-  const pics=withPics()&&t.images?.length;push();placeParts(pics?{...t,pics:null}:t);if(pics)putPics(t.images,Object.keys(t.layers));
+function applyLayout(t){if(/^(kyoto|blank)/.test(ver)&&t.name==='京都款'&&!mine.includes(t))return kyotoBack();if(!cfg.layers.some(l=>l.type==='text'&&t.layers[l.id])){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
+  const pics=withPics()&&t.images?.length;push();placeParts(pics?{...t,pics:null}:t);extras(t.extra);const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(pics){const sel=cfg.layers[cur]?.id;putPics(t.images,Object.keys(t.layers));cur=cfg.layers.findIndex(l=>l.id===sel)}
   for(const l of hit){STY.forEach(k=>delete l[k]);Object.assign(l,clone(t.layers[l.id]));delete l.visible;if(pics&&t.hide?.includes(l.id))l.visible=false;
     if(l.hot?.pick){l.hot.text=l.hot.pick.find(w=>(l.text||'').includes(w))||(/\d+/.exec(l.text||'')||[''])[0];delete l.hot.pick}if(l.id==='主標'&&'twoLines' in t)l.text=breakLines(l.text||'',t.twoLines);easeCJK(l)}
   const css=pics&&t.imagesCss!=null?t.imagesCss:t.css,own=noTpl(cfg.css);const plain=[t.css,t.imagesCss].concat(TPL.layouts.flatMap(x=>[x.css,x.imagesCss])).some(c=>c&&c.trim()===own)||own===baseCss;
@@ -560,7 +566,7 @@ function drawMine(){const m=$('tMine');m.textContent='';if(!mine.length){m.textC
 $('tplsave').onclick=async()=>{const name=$('tplname').value.trim();if(!name){msg('先幫模板取個名字');$('tplname').focus();return}
   const t={name,layers:{},css:(cfg.css||'').replace(TA,'').replace(TB,'').trim(),twoLines:!!cfg.layers.find(l=>l.id==='主標')?.text?.includes('\n')};for(const l of cfg.layers)if(l.type==='text'){const o={};STY.forEach(k=>{if(l[k]!==undefined)o[k]=clone(l[k])});t.layers[l.id]=o}
   t.images=cfg.layers.filter(l=>l.type==='image').map(l=>{const q=clone(l);q.src=srcOf(q.src);delete q.type;return q});t.imagesCss=t.css;{let p=false;const up={};cfg.layers.forEach(l=>{if(l.type==='text')p=true;else up[l.id]=p});t.images.forEach(q=>{if(up[q.id])q.above=true})}t.hide=cfg.layers.filter(l=>l.type==='text'&&l.visible===false).map(l=>l.id);
-  t.textSet=textSet()||'std';if(cfg.home){t.pics={};for(const l of cfg.layers)if(cfg.home[l.id])t.pics[l.id]={x:l.x,y:l.y,w:l.w,h:l.h}}
+  t.extra=cfg.layers.filter(l=>l.type==='text'&&!baseTxt.includes(l.id)).map(l=>({id:l.id,text:l.text}));t.textSet=textSet()||'std';if(cfg.home){t.pics={};for(const l of cfg.layers)if(cfg.home[l.id])t.pics[l.id]={x:l.x,y:l.y,w:l.w,h:l.h}}
   mine=mine.filter(x=>x.name!==name);mine.push(t);await store(JSON.stringify(mine),KEY+'-tpl');$('tplname').value='';drawMine();msg('已存成模板「'+name+'」')};
 async function bootTpl(){try{TPL=await (await fetch('./thumbnail-css-templates-v1.json')).json()}catch(e){$('tLayout').textContent='讀不到模板檔'}
   TPL.layouts.forEach(t=>$('tLayout').append(tbtn(t)));TPL.colors.forEach(t=>$('tColor').append(btn(t.name,()=>applyColor(t))));TPL.edges.forEach(t=>$('tEdge').append(btn(t.name,()=>applyEdge(t))));
@@ -606,7 +612,7 @@ async function openVer(id){ver=id;$('ver').value=id;layoutBtns();let saved=null;
   /* 弧線早期預設帶外框，舊存檔清一次；之後自己在右邊加的不動 */
   try{const q=KEY+'-line-'+id;if(!localStorage.getItem(q)){cfg.layers.forEach(l=>{if(l.line)delete l.line.edge});localStorage.setItem(q,'1')}const z=KEY+'-cjk-'+id;if(!localStorage.getItem(z)){cfg.layers.forEach(easeCJK);localStorage.setItem(z,'1')}}catch(e){}
   tidy();cur=-1;hist=[];$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';
-  loadDefault().then(d=>{baseCss=noTpl(d.css);baseIds=d.layers.filter(l=>l.type==='image').map(l=>l.id)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
+  loadDefault().then(d=>{baseCss=noTpl(d.css);baseIds=d.layers.filter(l=>l.type==='image').map(l=>l.id);baseTxt=d.layers.filter(l=>l.type==='text').map(l=>l.id)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
 $('ver').onchange=async()=>{const s=$('ver'),id=s.value;s.disabled=true;try{clearTimeout(cssT);if(keepT||hist.length){clearTimeout(keepT);keepT=0;await store(JSON.stringify(cfg),vkey())}await openVer(id)}finally{s.disabled=false}};
 async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=$('swap').hidden=!su.home;if(su.home){const j=document.createElement('script');j.src='./thumbnail-swap-v1.js?v=100';j.onload=()=>ONEThumbSwap('#swap a','one-thumb-css','one-thumb-frame');document.head.append(j)}$('ver').parentNode.hidden=VERS.length<2;
   VERS.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('ver').append(o)});
