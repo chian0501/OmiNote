@@ -46,6 +46,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 #css,#aiask{width:100%;min-height:120px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
 #aiask{min-height:64px;font-family:inherit;font-size:16px}
 #aiout{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;max-height:240px;overflow:auto;display:none}
+.ck{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.ck input{width:20px;height:20px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tgrid button{height:auto;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center}.tgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;display:block}
 .rowb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;align-self:start}
 #layers{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:8px}
@@ -107,12 +109,13 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
     <div class="card" id="tplcard">
       <h2>套用模板</h2>
       <p>按一下就換字的位置、大小、描邊和顏色，不喜歡按「復原」。</p>
-      <h3>版面</h3><div class="rowb" id="tLayout"></div>
+      <h3>版面</h3><label class="ck"><input type="checkbox" id="tpics" checked> 連模板的圖一起換（底圖、人物、筆刷）</label>
+      <div class="tgrid" id="tLayout"></div>
       <h3>配色</h3><div class="rowb" id="tColor"></div>
       <h3>字邊粗細</h3><div class="rowb" id="tEdge"></div>
       <h3>我的模板</h3><div class="rowb" id="tMine"></div>
       <div class="rowb"><input id="tplname" maxlength="20" placeholder="模板名稱" aria-label="模板名稱"><button id="tplsave">把現在的樣子存成模板</button></div>
-      <p>模板做不到的效果再請 AI 寫進設定檔，匯入後按上面這顆，下次就能直接套。我的模板只記在這台的瀏覽器。</p>
+      <p>模板做不到的效果再請 AI 寫進設定檔，匯入後按上面這顆，下次就能直接套。我的模板會連現在的圖一起存，只記在這台的瀏覽器；要給別人或別台用，請存專案 ZIP。</p>
     </div>
     <div class="card">
       <h2>自訂 CSS</h2>
@@ -287,7 +290,7 @@ function adopt(doc,missing=[]){
   const bad=CORE.check(doc).errors;if(bad.length)throw new Error(bad.join('\n'));
   const n=CORE.unwrap(doc,cfg);
   push();cfg=n;return done(missing)}
-function done(missing=[]){cur=-1;$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';live();list();inspector();
+function done(missing=[]){picsMode();cur=-1;$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';live();list();inspector();
   const w=CORE.check(cfg).warnings.concat(missing.map(x=>'找不到圖片「'+x+'」'));return w.length?'。提醒：'+w.join(' '):''}
 function readAI(t){t=t.trim();const f=/```(?:json)?\s*([\s\S]*?)```/.exec(t);if(f)t=f[1].trim();else{const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>0&&b>a)t=t.slice(a,b+1)}
   try{return JSON.parse(t)}catch(e){throw new Error('這段不是完整的 JSON，可能沒複製完整。請 AI 只回 JSON 再貼一次。')}}
@@ -308,7 +311,7 @@ $('file').onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!
   if(cur>=0&&cfg.layers[cur].type==='image'&&fl.length===1){cfg.layers[cur].src=pics[fl[0].name];cfg.layers[cur].file=fl[0].name}
   else for(const [name,u] of Object.entries(pics)){const im=await loadI(u);const w=Math.min(im.naturalWidth,cfg.canvas.w);let id=name.replace(/\.\w+$/,''),k=2;while(cfg.layers.some(l=>l.id===id))id=name.replace(/\.\w+$/,'')+k++;
     cfg.layers.splice(Math.max(1,cfg.layers.length-1),0,{id,type:'image',src:u,file:name,x:0,y:0,w,h:Math.round(w*im.naturalHeight/im.naturalWidth)})}
-  live();list();inspector();msg('已匯入 '+fl.map(f=>f.name).join('、'))};
+  live();list();inspector();picsMode();msg('已匯入 '+fl.map(f=>f.name).join('、')+'。之後套模板會留著你的圖，要用模板的圖再勾「連模板的圖一起換」。')};
 const AIASK='這是 O-Ne 縮圖手調台的設定檔。請照最前面「說明」的格式，把我說的地方改好，只回一份 patch JSON，不要加其他文字。\n我要改的是：（在這裡寫想改什麼）\n\n';
 $('copy').onclick=async()=>{const t=AIASK+JSON.stringify(CORE.wrap(cfg),null,2);try{await navigator.clipboard.writeText(t);msg('已複製。貼給 AI，把「我要改的是」那行寫好就能送出。')}catch(e){$('derr').textContent='';$('dhint').textContent='瀏覽器不讓網頁自動複製，請整段選起來複製：';$('dtx').value=t;$('dlg').showModal();$('dtx').select()}};
 $('paste').onclick=()=>{$('derr').textContent='';$('dhint').textContent='把 AI 回的內容整段貼進來，再按「套用」：';$('dtx').value='';$('dlg').showModal();$('dtx').focus()};
@@ -378,9 +381,10 @@ ${cfg.css||'（沒有）'}
 $('aiok').onclick=()=>{push();cfg.css=((cfg.css||'')+'\n/* AI：'+$('aiask').value.trim().replace(/\*\//g,'')+' */\n'+aiCss).trim();$('css').value=cfg.css;$('previewCss').textContent='';$('aiact').hidden=true;$('aistat').textContent='已加進自訂 CSS';live()};
 $('aino').onclick=()=>{$('previewCss').textContent='';$('aiact').hidden=true;$('aiout').style.display='none';$('aistat').textContent='沒有套用';fitAll(thumb)};
 
-/* ---------- 模板：內建的在 templates.json，AI 做出新效果就加一筆在那裡 ---------- */
+/* ---------- 模板：內建的在 thumbnail-css-templates-v1.json，AI 做出新效果就加一筆在那裡 ---------- */
 const TA='/* 模板開始 */',TB='/* 模板結束 */',STY=['x','y','w','h','font','weight','size','lineHeight','letterSpacing','align','fill','strokes','shadow','box','rotate','fit','opacity','hot'];
 let TPL={layouts:[],colors:[],edges:[]},mine=[];
+let baseCss='';
 const noTpl=c=>{const a=(c||'').indexOf(TA),b=(c||'').indexOf(TB);return (a>=0&&b>a?c.slice(0,a)+c.slice(b+TB.length):c||'').trim()};
 function breakLines(t,two){if(two){if(t.includes('\n'))return t;if(/\S\s+\S/.test(t))return t.replace(/\s+/,'\n');return t.replace(/([！？，。])(?=.)/,'$1\n')}return t.replace(/([！？，。])\n/g,'$1').replace(/\n/g,' ')}
 function changed(m){$('css').value=cfg.css||'';live();list();inspector();msg(m)}
@@ -392,38 +396,56 @@ function placeParts(t){
   for(const l of cfg.layers){const q=t.pics?t.pics[l.id]:cfg.home?.[l.id];if(q)Object.assign(l,clone(q))}
   if(!t.pics)delete cfg.home;
   const now=textSet(),to=TPL.texts?.[ver]?.[t.textSet||'std'];if(now&&to)for(const k of TXT){const l=cfg.layers.find(x=>x.id===k);if(l)l.text=to[k]}}
-/* 京都原版按「京都款」：回到原圖的排法，字留著 */
-async function kyotoBack(){const d=await loadDefault();if(!d.layers.length)return;push();for(const l of cfg.layers){const q=d.layers.find(x=>x.id===l.id);if(!q)continue;if(l.type==='text'){STY.forEach(k=>delete l[k]);const{text,...st}=clone(q);Object.assign(l,st)}else Object.assign(l,{x:q.x,y:q.y,w:q.w,h:q.h})}
-  delete cfg.home;cfg.css=d.css;$('css').value=cfg.css;live();list();inspector();msg('已回到京都原圖的排法，字沒有動')}
-function applyLayout(t){if(isKyoto()&&t.textSet==='kyoto')return kyotoBack();const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(!hit.length){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
-  push();placeParts(t);for(const l of hit){STY.forEach(k=>delete l[k]);Object.assign(l,clone(t.layers[l.id]));if(l.hot?.pick){l.hot.text=l.hot.pick.find(w=>(l.text||'').includes(w))||'';delete l.hot.pick}if(l.id==='主標'&&'twoLines' in t)l.text=breakLines(l.text||'',t.twoLines)}
-  const own=noTpl(cfg.css);cfg.css=[own,t.css&&own!==t.css.trim()?TA+'\n'+t.css+'\n'+TB:''].filter(Boolean).join('\n');changed('已套用「'+t.name+'」')}
+/* 換上模板的圖：同名圖層換掉，別的模板帶來的收走，自己另外加的圖留著 */
+const withPics=()=>$('tpics').checked;
+const tplImgs=()=>TPL.layouts.concat(mine).flatMap(t=>t.images||[]);
+const ownPic=l=>/^data:/.test(srcOf(l.src))&&!tplImgs().some(q=>q.src===l.src);
+function putPics(images,order){
+  const known=new Set(tplImgs().concat(images).map(q=>q.id)),keep=cfg.layers.filter(l=>l.type==='text'||!known.has(l.id));
+  const pos=id=>{const i=order.indexOf(id);return i<0?order.length:i},txt=keep.filter(l=>l.type==='text').sort((a,b)=>pos(a.id)-pos(b.id)),own=keep.filter(l=>l.type!=='text');
+  const mk=q=>{const{above,...l}=clone(q);return{type:'image',...l}};
+  cfg.layers=[...images.filter(q=>!q.above).map(mk),...own,...txt,...images.filter(q=>q.above).map(mk)];delete cfg.home}
+/* 這版本來就是京都款：回到它自己的排法，字留著 */
+async function kyotoBack(){const d=await loadDefault();if(!d.layers.length)return;push();
+  if(withPics()){let past=false;putPics(d.layers.filter(l=>{if(l.type==='text'){past=true;return false}l.above=past;return true}),d.layers.filter(l=>l.type==='text').map(l=>l.id))}
+  for(const l of cfg.layers){const q=d.layers.find(x=>x.id===l.id);if(!q)continue;if(l.type==='text'){STY.forEach(k=>delete l[k]);const{text,...st}=clone(q);Object.assign(l,st);delete l.visible}else Object.assign(l,{x:q.x,y:q.y,w:q.w,h:q.h})}
+  delete cfg.home;cfg.css=d.css;changed('已回到京都款的排法，字沒有動')}
+function applyLayout(t){if(/^(kyoto|blank)/.test(ver)&&t.textSet==='kyoto'&&!mine.includes(t))return kyotoBack();const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(!hit.length){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
+  const pics=withPics()&&t.images?.length;push();placeParts(pics?{...t,pics:null}:t);if(pics)putPics(t.images,Object.keys(t.layers));
+  for(const l of hit){STY.forEach(k=>delete l[k]);Object.assign(l,clone(t.layers[l.id]));delete l.visible;if(pics&&t.hide?.includes(l.id))l.visible=false;
+    if(l.hot?.pick){l.hot.text=l.hot.pick.find(w=>(l.text||'').includes(w))||(/\d+/.exec(l.text||'')||[''])[0];delete l.hot.pick}if(l.id==='主標'&&'twoLines' in t)l.text=breakLines(l.text||'',t.twoLines)}
+  const css=pics&&t.imagesCss!=null?t.imagesCss:t.css,own=noTpl(cfg.css);const plain=[t.css,t.imagesCss].concat(TPL.layouts.flatMap(x=>[x.css,x.imagesCss])).some(c=>c&&c.trim()===own)||own===baseCss;
+  cfg.css=[plain?'':own,css?TA+'\n'+css+'\n'+TB:''].filter(Boolean).join('\n');changed('已套用「'+t.name+'」'+(pics?'，圖也一起換了':''))}
 function applyColor(t){push();for(const l of cfg.layers){const c=l.type==='text'&&t.layers[l.id];if(!c)continue;if(l.id==='標籤'||!l.box)l.fill=c.fill;if(c.box&&l.box)l.box.color=c.box}changed('已套用配色「'+t.name+'」')}
 function applyEdge(t){push();for(const l of cfg.layers)if(l.type==='text'&&t.layers[l.id]&&l.strokes?.[0])l.strokes[0].width=t.layers[l.id];changed('字邊改成「'+t.name+'」')}
 function btn(t,f,ti){const b=document.createElement('button');b.textContent=t;if(ti)b.title=ti;b.onclick=f;return b}
+function tbtn(t){const b=btn(t.name,()=>applyLayout(t),t.note);b.dataset.name=t.name;if(t.preview){const i=new Image();i.src=t.preview;i.alt='';i.loading='lazy';b.prepend(i)}return b}
 function drawMine(){const m=$('tMine');m.textContent='';if(!mine.length){m.textContent='還沒有，調好喜歡的樣子就能存一個。';return}
   mine.forEach((t,i)=>{const g=document.createElement('span');g.className='mine';const x=btn('刪',async()=>{if(x.dataset.sure){mine.splice(i,1);await store(JSON.stringify(mine),KEY+'-tpl');drawMine();msg('已刪掉模板「'+t.name+'」')}else{x.dataset.sure=1;x.textContent='確定刪'}});g.append(btn(t.name,()=>applyLayout(t)),x);m.append(g)})}
 $('tplsave').onclick=async()=>{const name=$('tplname').value.trim();if(!name){msg('先幫模板取個名字');$('tplname').focus();return}
   const t={name,layers:{},css:(cfg.css||'').replace(TA,'').replace(TB,'').trim(),twoLines:!!cfg.layers.find(l=>l.id==='主標')?.text?.includes('\n')};for(const l of cfg.layers)if(l.type==='text'){const o={};STY.forEach(k=>{if(l[k]!==undefined)o[k]=clone(l[k])});t.layers[l.id]=o}
+  t.images=cfg.layers.filter(l=>l.type==='image').map(l=>{const q=clone(l);q.src=srcOf(q.src);delete q.type;return q});t.imagesCss=t.css;{let p=false;const up={};cfg.layers.forEach(l=>{if(l.type==='text')p=true;else up[l.id]=p});t.images.forEach(q=>{if(up[q.id])q.above=true})}t.hide=cfg.layers.filter(l=>l.type==='text'&&l.visible===false).map(l=>l.id);
   t.textSet=textSet()||'std';if(cfg.home){t.pics={};for(const l of cfg.layers)if(cfg.home[l.id])t.pics[l.id]={x:l.x,y:l.y,w:l.w,h:l.h}}
   mine=mine.filter(x=>x.name!==name);mine.push(t);await store(JSON.stringify(mine),KEY+'-tpl');$('tplname').value='';drawMine();msg('已存成模板「'+name+'」')};
 async function bootTpl(){try{TPL=await (await fetch('./thumbnail-css-templates-v1.json')).json()}catch(e){$('tLayout').textContent='讀不到模板檔'}
-  TPL.layouts.forEach(t=>$('tLayout').append(btn(t.name,()=>applyLayout(t),t.note)));TPL.colors.forEach(t=>$('tColor').append(btn(t.name,()=>applyColor(t))));TPL.edges.forEach(t=>$('tEdge').append(btn(t.name,()=>applyEdge(t))));
-  try{mine=JSON.parse((await idbGet(KEY+'-tpl'))||localStorage.getItem(KEY+'-tpl')||'[]')}catch(e){mine=[]}drawMine();layoutBtns()}
+  TPL.layouts.forEach(t=>$('tLayout').append(tbtn(t)));TPL.colors.forEach(t=>$('tColor').append(btn(t.name,()=>applyColor(t))));TPL.edges.forEach(t=>$('tEdge').append(btn(t.name,()=>applyEdge(t))));
+  try{mine=JSON.parse((await idbGet(KEY+'-tpl'))||localStorage.getItem(KEY+'-tpl')||'[]')}catch(e){mine=[]}drawMine();picsMode()}
 
 /* ---------- 開頁 ---------- */
 async function loadDefault(){try{return await (await fetch(VERS.find(v=>v[0]===ver)[2])).json()}catch(e){msg('讀不到預設設定檔');return {canvas:{w:1280,h:720},layers:[]}}}
 $('reset').onclick=async()=>{push();cfg=await loadDefault();cur=-1;$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';live();list();inspector();msg('回到預設版了，按「復原」可以回去剛剛的。')};
-/* 其他版面是照人物在右邊的圖排的，套在京都版上會蓋到臉，所以只留京都款 */
-const isKyoto=()=>/^kyoto/.test(ver);
-function layoutBtns(){[...$('tLayout').children].forEach(b=>{b.style.display=isKyoto()&&b.textContent!=='京都款'?'none':''})}
+/* 不換圖時，其他版面是照人物在右邊的圖排的，套在京都版上會蓋到臉，所以只留京都款 */
+function layoutBtns(){[...$('tLayout').children].forEach(b=>{b.style.display=/^kyoto/.test(ver)&&!withPics()&&b.dataset.name!=='京都款'?'none':''})}
+$('tpics').onchange=layoutBtns;
+/* 換過自己的圖就先不讓模板蓋掉 */
+function picsMode(){if(!cfg)return;const own=cfg.layers.some(l=>l.type==='image'&&ownPic(l));$('tpics').checked=!own;layoutBtns();return own}
 async function openVer(id){ver=id;$('ver').value=id;layoutBtns();let saved=null;const key=vkey();
   try{saved=JSON.parse((await idbGet(key))||'null')}catch(e){}
   if(!saved){try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}}
   if(saved&&saved.layers){cfg=saved;msg('接著你上次調到的「'+VERS.find(v=>v[0]===id)[1]+'」。要重來可以按「回到預設版」。')}
   else{msg('');cfg=await loadDefault()}
   cur=-1;hist=[];$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';
-  list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
+  loadDefault().then(d=>{baseCss=noTpl(d.css)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
 $('ver').onchange=async()=>{const s=$('ver'),id=s.value;s.disabled=true;try{clearTimeout(cssT);if(keepT||hist.length){clearTimeout(keepT);keepT=0;await store(JSON.stringify(cfg),vkey())}await openVer(id)}finally{s.disabled=false}};
 async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=!su.home;$('ver').parentNode.hidden=VERS.length<2;
   VERS.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('ver').append(o)});

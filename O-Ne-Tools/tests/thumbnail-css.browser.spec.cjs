@@ -64,3 +64,34 @@ test('複製給 AI 的內容帶說明；手機寬不溢出；首頁進得來', a
   await page.locator('[data-tool-id="thumbnail-frame"] a', { hasText: '縮圖手調台' }).click();
   await expect(page.locator('h1')).toHaveText('O-Ne 縮圖手調台');
 });
+
+test('模板帶著自己的圖；換過自己的圖就不蓋掉；我的模板連圖一起存', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const order = () => page.$$eval('#thumb .layer', els => els.map(d => d.dataset.name));
+  const person = () => page.$eval('#thumb [data-name="人物"]', d => ({ x: d.offsetLeft, src: d.querySelector('img').getAttribute('src').slice(0, 40) }));
+  const layout = n => page.click(`#tLayout [data-name="${n}"]`);
+  await expect(page.locator('#tLayout button img')).toHaveCount(5);
+  await expect(page.locator('#tpics')).toBeChecked();
+  const first = await person();
+  await layout('上下橫排');
+  await expect.poll(async () => (await person()).x).not.toBe(first.x);
+  expect(await order()).not.toContain('筆刷');
+  expect((await order()).at(-1)).toBe('品牌框');
+  await layout('京都款');
+  await expect.poll(order).toEqual(['底圖', '人物', '筆刷', '問句', '主標', '小標', '品牌框']);
+  expect(await person()).toEqual(first);
+
+  const doc = [{ op: 'update', layerId: '人物', set: { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' } }];
+  await paste(page, JSON.stringify(doc));
+  await expect(page.locator('#tpics')).not.toBeChecked();
+  await layout('上下橫排');
+  expect((await person()).src).toMatch(/^data:/);
+  await page.fill('#tplname', '我的版'); await page.click('#tplsave');
+  await page.check('#tpics'); await layout('京都款');
+  await expect.poll(async () => (await person()).src).not.toMatch(/^data:/);
+  await page.reload();
+  await expect(page.locator('#tpics')).toBeChecked();
+  await page.locator('#tMine button', { hasText: '我的版' }).click();
+  await expect.poll(async () => (await person()).src).toMatch(/^data:/);
+  expect(errors).toEqual([]);
+});

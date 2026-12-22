@@ -95,12 +95,18 @@ o.close()`;
   for (const v of setup.versions) {
     const cfg = JSON.parse(read(v.file));
     assert.deepEqual(C.check(cfg).errors, []);
-    for (const l of cfg.layers) if (l.type === 'image') { assert(fs.existsSync(path.join(root, l.src)), l.src); assert.notEqual(l.id, '人物', '公開頁不放人物照片'); }
+    for (const l of cfg.layers) if (l.type === 'image') { assert(fs.existsSync(path.join(root, l.src)), l.src); if (l.id === '人物') assert.match(l.src, /person-here\.png$/, '公開頁不放人物照片'); }
   }
   const tpl = JSON.parse(read('thumbnail-css-templates-v1.json'));
   for (const t of tpl.layouts) for (const [id, st] of Object.entries(t.layers)) {
     const s = clone(st); if (s.hot) { delete s.hot.pick; s.hot.text = s.hot.text || ''; }
     assert.deepEqual(C.check({ canvas: { w: 1280, h: 720 }, layers: [{ id, type: 'text', text: '字', ...s }] }).errors, [], t.name);
+  }
+  for (const t of tpl.layouts) {
+    assert(fs.existsSync(path.join(root, t.preview)), t.preview);
+    const layers = t.images.map(({ above, ...q }) => ({ type: 'image', ...q }));
+    assert.deepEqual(C.check({ canvas: { w: 1280, h: 720 }, layers }).errors, [], t.name);
+    for (const l of layers) { assert(fs.existsSync(path.join(root, l.src)), l.src); if (l.id === '人物') assert.match(l.src, /person-here\.png$/, '公開頁不放人物照片'); }
   }
   const registry = JSON.parse(read('one-tools-registry-v1.json'));
   const companion = registry.tools.find(t => t.id === 'thumbnail-frame').guide.companions[0];

@@ -1,11 +1,44 @@
 {
- "說明": "縮圖手調台的內建模板。layouts 換版面與字樣（文字不動），colors 只換顏色，edges 只換字邊粗細（px）。新效果做好就在 layouts 加一筆：name、note、twoLines（主標要不要分兩行）、layers（用圖層名對應樣式）、css（特效，選填）。 hot 是重點字（text、color、scale；模板裡用 pick 列候選字）。pics 會連圖一起搬。texts 是各文案版本怎麼分到四個字層。",
+ "說明": "縮圖手調台的內建模板。layouts 換版面，colors 只換顏色，edges 只換字邊粗細（px）。新效果做好就在 layouts 加一筆：name、note、preview（按鈕上的小圖）、twoLines（主標要不要分兩行）、layers（圖層名對應字樣，順序就是上下順序）、css（特效）、images（模板帶的圖，欄位同圖片層，above:true 是蓋在字上面）、imagesCss（連圖一起換時改用這份 css）、hide（連圖一起換時要藏的字層）。hot 是重點字，pick 列候選字。pics 是不換圖時，原本的圖要搬到哪。texts 是各文案版本怎麼分到四個字層。",
  "layouts": [
   {
    "name": "京都款",
    "note": "大金字疊奶油白第二行，重點字變色",
    "css": "[data-name=\"主標\"] .tx,[data-name=\"問句\"] .tx{transform:skewX(-6deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx,[data-name=\"小標\"] .tx{position:relative}\n[data-name=\"問句\"] .tx::after{content:\"\";position:absolute;left:26%;bottom:-20px;width:74%;height:22px;background:#1FA59A;clip-path:polygon(0 30%,30% 10%,70% 0,100% 20%,72% 50%,34% 75%,2% 100%)}\n[data-name=\"小標\"] .tx::before,[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:12%;width:6px;height:76%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name=\"小標\"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name=\"小標\"] .tx::after{right:-26px;transform:rotate(36deg)}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}",
    "layers": {
+    "問句": {
+     "font": "soft",
+     "weight": 900,
+     "lineHeight": 1,
+     "letterSpacing": 4,
+     "align": "left",
+     "fill": "#FBECD2",
+     "strokes": [
+      {
+       "color": "#2C1001",
+       "width": 10
+      },
+      {
+       "color": "#519BDD",
+       "width": 4
+      }
+     ],
+     "rotate": -5.25,
+     "fit": true,
+     "x": 96,
+     "y": 200,
+     "w": 690,
+     "h": 130,
+     "size": 112,
+     "hot": {
+      "pick": [
+       "積水",
+       "走"
+      ],
+      "color": "#F44D29",
+      "scale": 1.2
+     }
+    },
     "主標": {
      "font": "soft",
      "weight": 900,
@@ -39,39 +72,6 @@
       "color": "#FDB21C",
       "scale": 0.67,
       "edge": 0.58
-     }
-    },
-    "問句": {
-     "font": "soft",
-     "weight": 900,
-     "lineHeight": 1,
-     "letterSpacing": 4,
-     "align": "left",
-     "fill": "#FBECD2",
-     "strokes": [
-      {
-       "color": "#2C1001",
-       "width": 10
-      },
-      {
-       "color": "#519BDD",
-       "width": 4
-      }
-     ],
-     "rotate": -5.25,
-     "fit": true,
-     "x": 96,
-     "y": 200,
-     "w": 690,
-     "h": 130,
-     "size": 112,
-     "hot": {
-      "pick": [
-       "積水",
-       "走"
-      ],
-      "color": "#F44D29",
-      "scale": 1.2
      }
     },
     "小標": {
@@ -119,7 +119,50 @@
       }
      }
     }
-   }
+   },
+   "images": [
+    {
+     "id": "底圖",
+     "src": "./assets/thumbnail-css/sky.jpg",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true
+    },
+    {
+     "id": "人物",
+     "src": "./assets/thumbnail-css/person-here.png",
+     "x": 20,
+     "y": 392,
+     "w": 328,
+     "h": 328
+    },
+    {
+     "id": "筆刷",
+     "src": "./assets/thumbnail-css/brush.png",
+     "x": 248,
+     "y": 308,
+     "w": 462,
+     "h": 82
+    },
+    {
+     "id": "品牌框",
+     "src": "./assets/thumbnail-home-frame-v124.png",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true,
+     "above": true
+    }
+   ],
+   "preview": "./assets/thumbnail-css/preview-kyoto.jpg",
+   "imagesCss": "/* 模板開始 */\n[data-name=\"主標\"] .tx{transform:scaleX(1.11) skewX(-5.5deg);transform-origin:0 50%}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}\n[data-name=\"問句\"] .tx{transform:scaleX(0.99) skewX(-7.5deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx b{line-height:0;position:relative;top:0.11em}\n[data-name=\"小標\"] .tx{position:relative;transform:skewX(-4deg)}\n[data-name=\"小標\"] .tx::before,[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:8%;width:6px;height:84%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name=\"小標\"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name=\"小標\"] .tx::after{right:-26px;transform:rotate(42deg)}\n/* 模板結束 */",
+   "hide": [
+    "標籤"
+   ],
+   "textSet": "kyoto"
   },
   {
    "name": "上下橫排",
@@ -232,7 +275,37 @@
      "fit": true
     }
    },
-   "css": ""
+   "css": "",
+   "images": [
+    {
+     "id": "底圖",
+     "src": "./assets/thumbnail-css/sky.jpg",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true
+    },
+    {
+     "id": "人物",
+     "src": "./assets/thumbnail-css/person-here.png",
+     "x": 800,
+     "y": 240,
+     "w": 480,
+     "h": 480
+    },
+    {
+     "id": "品牌框",
+     "src": "./assets/thumbnail-home-frame-v124.png",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true,
+     "above": true
+    }
+   ],
+   "preview": "./assets/thumbnail-css/preview-top.jpg"
   },
   {
    "name": "左側兩行大字",
@@ -345,7 +418,37 @@
      "fit": true
     }
    },
-   "css": ""
+   "css": "",
+   "images": [
+    {
+     "id": "底圖",
+     "src": "./assets/thumbnail-css/sky.jpg",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true
+    },
+    {
+     "id": "人物",
+     "src": "./assets/thumbnail-css/person-here.png",
+     "x": 800,
+     "y": 240,
+     "w": 480,
+     "h": 480
+    },
+    {
+     "id": "品牌框",
+     "src": "./assets/thumbnail-home-frame-v124.png",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true,
+     "above": true
+    }
+   ],
+   "preview": "./assets/thumbnail-css/preview-left.jpg"
   },
   {
    "name": "斜標加青綠筆刷",
@@ -458,7 +561,37 @@
      "fit": true
     }
    },
-   "css": "[data-name=\"問句\"]::after{content:\"\";position:absolute;left:4%;bottom:-4px;width:80%;height:24px;background:#1FA59A;clip-path:polygon(0 35%,30% 12%,70% 0,100% 18%,72% 48%,34% 72%,2% 100%)}"
+   "css": "[data-name=\"問句\"]::after{content:\"\";position:absolute;left:4%;bottom:-4px;width:80%;height:24px;background:#1FA59A;clip-path:polygon(0 35%,30% 12%,70% 0,100% 18%,72% 48%,34% 72%,2% 100%)}",
+   "images": [
+    {
+     "id": "底圖",
+     "src": "./assets/thumbnail-css/sky.jpg",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true
+    },
+    {
+     "id": "人物",
+     "src": "./assets/thumbnail-css/person-here.png",
+     "x": 800,
+     "y": 240,
+     "w": 480,
+     "h": 480
+    },
+    {
+     "id": "品牌框",
+     "src": "./assets/thumbnail-home-frame-v124.png",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true,
+     "above": true
+    }
+   ],
+   "preview": "./assets/thumbnail-css/preview-tilt.jpg"
   },
   {
    "name": "問句對話框",
@@ -568,7 +701,37 @@
      }
     }
    },
-   "css": "[data-name=\"問句\"]::before,[data-name=\"問句\"]::after{content:\"\";position:absolute;clip-path:polygon(0 0,100% 30%,0 100%)}\n[data-name=\"問句\"]::before{left:calc(100% - 1px);top:28px;width:58px;height:52px;background:#2A1F17}\n[data-name=\"問句\"]::after{left:calc(100% - 2px);top:37px;width:38px;height:32px;background:#FFF6E3}"
+   "css": "[data-name=\"問句\"]::before,[data-name=\"問句\"]::after{content:\"\";position:absolute;clip-path:polygon(0 0,100% 30%,0 100%)}\n[data-name=\"問句\"]::before{left:calc(100% - 1px);top:28px;width:58px;height:52px;background:#2A1F17}\n[data-name=\"問句\"]::after{left:calc(100% - 2px);top:37px;width:38px;height:32px;background:#FFF6E3}",
+   "images": [
+    {
+     "id": "底圖",
+     "src": "./assets/thumbnail-css/sky.jpg",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true
+    },
+    {
+     "id": "人物",
+     "src": "./assets/thumbnail-css/person-here.png",
+     "x": 800,
+     "y": 240,
+     "w": 480,
+     "h": 480
+    },
+    {
+     "id": "品牌框",
+     "src": "./assets/thumbnail-home-frame-v124.png",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true,
+     "above": true
+    }
+   ],
+   "preview": "./assets/thumbnail-css/preview-bubble.jpg"
   }
  ],
  "colors": [
