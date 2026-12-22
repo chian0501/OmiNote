@@ -239,3 +239,34 @@ test('一個字一個圈：圈數跟字數走，字在圈中間，大小間距�
   await expect(rings).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('跟縮圖品牌框互相切換，去背素材庫是同一份', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await page.click('#swap a');
+  await expect(page).toHaveURL(/thumbnail-frame\.html$/);
+  await page.waitForLoadState('load');
+  await page.setInputFiles('#libAdd', { name: '涅特測試.png', mimeType: 'image/png', buffer: png });
+  await expect(page.locator('#libGrid .lib-item')).toHaveCount(1);
+  await page.setInputFiles('#subjectInput', { name: '沒暫存.png', mimeType: 'image/png', buffer: png }); // 沒暫存就切換要先問
+  await expect(page.locator('[data-one-unsaved=true]')).toHaveCount(1);
+  page.once('dialog', d => d.dismiss());
+  await page.locator('#thumbSwap a').click();
+  await expect(page).toHaveURL(/thumbnail-frame\.html$/);
+  page.once('dialog', d => d.accept());
+  await page.locator('#thumbSwap a').click();
+  await expect(page.locator('#thumb .txt')).toHaveCount(3);
+  await expect(page.locator('#mMine button')).toHaveCount(2); // 放進主體的照片也會自動收進素材庫
+  await page.locator('#mMine button').first().click(); // 沒選圖層：先換掉「人物」佔位
+  await expect.poll(() => page.$eval('#thumb [data-name="人物"] img', i => i.getAttribute('src').slice(0, 10))).toBe('data:image');
+  await page.locator('#mEmo button').first().click();
+  await expect(page.locator('#thumb [data-name="汗滴"]')).toHaveCount(1);
+  expect((await page.$$eval('#thumb .layer', q => q.map(d => d.dataset.name))).at(-1)).toBe('品牌框');
+  await page.locator('#mMine button').first().click(); // 選著貼紙時不會把貼紙換掉
+  await expect(page.locator('#thumb [data-name="照片"]')).toHaveCount(1);
+  await page.setInputFiles('#mFile', { name: '新照片.png', mimeType: 'image/png', buffer: Buffer.concat([png, Buffer.from([0])]) });
+  await expect(page.locator('#mMine button')).toHaveCount(3);
+  await page.click('#swap a');
+  await expect(page.locator('#libGrid .lib-item')).toHaveCount(3);
+  expect(errors).toEqual([]);
+});

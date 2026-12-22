@@ -623,6 +623,18 @@
         <h1>O-Ne 縮圖品牌框工具 <span>V1.4.0</span></h1>
         <div class="sub">底圖可選填；可輸出「底圖＋品牌框」，也可直接輸出透明背景的品牌框 PNG。</div>
       </div>
+      <nav id="thumbSwap" aria-label="切換縮圖工具"><b aria-current="page">縮圖品牌框</b><a href="./thumbnail-css.html">手調台</a></nav>
+      <style>#thumbSwap{display:inline-flex;flex:none;border:1px solid #315260;border-radius:8px;overflow:hidden;font-size:14px;white-space:nowrap}#thumbSwap>*{padding:7px 12px}#thumbSwap b{background:#F2B632;color:#1b2530}#thumbSwap a{color:inherit;text-decoration:none}@media(max-width:700px){#thumbSwap b{display:none}#thumbSwap>a{padding:7px 8px}.one-workspace-home{flex:none}}</style>
+      <script>
+        /* 共用外殼會把 h1 搬到新的頁首，切換鈕跟著它走；這頁是手動暫存，沒存就先問 */
+        document.addEventListener("DOMContentLoaded",function(){
+          var nav=document.getElementById("thumbSwap");
+          document.querySelector("h1").after(nav);
+          nav.querySelector("a").addEventListener("click",function(e){
+            if(document.querySelector("[data-one-unsaved=true]")&&!window.confirm("這裡有還沒暫存的修改，現在切換會不見。要直接切換嗎？\n（想留著就按取消，先按「暫存」再切換）"))e.preventDefault();
+          });
+        });
+      </script>
       <div class="candidate-status">READY</div>
     </header>
 

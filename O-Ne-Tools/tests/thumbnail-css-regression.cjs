@@ -141,5 +141,11 @@ o.close()`;
   const companion = registry.tools.find(t => t.id === 'thumbnail-frame').guide.companions[0];
   assert.equal(companion.schema, C.SCHEMA);
   for (const f of [companion.href, companion.ai_guide]) assert(fs.existsSync(path.join(root, f.split('?')[0])));
+{ // 素材清單和資料庫名稱要跟縮圖品牌框一致，兩邊才是同一個素材庫
+  const read = f => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8'), a = read('thumbnail-frame.html'), b = read('thumbnail-css.html');
+  for (const k of ['LIB_BUILTIN', 'LIB_EMOTION']) { const q = new RegExp(k + '=(\\[\\[.*?\\]\\]);'); assert.equal(q.exec(b)[1], q.exec(a)[1], k); }
+  for (const t of [a, b]) assert(t.includes('one-thumbnail-cutouts'));
+  assert(!/objectStore\('items'\)\.(delete|clear|put)/.test(b), '手調台不能刪改素材庫');
+}
   console.log('PASS: 縮圖手調台 格式、patch、ZIP 往返、CLI、公開範本');
 })().catch(e => { console.error(e); process.exit(1); });

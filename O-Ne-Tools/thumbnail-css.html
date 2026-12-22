@@ -52,6 +52,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 #aiask{min-height:64px;font-family:inherit;font-size:16px}
 #aiout{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;max-height:240px;overflow:auto;display:none}
 .lines button{height:auto;padding:6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px}.lines svg{width:112px;height:30px;display:block}
+#swap{display:inline-flex;border:1px solid var(--line,#e5dccf);border-radius:8px;overflow:hidden;font-size:14px}#swap[hidden]{display:none}#swap>*{padding:7px 12px;text-decoration:none;color:inherit;white-space:nowrap}#swap>b{background:#2a1f17;color:#fff}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin:6px 0 10px}.mgrid button{height:auto;aspect-ratio:1;padding:5px;background:repeating-conic-gradient(#d9d2c7 0 25%,#efe9df 0 50%) 0 0/14px 14px}.mgrid img{width:100%;height:100%;object-fit:contain;display:block}
 .hint{color:var(--mute);font-size:14px;margin:4px 0 0}.ck{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.ck input{width:20px;height:20px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tgrid button{height:auto;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center}.tgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;display:block}
 .rowb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
@@ -88,6 +90,7 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
 <header>
   <a id="home" href="./index.html" hidden>← 工具入口</a>
   <h1>O-Ne 縮圖手調台</h1>
+  <nav id="swap" aria-label="切換縮圖工具" hidden><a href="./thumbnail-frame.html">縮圖品牌框</a><b aria-current="page">手調台</b></nav>
   <label class="ver">文案版本 <select id="ver"></select></label>
   <button id="undo" title="Ctrl+Z">復原</button>
   <button id="imp">匯入檔案</button>
@@ -128,6 +131,14 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
       <h3>我的模板</h3><div class="rowb" id="tMine"></div>
       <div class="rowb"><input id="tplname" maxlength="20" placeholder="模板名稱" aria-label="模板名稱"><button id="tplsave">把現在的樣子存成模板</button></div>
       <p>模板做不到的效果再請 AI 寫進設定檔，匯入後按上面這顆，下次就能直接套。我的模板會連現在的圖一起存，只記在這台的瀏覽器；要給別人或別台用，請存專案 ZIP。</p>
+    </div>
+    <div class="card" id="matcard">
+      <h2>素材庫</h2>
+      <p>點一下就放進畫面，再用把手旋轉、縮放。</p>
+      <h3>情緒小圖案</h3><div class="mgrid" id="mEmo"></div>
+      <h3>頻道貼紙</h3><div class="mgrid" id="mTag"></div>
+      <h3>我的去背照片</h3><p class="hint" id="mHint">先點畫面上的人物再選照片，就是換掉那個人物；沒點會先補上空的「人物」位置，都有人了才多加一張。</p><div class="mgrid" id="mMine"></div>
+      <div class="rowb"><button id="mAdd">＋ 加去背圖到素材庫</button><input type="file" id="mFile" accept="image/png,image/webp" multiple hidden></div>
     </div>
     <div class="card">
       <h2>自訂 CSS</h2>
@@ -553,6 +564,28 @@ async function bootTpl(){try{TPL=await (await fetch('./thumbnail-css-templates-v
   TPL.layouts.forEach(t=>$('tLayout').append(tbtn(t)));TPL.colors.forEach(t=>$('tColor').append(btn(t.name,()=>applyColor(t))));TPL.edges.forEach(t=>$('tEdge').append(btn(t.name,()=>applyEdge(t))));
   try{mine=JSON.parse((await idbGet(KEY+'-tpl'))||localStorage.getItem(KEY+'-tpl')||'[]')}catch(e){mine=[]}drawMine();picsMode()}
 
+/* ---------- 素材庫：跟「縮圖品牌框」共用同一份，只讀和新增，這裡不刪 ---------- */
+const LIB_BUILTIN=[["cp-check","高CP值"],["quest-bar","QUEST 進度條"],["hp-bar","HP 行程完成度"],["gift-lottery","抽好禮"]];
+const LIB_EMOTION=[["emo-sweat","汗滴",20],["emo-sweat-fly","飛汗",20],["emo-gloom","三條線",22],["emo-worry","煩惱圈圈",22],["emo-anger","生氣青筋",18],["emo-shock","驚嚇線",20],["emo-exclaim","驚嘆號",22],["emo-question","問號",22],["emo-sparkle","閃亮",22],["emo-heart","愛心",18],["emo-cloud","烏雲",24],["emo-idea","靈光燈泡",22],["emo-music","音符",20]];
+const libDb=()=>new Promise((r,j)=>{if(!window.indexedDB)return j(new Error('這個瀏覽器不支援素材庫'));const q=indexedDB.open('one-thumbnail-cutouts',1);q.onupgradeneeded=()=>q.result.createObjectStore('items',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+async function libAll(){const db=await libDb();try{return await new Promise((r,j)=>{const q=db.transaction('items').objectStore('items').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})}finally{db.close()}}
+async function libAdd(f){if(!/^image\/(png|webp)$/.test(f.type)||(await libAll()).some(x=>x.name===f.name&&x.size===f.size))return false;const db=await libDb();try{await new Promise((r,j)=>{const t=db.transaction('items','readwrite');t.objectStore('items').add({name:f.name||'去背圖',size:f.size,type:f.type,blob:f,added:Date.now()});t.oncomplete=r;t.onerror=()=>j(t.error)});return true}finally{db.close()}}
+/* 新圖放在品牌框下面、其他東西上面 */
+function dropPic(name,src,w,h,file){let id=name,n=2;while(cfg.layers.some(l=>l.id===id))id=name+n++;const last=cfg.layers.length-1,at=cfg.layers[last]?.id==='品牌框'?last:last+1;cfg.layers.splice(at,0,{id,type:'image',src,...(file?{file}:{}),x:Math.round((cfg.canvas.w-w)/2),y:Math.round((cfg.canvas.h-h)/2),w:Math.round(w),h:Math.round(h)});cur=at;return id}
+async function putSticker(id,name,scale){const src='./assets/thumbnail-stickers/'+id+'.png';try{const im=await loadI(src),h=scale?cfg.canvas.h*scale/100:im.naturalHeight*.867;push();changed('已放上「'+dropPic(name,src,h*im.naturalWidth/im.naturalHeight,h)+'」，拖到要的位置')}catch(e){msg('圖案讀取失敗')}}
+async function putPhoto(it){try{const f=new File([it.blob],it.name,{type:it.type||it.blob.type||'image/png'}),u=await imgData(f),im=await loadI(u),rt=im.naturalWidth/im.naturalHeight;
+  const pick=cfg.layers[cur],ph=l=>l?.type==='image'&&!l.lock&&l.id!=='底圖'&&l.id!=='品牌框'&&!/thumbnail-stickers/.test(srcOf(l.src)),l=ph(pick)?pick:cfg.layers.find(q=>/person-here/.test(srcOf(q.src||'')));push();
+  if(l){const w=l.h*rt;l.x=Math.round(l.x+(l.w-w)/2);l.w=Math.round(w);l.src=u;l.file=it.name;cur=cfg.layers.indexOf(l);changed('「'+l.id+'」已換成 '+it.name)}
+  else{const h=cfg.canvas.h*.8,id=dropPic('照片',u,h*rt,h,it.name),q=cfg.layers.find(x=>x.id===id);q.y=cfg.canvas.h-q.h;changed('已放上「'+id+'」，拖到要的位置')}picsMode()}catch(e){msg('這張照片打不開：'+(e?.message||''))}}
+function matBtn(src,name,fn){const b=btn('',fn,name),i=new Image();i.src=src;i.alt=name;i.loading='lazy';b.append(i);return b}
+LIB_EMOTION.forEach(q=>$('mEmo').append(matBtn('./assets/thumbnail-stickers/'+q[0]+'.png',q[1],()=>putSticker(...q))));
+LIB_BUILTIN.forEach(q=>$('mTag').append(matBtn('./assets/thumbnail-stickers/'+q[0]+'.png',q[1],()=>putSticker(...q))));
+let matUrls=[];
+async function drawPhotos(){const g=$('mMine');try{const L=(await libAll()).sort((a,b)=>b.added-a.added);matUrls.forEach(u=>URL.revokeObjectURL(u));matUrls=[];g.textContent=L.length?'':'還沒有。在「縮圖品牌框」存過的去背照片會自動出現在這裡（同一台電腦、同一個瀏覽器）。';g.style.display=L.length?'':'block';L.forEach(it=>{const u=URL.createObjectURL(it.blob);matUrls.push(u);g.append(matBtn(u,it.name,()=>putPhoto(it)))})}catch(e){g.style.display='block';g.textContent='素材庫打不開：'+(e?.message||'')}}
+$('mAdd').onclick=()=>$('mFile').click();
+$('mFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0;try{for(const f of fs)if(await libAdd(f))n++;msg(n?'已加 '+n+' 張到素材庫':'這些圖素材庫裡已經有了')}catch(x){msg('加不進素材庫：'+(x?.message||''))}drawPhotos()};
+addEventListener('pageshow',drawPhotos);addEventListener('focus',drawPhotos);
+
 /* ---------- 開頁 ---------- */
 async function loadDefault(){try{const d=await (await fetch(VERS.find(v=>v[0]===ver)[2])).json();d.css=CORE.liftTicks(d.css||'',d.layers);return d}catch(e){msg('讀不到預設設定檔');return {canvas:{w:1280,h:720},layers:[]}}}
 $('reset').onclick=async()=>{push();cfg=await loadDefault();cur=-1;$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';live();list();inspector();msg('回到預設版了，按「復原」可以回去剛剛的。')};
@@ -573,7 +606,7 @@ async function openVer(id){ver=id;$('ver').value=id;layoutBtns();let saved=null;
   tidy();cur=-1;hist=[];$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';
   loadDefault().then(d=>{baseCss=noTpl(d.css);baseIds=d.layers.filter(l=>l.type==='image').map(l=>l.id)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
 $('ver').onchange=async()=>{const s=$('ver'),id=s.value;s.disabled=true;try{clearTimeout(cssT);if(keepT||hist.length){clearTimeout(keepT);keepT=0;await store(JSON.stringify(cfg),vkey())}await openVer(id)}finally{s.disabled=false}};
-async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=!su.home;$('ver').parentNode.hidden=VERS.length<2;
+async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=$('swap').hidden=!su.home;$('ver').parentNode.hidden=VERS.length<2;
   VERS.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('ver').append(o)});
   let last=null;try{last=localStorage.getItem(KEY+'-last')}catch(e){}
   await openVer(VERS.some(v=>v[0]===last)?last:VERS[0][0]);document.fonts.ready.then(redraw)}
