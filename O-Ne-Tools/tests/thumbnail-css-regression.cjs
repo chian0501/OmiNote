@@ -30,12 +30,16 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   assert.match(errorsOf(c => { c.schema = 'o-ne.thumbnail-layers.v1'; }), /縮圖品牌框/);
   for (const junk of [null, [], 'x', {}, { layers: [null] }, { layers: [{}] }]) assert(C.check(junk).errors.length);
 
-  assert.match(errorsOf((c, l) => { l.box = { color: '#fff', shape: 'star' }; }), /box\.shape.*wave/);
+  assert.match(errorsOf((c, l) => { l.box = { color: '#fff', shape: 'star' }; }), /box\.shape.*pill/);
   assert.match(errorsOf((c, l) => { l.box = { color: '#fff', shadow: { color: '#000' } }; }), /box\.shadow\.x/);
-  for (const shape of C.SHAPES) for (const [w, h] of [[400, 160], [60, 24], [900, 40]]) {
-    const d = C.boxPath({ shape, border: { width: 5 } }, w, h);
-    assert.equal(!d, shape === 'round' || shape === 'pill');
-    assert(!/NaN|Infinity/.test(d), shape);
+  assert.doesNotMatch(errorsOf((c, l) => { l.box = { color: '#fff', shape: 'wave', curve: 20 }; }) + 'ok', /shape/); // 舊檔讀得進來
+  assert.match(errorsOf((c, l) => { l.line = { style: 'zigzag', color: '#fff', width: 9, curve: 0 }; }), /line\.style.*swoosh/);
+  assert.match(errorsOf((c, l) => { l.line = { style: 'swoosh', color: '青綠', width: 9, curve: 0 }; }), /line\.color/);
+  assert.match(errorsOf((c, l) => { l.line = { style: 'swoosh', color: '#fff', width: 900, curve: 0 }; }), /line\.width/);
+  for (const style of C.LINES) for (const w of [40, 300, 1200]) for (const curve of [-60, 0, 60]) {
+    const d = C.linePath({ style, width: 20, curve }, w);
+    assert(/^M.*Z$/.test(d) && !/NaN|Infinity/.test(d), style);
+    assert.equal(d, C.linePath({ style, width: 20, curve }, w)); // 每次畫都一樣
   }
 
   const before = JSON.stringify(start);

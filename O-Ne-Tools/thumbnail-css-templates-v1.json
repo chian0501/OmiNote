@@ -4,7 +4,7 @@
   {
    "name": "京都款",
    "note": "大金字疊奶油白第二行，重點字變色",
-   "css": "[data-name=\"主標\"] .tx,[data-name=\"問句\"] .tx{transform:skewX(-6deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx,[data-name=\"小標\"] .tx{position:relative}\n[data-name=\"問句\"] .tx::after{content:\"\";position:absolute;left:26%;bottom:-20px;width:74%;height:22px;background:#1FA59A;clip-path:polygon(0 30%,30% 10%,70% 0,100% 20%,72% 50%,34% 75%,2% 100%)}\n[data-name=\"小標\"] .tx::before,[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:12%;width:6px;height:76%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name=\"小標\"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name=\"小標\"] .tx::after{right:-26px;transform:rotate(36deg)}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}",
+   "css": "[data-name=\"主標\"] .tx,[data-name=\"問句\"] .tx{transform:skewX(-6deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx,[data-name=\"小標\"] .tx{position:relative}\n[data-name=\"小標\"] .tx::before,[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:12%;width:6px;height:76%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name=\"小標\"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name=\"小標\"] .tx::after{right:-26px;transform:rotate(36deg)}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}",
    "layers": {
     "問句": {
      "font": "soft",
@@ -37,6 +37,13 @@
       ],
       "color": "#F44D29",
       "scale": 1.2
+     },
+     "line": {
+      "style": "brush",
+      "color": "#1FA59A",
+      "width": 30,
+      "curve": 12,
+      "dy": 6
      }
     },
     "主標": {
@@ -139,14 +146,6 @@
      "h": 328
     },
     {
-     "id": "筆刷",
-     "src": "./assets/thumbnail-css/brush.png",
-     "x": 248,
-     "y": 308,
-     "w": 462,
-     "h": 82
-    },
-    {
      "id": "品牌框",
      "src": "./assets/thumbnail-home-frame-v124.png",
      "x": 0,
@@ -158,410 +157,130 @@
     }
    ],
    "preview": "./assets/thumbnail-css/preview-kyoto.jpg",
-   "imagesCss": "/* 模板開始 */\n[data-name=\"主標\"] .tx{transform:scaleX(1.11) skewX(-5.5deg);transform-origin:0 50%}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}\n[data-name=\"問句\"] .tx{transform:scaleX(0.99) skewX(-7.5deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx b{line-height:0;position:relative;top:0.11em}\n[data-name=\"小標\"] .tx{position:relative;transform:skewX(-4deg)}\n[data-name=\"小標\"] .tx::before,[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:8%;width:6px;height:84%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name=\"小標\"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name=\"小標\"] .tx::after{right:-26px;transform:rotate(42deg)}\n/* 模板結束 */",
+   "imagesCss": "[data-name=\"主標\"] .tx{transform:scaleX(1.11) skewX(-5.5deg);transform-origin:0 50%}\n[data-name=\"主標\"] .tx b{position:relative;font-weight:700!important;top:-0.17em;margin-right:0.206em}\n[data-name=\"主標\"] .s1 b{text-shadow:none!important}\n[data-name=\"問句\"] .tx{transform:scaleX(0.99) skewX(-7.5deg);transform-origin:0 50%}\n[data-name=\"問句\"] .tx b{line-height:0;position:relative;top:0.11em}\n[data-name=\"小標\"] .tx{position:relative;transform:skewX(-4deg)}\n[data-name=\"小標\"] .tx::before,[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:8%;width:6px;height:84%;border-radius:4px;background:#FBECD2;box-shadow:0 0 0 4px #2C1001}\n[data-name=\"小標\"] .tx::before{left:-26px;transform:rotate(-36deg)}\n[data-name=\"小標\"] .tx::after{right:-26px;transform:rotate(42deg)}",
    "hide": [
     "標籤"
    ],
    "textSet": "kyoto"
   },
   {
-   "name": "上下橫排",
-   "note": "主標橫跨上方，問句放左下",
-   "twoLines": false,
+   "name": "斜標厚影",
+   "note": "紅標籤、黃色大標、白色第二行，微斜加厚影，下面一條弧線",
+   "textSet": "kyoto",
    "layers": {
-    "主標": {
-     "x": 66,
-     "y": 64,
-     "w": 980,
-     "h": 132,
-     "font": "title",
-     "weight": 900,
-     "size": 116,
-     "lineHeight": 1.1,
-     "letterSpacing": 2,
-     "align": "left",
-     "fill": "#FFF6E3",
-     "strokes": [
-      {
-       "color": "#2A1F17",
-       "width": 9
-      }
-     ],
-     "shadow": {
-      "color": "rgba(0,0,0,0.55)",
-      "x": 3,
-      "y": 6,
-      "blur": 10
-     },
-     "rotate": 0,
-     "fit": true
-    },
-    "標籤": {
-     "x": 80,
-     "y": 496,
-     "w": 196,
-     "h": 48,
-     "font": "title",
-     "weight": 900,
-     "size": 34,
-     "lineHeight": 1,
-     "letterSpacing": 2,
-     "align": "center",
-     "fill": "#FFFFFF",
-     "strokes": [],
-     "box": {
-      "color": "#E0453A",
-      "radius": 4,
-      "border": {
-       "color": "#2A1F17",
-       "width": 3
-      }
-     },
-     "rotate": 0,
-     "fit": true
-    },
-    "小標": {
-     "x": 288,
-     "y": 496,
-     "w": 360,
-     "h": 48,
-     "font": "title",
-     "weight": 800,
-     "size": 34,
-     "lineHeight": 1,
-     "letterSpacing": 1,
-     "align": "left",
-     "fill": "#FFFFFF",
-     "strokes": [
-      {
-       "color": "#2A1F17",
-       "width": 5
-      }
-     ],
-     "shadow": {
-      "color": "rgba(0,0,0,0.5)",
-      "x": 2,
-      "y": 3,
-      "blur": 6
-     },
-     "rotate": 0,
-     "fit": true
-    },
     "問句": {
-     "x": 70,
-     "y": 552,
-     "w": 580,
-     "h": 106,
-     "font": "title",
-     "weight": 900,
-     "size": 96,
-     "lineHeight": 1,
-     "letterSpacing": 3,
-     "align": "left",
-     "fill": "#F2B632",
-     "strokes": [
-      {
-       "color": "#2A1F17",
-       "width": 9
-      }
-     ],
-     "shadow": {
-      "color": "rgba(0,0,0,0.55)",
-      "x": 3,
-      "y": 6,
-      "blur": 10
-     },
-     "rotate": 0,
-     "fit": true
-    }
-   },
-   "css": "",
-   "images": [
-    {
-     "id": "底圖",
-     "src": "./assets/thumbnail-css/sky.jpg",
-     "x": 0,
-     "y": 0,
-     "w": 1280,
-     "h": 720,
-     "lock": true
-    },
-    {
-     "id": "人物",
-     "src": "./assets/thumbnail-css/person-here.png",
-     "x": 800,
-     "y": 240,
-     "w": 480,
-     "h": 480
-    },
-    {
-     "id": "品牌框",
-     "src": "./assets/thumbnail-home-frame-v124.png",
-     "x": 0,
-     "y": 0,
-     "w": 1280,
-     "h": 720,
-     "lock": true,
-     "above": true
-    }
-   ],
-   "preview": "./assets/thumbnail-css/preview-top.jpg"
-  },
-  {
-   "name": "左側兩行大字",
-   "note": "主標分兩行放大，適合字多",
-   "twoLines": true,
-   "layers": {
-    "主標": {
-     "x": 60,
-     "y": 120,
-     "w": 690,
-     "h": 280,
-     "font": "title",
-     "weight": 900,
-     "size": 136,
-     "lineHeight": 1.02,
-     "letterSpacing": 2,
-     "align": "left",
-     "fill": "#FFF6E3",
-     "strokes": [
-      {
-       "color": "#2A1F17",
-       "width": 9
-      }
-     ],
-     "shadow": {
-      "color": "rgba(0,0,0,0.55)",
-      "x": 3,
-      "y": 6,
-      "blur": 10
-     },
-     "rotate": 0,
-     "fit": true
-    },
-    "標籤": {
-     "x": 70,
-     "y": 62,
-     "w": 170,
-     "h": 50,
-     "font": "title",
-     "weight": 900,
-     "size": 34,
-     "lineHeight": 1,
-     "letterSpacing": 2,
-     "align": "center",
-     "fill": "#FFFFFF",
-     "strokes": [],
-     "box": {
-      "color": "#E0453A",
-      "radius": 4,
-      "border": {
-       "color": "#2A1F17",
-       "width": 3
-      }
-     },
-     "rotate": 0,
-     "fit": true
-    },
-    "小標": {
-     "x": 250,
-     "y": 62,
-     "w": 440,
-     "h": 50,
-     "font": "title",
-     "weight": 800,
-     "size": 34,
-     "lineHeight": 1,
-     "letterSpacing": 1,
-     "align": "left",
-     "fill": "#FFFFFF",
-     "strokes": [
-      {
-       "color": "#2A1F17",
-       "width": 5
-      }
-     ],
-     "shadow": {
-      "color": "rgba(0,0,0,0.5)",
-      "x": 2,
-      "y": 3,
-      "blur": 6
-     },
-     "rotate": 0,
-     "fit": true
-    },
-    "問句": {
-     "x": 70,
-     "y": 552,
-     "w": 580,
-     "h": 106,
-     "font": "title",
-     "weight": 900,
-     "size": 96,
-     "lineHeight": 1,
-     "letterSpacing": 3,
-     "align": "left",
-     "fill": "#F2B632",
-     "strokes": [
-      {
-       "color": "#2A1F17",
-       "width": 9
-      }
-     ],
-     "shadow": {
-      "color": "rgba(0,0,0,0.55)",
-      "x": 3,
-      "y": 6,
-      "blur": 10
-     },
-     "rotate": 0,
-     "fit": true
-    }
-   },
-   "css": "",
-   "images": [
-    {
-     "id": "底圖",
-     "src": "./assets/thumbnail-css/sky.jpg",
-     "x": 0,
-     "y": 0,
-     "w": 1280,
-     "h": 720,
-     "lock": true
-    },
-    {
-     "id": "人物",
-     "src": "./assets/thumbnail-css/person-here.png",
-     "x": 800,
-     "y": 240,
-     "w": 480,
-     "h": 480
-    },
-    {
-     "id": "品牌框",
-     "src": "./assets/thumbnail-home-frame-v124.png",
-     "x": 0,
-     "y": 0,
-     "w": 1280,
-     "h": 720,
-     "lock": true,
-     "above": true
-    }
-   ],
-   "preview": "./assets/thumbnail-css/preview-left.jpg"
-  },
-  {
-   "name": "斜標加青綠筆刷",
-   "note": "問句最大，微斜，下方青綠筆刷",
-   "twoLines": false,
-   "layers": {
-    "主標": {
-     "x": 62,
-     "y": 92,
-     "w": 860,
-     "h": 116,
      "font": "soft",
      "weight": 900,
-     "size": 100,
-     "lineHeight": 1.1,
-     "letterSpacing": 2,
-     "align": "left",
-     "fill": "#FFF6E3",
-     "strokes": [
-      {
-       "color": "#2A1F17",
-       "width": 10
-      }
-     ],
-     "shadow": {
-      "color": "#2A1F17",
-      "x": 5,
-      "y": 8,
-      "blur": 0
-     },
-     "rotate": -4,
-     "fit": true
-    },
-    "標籤": {
-     "x": 80,
-     "y": 600,
-     "w": 170,
-     "h": 50,
-     "font": "title",
-     "weight": 900,
-     "size": 34,
      "lineHeight": 1,
-     "letterSpacing": 2,
-     "align": "center",
-     "fill": "#FFFFFF",
-     "strokes": [],
-     "box": {
-      "color": "#E0453A",
-      "radius": 4,
-      "border": {
-       "color": "#2A1F17",
-       "width": 3
-      }
-     },
-     "rotate": 0,
-     "fit": true
-    },
-    "小標": {
-     "x": 262,
-     "y": 600,
-     "w": 380,
-     "h": 50,
-     "font": "title",
-     "weight": 800,
-     "size": 34,
-     "lineHeight": 1,
-     "letterSpacing": 1,
+     "letterSpacing": 0,
      "align": "left",
      "fill": "#FFFFFF",
      "strokes": [
       {
-       "color": "#2A1F17",
-       "width": 5
+       "color": "#2C1001",
+       "width": 11
       }
      ],
-     "shadow": {
-      "color": "rgba(0,0,0,0.5)",
-      "x": 2,
-      "y": 3,
-      "blur": 6
-     },
-     "rotate": 0,
-     "fit": true
-    },
-    "問句": {
+     "rotate": -5,
+     "fit": true,
      "x": 58,
-     "y": 200,
-     "w": 690,
-     "h": 160,
-     "font": "soft",
-     "weight": 900,
-     "size": 136,
-     "lineHeight": 1,
-     "letterSpacing": 3,
-     "align": "left",
-     "fill": "#F2B632",
-     "strokes": [
-      {
-       "color": "#2A1F17",
-       "width": 12
-      }
-     ],
+     "y": 322,
+     "w": 640,
+     "h": 140,
+     "size": 122,
      "shadow": {
-      "color": "#2A1F17",
-      "x": 5,
+      "color": "#2C1001",
+      "x": 6,
       "y": 8,
       "blur": 0
      },
-     "rotate": -4,
-     "fit": true
+     "line": {
+      "style": "swoosh",
+      "color": "#1FA59A",
+      "width": 28,
+      "curve": 14,
+      "dy": 12,
+      "edge": {
+       "color": "#2C1001",
+       "width": 4
+      }
+     }
+    },
+    "主標": {
+     "font": "soft",
+     "weight": 900,
+     "lineHeight": 1,
+     "letterSpacing": -2,
+     "align": "left",
+     "fill": "#FFC42E",
+     "strokes": [
+      {
+       "color": "#2C1001",
+       "width": 13
+      }
+     ],
+     "rotate": -5,
+     "fit": true,
+     "x": 52,
+     "y": 140,
+     "w": 700,
+     "h": 180,
+     "size": 168,
+     "shadow": {
+      "color": "#2C1001",
+      "x": 7,
+      "y": 9,
+      "blur": 0
+     }
+    },
+    "小標": {
+     "font": "soft",
+     "weight": 900,
+     "lineHeight": 1,
+     "letterSpacing": 0,
+     "align": "center",
+     "fill": "#FFFFFF",
+     "strokes": [],
+     "rotate": -5,
+     "fit": true,
+     "x": 92,
+     "y": 56,
+     "w": 420,
+     "h": 66,
+     "size": 42,
+     "box": {
+      "color": "#E5342B",
+      "shape": "pill",
+      "radius": 0,
+      "border": {
+       "color": "#FFFFFF",
+       "width": 4
+      }
+     }
+    },
+    "標籤": {
+     "font": "soft",
+     "weight": 900,
+     "lineHeight": 1,
+     "letterSpacing": 0,
+     "align": "left",
+     "fill": "#FFFFFF",
+     "strokes": [
+      {
+       "color": "#2C1001",
+       "width": 8
+      }
+     ],
+     "rotate": -5,
+     "fit": true,
+     "x": 84,
+     "y": 566,
+     "w": 480,
+     "h": 60,
+     "size": 46
     }
    },
-   "css": "[data-name=\"問句\"]::after{content:\"\";position:absolute;left:4%;bottom:-4px;width:80%;height:24px;background:#1FA59A;clip-path:polygon(0 35%,30% 12%,70% 0,100% 18%,72% 48%,34% 72%,2% 100%)}",
+   "css": "",
    "images": [
     {
      "id": "底圖",
@@ -591,117 +310,111 @@
      "above": true
     }
    ],
+   "hide": [],
    "preview": "./assets/thumbnail-css/preview-tilt.jpg"
   },
   {
-   "name": "問句對話框",
-   "note": "問句放進奶油白對話框",
-   "twoLines": false,
+   "name": "底部一行大字",
+   "note": "人臉留在上面，標題壓在最下面一整行，第二段變黃",
+   "textSet": "kyoto",
    "layers": {
     "主標": {
-     "x": 66,
-     "y": 64,
-     "w": 980,
-     "h": 132,
-     "font": "title",
+     "font": "soft",
      "weight": 900,
-     "size": 116,
-     "lineHeight": 1.1,
-     "letterSpacing": 2,
-     "align": "left",
-     "fill": "#FFF6E3",
+     "lineHeight": 1,
+     "letterSpacing": -3,
+     "align": "right",
+     "fill": "#FFFFFF",
      "strokes": [
       {
-       "color": "#2A1F17",
+       "color": "#2C1001",
+       "width": 13
+      }
+     ],
+     "rotate": 0,
+     "fit": true,
+     "x": 30,
+     "y": 536,
+     "w": 540,
+     "h": 140,
+     "size": 128
+    },
+    "問句": {
+     "font": "soft",
+     "weight": 900,
+     "lineHeight": 1,
+     "letterSpacing": -3,
+     "align": "left",
+     "fill": "#FFC42E",
+     "strokes": [
+      {
+       "color": "#2C1001",
+       "width": 13
+      }
+     ],
+     "rotate": 0,
+     "fit": true,
+     "x": 576,
+     "y": 536,
+     "w": 620,
+     "h": 140,
+     "size": 128
+    },
+    "小標": {
+     "font": "soft",
+     "weight": 900,
+     "lineHeight": 1,
+     "letterSpacing": 0,
+     "align": "center",
+     "fill": "#FFFFFF",
+     "strokes": [
+      {
+       "color": "#2C1001",
        "width": 9
       }
      ],
-     "shadow": {
-      "color": "rgba(0,0,0,0.55)",
-      "x": 3,
-      "y": 6,
-      "blur": 10
-     },
-     "rotate": 0,
-     "fit": true
-    },
-    "標籤": {
-     "x": 80,
-     "y": 446,
-     "w": 196,
-     "h": 48,
-     "font": "title",
-     "weight": 900,
-     "size": 34,
-     "lineHeight": 1,
-     "letterSpacing": 2,
-     "align": "center",
-     "fill": "#FFFFFF",
-     "strokes": [],
-     "box": {
-      "color": "#E0453A",
-      "radius": 4,
-      "border": {
-       "color": "#2A1F17",
+     "rotate": -3,
+     "fit": true,
+     "x": 110,
+     "y": 52,
+     "w": 560,
+     "h": 84,
+     "size": 64,
+     "line": {
+      "style": "swoosh",
+      "color": "#FFC42E",
+      "width": 18,
+      "curve": 10,
+      "dy": 8,
+      "edge": {
+       "color": "#2C1001",
        "width": 3
       }
-     },
-     "rotate": 0,
-     "fit": true
+     }
     },
-    "小標": {
-     "x": 288,
-     "y": 446,
-     "w": 360,
-     "h": 48,
-     "font": "title",
-     "weight": 800,
-     "size": 34,
+    "標籤": {
+     "font": "soft",
+     "weight": 900,
      "lineHeight": 1,
-     "letterSpacing": 1,
-     "align": "left",
-     "fill": "#FFFFFF",
+     "letterSpacing": 0,
+     "align": "center",
+     "fill": "#FFC42E",
      "strokes": [
       {
-       "color": "#2A1F17",
-       "width": 5
-      }
-     ],
-     "shadow": {
-      "color": "rgba(0,0,0,0.5)",
-      "x": 2,
-      "y": 3,
-      "blur": 6
-     },
-     "rotate": 0,
-     "fit": true
-    },
-    "問句": {
-     "x": 74,
-     "y": 514,
-     "w": 530,
-     "h": 126,
-     "font": "title",
-     "weight": 900,
-     "size": 84,
-     "lineHeight": 1,
-     "letterSpacing": 3,
-     "align": "center",
-     "fill": "#2A1F17",
-     "strokes": [],
-     "rotate": -2,
-     "fit": true,
-     "box": {
-      "color": "#FFF6E3",
-      "radius": 30,
-      "border": {
-       "color": "#2A1F17",
+       "color": "#2C1001",
        "width": 7
       }
-     }
+     ],
+     "rotate": -3,
+     "fit": true,
+     "x": 120,
+     "y": 172,
+     "w": 420,
+     "h": 56,
+     "size": 42
     }
    },
-   "css": "[data-name=\"問句\"]::before,[data-name=\"問句\"]::after{content:\"\";position:absolute;clip-path:polygon(0 0,100% 30%,0 100%)}\n[data-name=\"問句\"]::before{left:calc(100% - 1px);top:28px;width:58px;height:52px;background:#2A1F17}\n[data-name=\"問句\"]::after{left:calc(100% - 2px);top:37px;width:38px;height:32px;background:#FFF6E3}",
+   "css": "[data-name=\"小標\"] .tx{position:relative}\n[data-name=\"小標\"] .tx::before{content:\"\";position:absolute;top:8%;width:7px;height:84%;border-radius:4px;background:#FFFFFF;box-shadow:0 0 0 4px #2C1001;left:-28px;transform:rotate(-32deg)}\n[data-name=\"小標\"] .tx::after{content:\"\";position:absolute;top:8%;width:7px;height:84%;border-radius:4px;background:#FFFFFF;box-shadow:0 0 0 4px #2C1001;right:-28px;transform:rotate(32deg)}\n",
    "images": [
     {
      "id": "底圖",
@@ -731,7 +444,154 @@
      "above": true
     }
    ],
-   "preview": "./assets/thumbnail-css/preview-bubble.jpg"
+   "hide": [],
+   "preview": "./assets/thumbnail-css/preview-low.jpg"
+  },
+  {
+   "name": "左邊兩行滿版",
+   "note": "兩行一樣寬的超大字，下面回勾弧線，適合字少",
+   "textSet": "kyoto",
+   "layers": {
+    "問句": {
+     "font": "soft",
+     "weight": 900,
+     "lineHeight": 1,
+     "letterSpacing": -3,
+     "align": "left",
+     "fill": "#FFC42E",
+     "strokes": [
+      {
+       "color": "#2C1001",
+       "width": 13
+      }
+     ],
+     "rotate": 0,
+     "fit": true,
+     "x": 44,
+     "y": 316,
+     "w": 640,
+     "h": 190,
+     "size": 150,
+     "shadow": {
+      "color": "#2C1001",
+      "x": 0,
+      "y": 9,
+      "blur": 0
+     },
+     "line": {
+      "style": "hook",
+      "color": "#E5342B",
+      "width": 26,
+      "curve": 12,
+      "dy": 8,
+      "edge": {
+       "color": "#FFFFFF",
+       "width": 4
+      }
+     }
+    },
+    "主標": {
+     "font": "soft",
+     "weight": 900,
+     "lineHeight": 1,
+     "letterSpacing": -3,
+     "align": "left",
+     "fill": "#FFFFFF",
+     "strokes": [
+      {
+       "color": "#2C1001",
+       "width": 13
+      }
+     ],
+     "rotate": 0,
+     "fit": true,
+     "x": 44,
+     "y": 126,
+     "w": 640,
+     "h": 190,
+     "size": 176,
+     "shadow": {
+      "color": "#2C1001",
+      "x": 0,
+      "y": 9,
+      "blur": 0
+     }
+    },
+    "小標": {
+     "font": "soft",
+     "weight": 900,
+     "lineHeight": 1,
+     "letterSpacing": 0,
+     "align": "left",
+     "fill": "#FFFFFF",
+     "strokes": [
+      {
+       "color": "#2C1001",
+       "width": 8
+      }
+     ],
+     "rotate": 0,
+     "fit": true,
+     "x": 48,
+     "y": 56,
+     "w": 520,
+     "h": 62,
+     "size": 48
+    },
+    "標籤": {
+     "font": "soft",
+     "weight": 900,
+     "lineHeight": 1,
+     "letterSpacing": 0,
+     "align": "center",
+     "fill": "#2C1001",
+     "strokes": [],
+     "rotate": 0,
+     "fit": true,
+     "x": 52,
+     "y": 590,
+     "w": 440,
+     "h": 66,
+     "size": 44,
+     "box": {
+      "color": "#FFC42E",
+      "shape": "pill",
+      "radius": 0
+     }
+    }
+   },
+   "css": "",
+   "images": [
+    {
+     "id": "底圖",
+     "src": "./assets/thumbnail-css/sky.jpg",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true
+    },
+    {
+     "id": "人物",
+     "src": "./assets/thumbnail-css/person-here.png",
+     "x": 800,
+     "y": 240,
+     "w": 480,
+     "h": 480
+    },
+    {
+     "id": "品牌框",
+     "src": "./assets/thumbnail-home-frame-v124.png",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "lock": true,
+     "above": true
+    }
+   ],
+   "hide": [],
+   "preview": "./assets/thumbnail-css/preview-big.jpg"
   }
  ],
  "colors": [

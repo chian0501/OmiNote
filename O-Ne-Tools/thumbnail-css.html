@@ -48,6 +48,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 #css,#aiask{width:100%;min-height:120px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
 #aiask{min-height:64px;font-family:inherit;font-size:16px}
 #aiout{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;max-height:240px;overflow:auto;display:none}
+.lines button{height:auto;padding:6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px}.lines svg{width:112px;height:30px;display:block}
 .hint{color:var(--mute);font-size:14px;margin:4px 0 0}.ck{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.ck input{width:20px;height:20px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tgrid button{height:auto;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center}.tgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;display:block}
 .rowb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
@@ -112,12 +113,12 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
     <div class="card" id="tplcard">
       <h2>套用模板</h2>
       <p>按一下就換字的位置、大小、描邊和顏色，不喜歡按「復原」。</p>
-      <h3>版面</h3><label class="ck"><input type="checkbox" id="tpics" checked> 連模板的圖一起換（底圖、人物、筆刷）</label>
+      <h3>版面</h3><label class="ck"><input type="checkbox" id="tpics" checked> 連模板的圖一起換（底圖、人物）</label>
       <div class="tgrid" id="tLayout"></div>
       <h3>配色</h3><div class="rowb" id="tColor"></div>
       <h3>字邊粗細</h3><div class="rowb" id="tEdge"></div>
-      <h3>框</h3><p class="hint">先點一個字，再按形狀。顏色、弧度、線粗在右邊調。</p><div class="rowb" id="tBox"></div>
-      <h3>陰影和外框線</h3><p class="hint">先點一個字或圖。有框的字會加在框上。</p><div class="rowb" id="tShade"></div>
+      <h3>字下面的弧線</h3><p class="hint">跟著字的寬度和斜度走。沒選字就加在第二行。</p><div class="rowb lines" id="tLine"></div>
+      <h3>陰影和外框線</h3><p class="hint">先點一個字或圖。有底色的標籤會加在底色上。</p><div class="rowb" id="tShade"></div>
       <h3>我的模板</h3><div class="rowb" id="tMine"></div>
       <div class="rowb"><input id="tplname" maxlength="20" placeholder="模板名稱" aria-label="模板名稱"><button id="tplsave">把現在的樣子存成模板</button></div>
       <p>模板做不到的效果再請 AI 寫進設定檔，匯入後按上面這顆，下次就能直接套。我的模板會連現在的圖一起存，只記在這台的瀏覽器；要給別人或別台用，請存專案 ZIP。</p>
@@ -145,7 +146,7 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
   </aside>
 </main>
 <dialog id="dlg"><p id="dhint">把 AI 回的內容整段貼進來，再按「套用」：</p><textarea id="dtx" spellcheck="false" aria-labelledby="dhint"></textarea><p id="derr" role="alert"></p><p><button id="dapply" class="pri">套用</button> <button id="dclose">關閉</button></p></dialog>
-<script src="./thumbnail-css-core-v1.js?v=110"></script>
+<script src="./thumbnail-css-core-v1.js?v=120"></script>
 <script>
 {
 const CORE=window.OneThumbCss;
@@ -191,10 +192,8 @@ function textEl(l){
   if(l.shadow&&(l.shadow.x||l.shadow.y||l.shadow.blur))tx.style.filter=`drop-shadow(${l.shadow.x}px ${l.shadow.y}px ${l.shadow.blur/2}px ${l.shadow.color})`;
   d.style.justifyContent={left:'flex-start',center:'center',right:'flex-end'}[l.align||'left'];
   d.style.padding=`0 ${pad+(l.box?8:0)}px`;
-  const bp=l.box&&CORE.boxPath(l.box,l.w,l.h),bs=l.box?.shadow;
-  if(bp){const S='http://www.w3.org/2000/svg',v=document.createElementNS(S,'svg'),q=document.createElementNS(S,'path');v.setAttribute('viewBox',`0 0 ${l.w} ${l.h}`);v.setAttribute('preserveAspectRatio','none');v.setAttribute('class','bx');q.setAttribute('d',bp);q.setAttribute('fill',l.box.color);q.setAttribute('stroke-linejoin','round');if(l.box.border?.width){q.setAttribute('stroke',l.box.border.color);q.setAttribute('stroke-width',l.box.border.width)}
-    v.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;overflow:visible';if(bs)v.style.filter=dropOf(bs);v.append(q);d.append(v);const c=l.box.curve||14;if(l.box.shape==='bubble')d.style.paddingBottom=c+'px'}
-  else if(l.box){d.style.background=l.box.color;if(bs)d.style.boxShadow=`${bs.x}px ${bs.y}px ${bs.blur}px ${bs.color}`;d.style.borderRadius=(l.box.shape==='pill'?999:l.box.radius||0)+'px';if(l.box.border&&l.box.border.width)d.style.border=`${l.box.border.width}px solid ${l.box.border.color}`}
+  const bs=l.box?.shadow;
+  if(l.box){d.style.background=l.box.color;if(bs)d.style.boxShadow=`${bs.x}px ${bs.y}px ${bs.blur}px ${bs.color}`;d.style.borderRadius=(l.box.shape==='pill'?999:l.box.radius||0)+'px';if(l.box.border&&l.box.border.width)d.style.border=`${l.box.border.width}px solid ${l.box.border.color}`}
   d.prepend(tx);return d;
 }
 function build(){
@@ -211,9 +210,16 @@ function build(){
   $('userCss').textContent=cfg.css||'';
   fitAll(thumb);scale();placeSel();
 }
-function fitAll(root){root.querySelectorAll('.txt').forEach(d=>{const l=cfg.layers[+d.dataset.i];if(!l||!l.fit)return;const tx=d.firstChild,f=tx.lastChild;let s=l.size;
+/* 弧線畫在字的後面，量好字的實際寬高才畫 */
+function lineGeo(l,size){const k=size/l.size,q=l.line,pad=(l.strokes||[]).reduce((a,b)=>a+b.width,l.fat||0);return{k,w:v=>v/k,y:(q.dy||0)*k+q.width*k*.5+pad*.55-size*.02}}
+function underline(d,l,tx,size){d.querySelector('.ln')?.remove();if(!l.line||!(l.text||'').trim())return;const S='http://www.w3.org/2000/svg',g=lineGeo(l,size),q=l.line,w=tx.offsetWidth,lh=l.lineHeight||1.1,v=document.createElementNS(S,'svg'),p=document.createElementNS(S,'path');
+  v.setAttribute('class','ln');v.setAttribute('width',w);v.setAttribute('height',10);v.style.cssText=`position:absolute;left:0;top:${tx.offsetHeight-size*(lh-1)/2+g.y}px;overflow:visible;z-index:-1`;
+  p.setAttribute('d',CORE.linePath(q,w/g.k));p.setAttribute('transform',`scale(${g.k})`);p.setAttribute('fill',q.color);if(q.edge?.width){p.setAttribute('stroke',q.edge.color);p.setAttribute('stroke-width',q.edge.width*2);p.setAttribute('stroke-linejoin','round');p.setAttribute('paint-order','stroke')}
+  v.append(p);tx.style.position='relative';tx.style.zIndex=0;tx.prepend(v)}
+function fitAll(root){root.querySelectorAll('.txt').forEach(d=>{const l=cfg.layers[+d.dataset.i];if(!l)return;const tx=d.querySelector('.tx'),f=tx.lastChild;let s=l.size;
   const cs=getComputedStyle(d),aw=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=d.clientHeight-parseFloat(cs.paddingBottom);
-  for(let k=0;k<60;k++){if(tx.offsetWidth<=aw+0.5&&tx.offsetHeight<=ah+2)break;s*=0.96;tx.style.fontSize=s+'px';tx.style.letterSpacing=((l.letterSpacing||0)*s/l.size)+'px'}})}
+  if(l.fit)for(let k=0;k<60;k++){if(tx.offsetWidth<=aw+0.5&&tx.offsetHeight<=ah+2)break;s*=0.96;tx.style.fontSize=s+'px';tx.style.letterSpacing=((l.letterSpacing||0)*s/l.size)+'px'}
+  underline(d,l,tx,s)})}
 async function fontsReady(){const jobs=cfg.layers.filter(l=>l.type==='text'&&l.visible!==false).map(l=>document.fonts.load(`${l.weight||900} ${l.size}px ${FONTS[l.font]||FONTS.title}`,l.text||'字').catch(()=>0));await Promise.all(jobs)}
 async function redraw(){await fontsReady();build()}
 function k(){return stage.clientWidth/cfg.canvas.w}
@@ -282,13 +288,15 @@ function inspector(){const box=$('insp');box.textContent='';const l=cfg.layers[c
     box.append(field('字色',col(l.fill,v=>l.fill=v)));
     const ho=l.hot||{text:'',color:'#E0453A',scale:1.2},setH=()=>{l.hot=ho};
     box.append(field('重點字',grp('two',txt(ho.text,v=>{ho.text=v;setH()}),col(ho.color,v=>{ho.color=v;setH()}),num(ho.scale,v=>{ho.scale=Math.max(.3,Math.min(2.5,v||1));setH()},.05),num(ho.edge||1,v=>{ho.edge=Math.max(.2,Math.min(2,v||1));setH()},.1)),'要跳出來的字、顏色、大小倍率、字邊粗細倍率'));
+    if(l.line){const q=l.line,e=q.edge||{color:'#2C1001',width:0},lim=(v,a,z)=>Math.max(a,Math.min(z,v||0));
+      box.append(field('字下弧線',grp('two',pick(LINES,q.style,v=>q.style=v),col(q.color,v=>q.color=v),num(q.width,v=>q.width=lim(v,2,80)),num(q.curve,v=>q.curve=lim(v,-120,120)),num(q.dy||0,v=>q.dy=lim(v,-200,200)),col(e.color,v=>{e.color=v;q.edge=e}),num(e.width,v=>{e.width=lim(v,0,30);q.edge=e})),'樣式、顏色、粗細、彎度（負的往下彎）、上下位置、外框色、外框粗細'))}
     const s1=l.strokes?.[0]||{color:'#2A1F17',width:0},s2=l.strokes?.[1]||{color:'#3F8FB7',width:0},s3=l.strokes?.[2]||{color:'#FFFFFF',width:0},setS=()=>{l.strokes=[s1,s2,s3].filter(x=>x.width>0)};
     box.append(field('描邊',grp('two',col(s1.color,v=>{s1.color=v;setS()}),num(s1.width,v=>{s1.width=v;setS()}),col(s2.color,v=>{s2.color=v;setS()}),num(s2.width,v=>{s2.width=v;setS()}),col(s3.color,v=>{s3.color=v;setS()}),num(s3.width,v=>{s3.width=v;setS()})),'由內到外三圈：色、粗細（0＝不加）。第一圈跟字同色＝字變胖'));
     box.append(shadeField('字的陰影',l),field('旋轉',num(l.rotate||0,v=>l.rotate=v)));
     if(l.box){const b=l.box,bd=b.border||{color:'#2C1001',width:0},setB=()=>{b.border=bd},lim=(v,a,z)=>Math.max(a,Math.min(z,v||0));
-      box.append(field('框',grp('two',pick(BOXES,b.shape||'round',v=>{b.shape=v}),pick([['solid','實心'],['line','只要線']],b.color==='transparent'?'line':'solid',v=>{b.color=v==='line'?'transparent':'#FBECD2'}),num(b.radius||0,v=>b.radius=lim(v,0,500)),num(b.curve||14,v=>b.curve=lim(v,2,120))),'形狀、實心或只要線、圓角、弧度'));
-      box.append(field('框的顏色',grp('two',col(b.color,v=>b.color=v),col(bd.color,v=>{bd.color=v;setB()}),num(bd.width,v=>{bd.width=lim(v,0,80);setB()})),'底色、線色、線粗'));
-      box.append(shadeField('框的陰影',b))}
+      box.append(field('底色塊',grp('two',pick(BOXES,b.shape||'round',v=>{b.shape=v}),num(b.radius||0,v=>b.radius=lim(v,0,500))),'形狀、圓角'));
+      box.append(field('底色塊顏色',grp('two',col(b.color,v=>b.color=v),col(bd.color,v=>{bd.color=v;setB()}),num(bd.width,v=>{bd.width=lim(v,0,80);setB()})),'底色、線色、線粗'));
+      box.append(shadeField('底色塊陰影',b))}
   }
   const r=document.createElement('button');r.textContent='改名';r.onclick=()=>{const t=document.createElement('input');t.value=l.id;r.replaceWith(t);t.focus();t.onchange=()=>{const v=t.value.trim();if(cfg.layers.some(x=>x!==l&&x.id===v)){msg('已經有圖層叫「'+v+'」，換一個名字');return}push();l.id=v||l.id;live();list();inspector()}};
   const dup=document.createElement('button');dup.textContent='複製一層';dup.onclick=()=>{push();const c=clone(l);{let k=2;while(cfg.layers.some(x=>x.id===l.id+k))k++;c.id=l.id+k}c.x+=20;c.y+=20;cfg.layers.splice(cur+1,0,c);cur++;live();list();inspector()};
@@ -373,8 +381,9 @@ function lineW(c,t,ls){let w=0;for(const ch of t)w+=c.measureText(ch).width+ls;r
 function drawText(c,l){const fs=s=>`${l.weight||900} ${s}px ${FONTS[l.font]||FONTS.title}`;const lines=String(l.text||'').split('\n');let s=l.size;const pad=(l.strokes||[]).reduce((a,b)=>a+b.width,l.fat||0)+(l.box?8:0);
   if(l.fit)for(let i=0;i<50;i++){c.font=fs(s);const ls=(l.letterSpacing||0)*s/l.size;if(Math.max(...lines.map(t=>lineW(c,t,ls)))+pad*2<=l.w&&lines.length*s*(l.lineHeight||1.1)<=l.h+2)break;s*=0.96}
   c.font=fs(s);const ls=(l.letterSpacing||0)*s/l.size,lh=s*(l.lineHeight||1.1),top=l.y+(l.h-lines.length*lh)/2;c.save();const cx=l.x+l.w/2,cy=l.y+l.h/2;c.translate(cx,cy);c.rotate((l.rotate||0)*Math.PI/180);c.translate(-cx,-cy);c.textBaseline='middle';c.lineJoin='round';
-  if(l.box){const bp=CORE.boxPath(l.box,l.w,l.h),bs=l.box.shadow;c.save();if(bs){c.shadowColor=bs.color;c.shadowOffsetX=bs.x;c.shadowOffsetY=bs.y;c.shadowBlur=bs.blur}if(bp){const q=new Path2D(bp);c.translate(l.x,l.y);c.fillStyle=l.box.color;c.fill(q);c.shadowColor=l.box.color==='transparent'?c.shadowColor:'transparent';if(l.box.border?.width){c.lineWidth=l.box.border.width;c.strokeStyle=l.box.border.color;c.stroke(q)}c.restore()}else{c.beginPath();c.roundRect?c.roundRect(l.x,l.y,l.w,l.h,l.box.shape==='pill'?Math.min(l.w,l.h)/2:l.box.radius||0):c.rect(l.x,l.y,l.w,l.h);c.fillStyle=l.box.color;c.fill();if(l.box.border?.width){c.lineWidth=l.box.border.width;c.strokeStyle=l.box.border.color;c.stroke()}c.restore()}}
+  if(l.box){const bs=l.box.shadow;c.save();if(bs){c.shadowColor=bs.color;c.shadowOffsetX=bs.x;c.shadowOffsetY=bs.y;c.shadowBlur=bs.blur}c.beginPath();c.roundRect?c.roundRect(l.x,l.y,l.w,l.h,l.box.shape==='pill'?Math.min(l.w,l.h)/2:l.box.radius||0):c.rect(l.x,l.y,l.w,l.h);c.fillStyle=l.box.color;c.fill();if(l.box.border?.width){c.lineWidth=l.box.border.width;c.strokeStyle=l.box.border.color;c.stroke()}c.restore()}
   const each=fn=>lines.forEach((t,i)=>{const w=lineW(c,t,ls);let x=l.align==='center'?l.x+(l.w-w)/2:l.align==='right'?l.x+l.w-pad-w:l.x+pad;const y=top+lh*(i+.5);for(const ch of t){fn(ch,x,y);x+=c.measureText(ch).width+ls}});
+  if(l.line&&(l.text||'').trim()){const g=lineGeo(l,s),q=l.line,w=Math.max(...lines.map(t=>lineW(c,t,ls))),x=l.align==='center'?l.x+(l.w-w)/2:l.align==='right'?l.x+l.w-pad-w:l.x+pad,p=new Path2D(CORE.linePath(q,w/g.k));c.save();c.translate(x,top+lines.length*lh-(lh-s)/2+g.y);c.scale(g.k,g.k);if(q.edge?.width){c.strokeStyle=q.edge.color;c.lineWidth=q.edge.width*2;c.stroke(p)}c.fillStyle=q.color;c.fill(p);c.restore()}
   const st=(l.strokes||[]).filter(x=>x.width>0);let cum=st.reduce((a,b)=>a+b.width,l.fat||0);const sh=l.shadow;let first=true;
   for(let i=st.length-1;i>=0;i--){if(first&&sh){c.shadowColor=sh.color;c.shadowOffsetX=sh.x;c.shadowOffsetY=sh.y;c.shadowBlur=sh.blur}c.lineWidth=cum*2;c.strokeStyle=st[i].color;each((ch,x,y)=>c.strokeText(ch,x,y));c.shadowColor='transparent';first=false;cum-=st[i].width}
   if(l.fat){c.lineWidth=l.fat*2;c.strokeStyle=l.fill||'#fff';each((ch,x,y)=>c.strokeText(ch,x,y))}
@@ -408,12 +417,12 @@ $('aiok').onclick=()=>{push();cfg.css=((cfg.css||'')+'\n/* AI：'+$('aiask').val
 $('aino').onclick=()=>{$('previewCss').textContent='';$('aiact').hidden=true;$('aiout').style.display='none';$('aistat').textContent='沒有套用';fitAll(thumb)};
 
 /* ---------- 模板：內建的在 thumbnail-css-templates-v1.json，AI 做出新效果就加一筆在那裡 ---------- */
-const TA='/* 模板開始 */',TB='/* 模板結束 */',STY=['x','y','w','h','font','weight','size','lineHeight','letterSpacing','align','fill','strokes','shadow','box','rotate','fit','opacity','hot','fat'];
+const TA='/* 模板開始 */',TB='/* 模板結束 */',STY=['x','y','w','h','font','weight','size','lineHeight','letterSpacing','align','fill','strokes','shadow','box','rotate','fit','opacity','hot','fat','line'];
 let TPL={layouts:[],colors:[],edges:[]},mine=[];
-let baseCss='';
+let baseCss='',baseIds=[];
 const noTpl=c=>{const a=(c||'').indexOf(TA),b=(c||'').indexOf(TB);return (a>=0&&b>a?c.slice(0,a)+c.slice(b+TB.length):c||'').trim()};
 function breakLines(t,two){if(two){if(t.includes('\n'))return t;if(/\S\s+\S/.test(t))return t.replace(/\s+/,'\n');return t.replace(/([！？，。])(?=.)/,'$1\n')}return t.replace(/([！？，。])\n/g,'$1').replace(/\n/g,' ')}
-function changed(m){$('css').value=cfg.css||'';live();list();inspector();msg(m)}
+function changed(m){tidy();$('css').value=cfg.css||'';live();list();inspector();msg(m)}
 /* 文案怎麼分配到各層：沒改過字的時候，換模板會跟著換分法；自己改過字就不動 */
 const TXT=['主標','標籤','小標','問句'],flat=x=>(x||'').replace(/\s+/g,'');
 function textSet(){const all=TPL.texts?.[ver]||{};return Object.keys(all).find(n=>TXT.every(k=>flat(cfg.layers.find(l=>l.id===k)?.text)===flat(all[n][k])))}
@@ -427,7 +436,7 @@ const withPics=()=>$('tpics').checked;
 const tplImgs=()=>TPL.layouts.concat(mine).flatMap(t=>t.images||[]);
 const ownPic=l=>/^data:/.test(srcOf(l.src))&&!tplImgs().some(q=>q.src===l.src);
 function putPics(images,order){
-  const known=new Set(tplImgs().concat(images).map(q=>q.id)),keep=cfg.layers.filter(l=>l.type==='text'||!known.has(l.id));
+  const known=new Set(tplImgs().concat(images).map(q=>q.id).concat(baseIds)),keep=cfg.layers.filter(l=>l.type==='text'||!known.has(l.id));
   const pos=id=>{const i=order.indexOf(id);return i<0?order.length:i},txt=keep.filter(l=>l.type==='text').sort((a,b)=>pos(a.id)-pos(b.id)),own=keep.filter(l=>l.type!=='text');
   const mk=q=>{const{above,...l}=clone(q);return{type:'image',...l}};
   cfg.layers=[...images.filter(q=>!q.above).map(mk),...own,...txt,...images.filter(q=>q.above).map(mk)];delete cfg.home}
@@ -436,7 +445,7 @@ async function kyotoBack(){const d=await loadDefault();if(!d.layers.length)retur
   if(withPics()){let past=false;putPics(d.layers.filter(l=>{if(l.type==='text'){past=true;return false}l.above=past;return true}),d.layers.filter(l=>l.type==='text').map(l=>l.id))}
   for(const l of cfg.layers){const q=d.layers.find(x=>x.id===l.id);if(!q)continue;if(l.type==='text'){STY.forEach(k=>delete l[k]);const{text,...st}=clone(q);Object.assign(l,st);delete l.visible}else Object.assign(l,{x:q.x,y:q.y,w:q.w,h:q.h})}
   delete cfg.home;cfg.css=d.css;changed('已回到京都款的排法，字沒有動')}
-function applyLayout(t){if(/^(kyoto|blank)/.test(ver)&&t.textSet==='kyoto'&&!mine.includes(t))return kyotoBack();const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(!hit.length){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
+function applyLayout(t){if(/^(kyoto|blank)/.test(ver)&&t.name==='京都款'&&!mine.includes(t))return kyotoBack();const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(!hit.length){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
   const pics=withPics()&&t.images?.length;push();placeParts(pics?{...t,pics:null}:t);if(pics)putPics(t.images,Object.keys(t.layers));
   for(const l of hit){STY.forEach(k=>delete l[k]);Object.assign(l,clone(t.layers[l.id]));delete l.visible;if(pics&&t.hide?.includes(l.id))l.visible=false;
     if(l.hot?.pick){l.hot.text=l.hot.pick.find(w=>(l.text||'').includes(w))||(/\d+/.exec(l.text||'')||[''])[0];delete l.hot.pick}if(l.id==='主標'&&'twoLines' in t)l.text=breakLines(l.text||'',t.twoLines)}
@@ -447,16 +456,17 @@ function applyColor(t){push();for(const l of cfg.layers){const c=l.type==='text'
 function applyEdge(t){push();for(const l of cfg.layers){const e=l.type==='text'&&t.layers[l.id]&&(l.strokes||[]).find(x=>String(x.color).toLowerCase()!==String(l.fill).toLowerCase());if(e)e.width=t.layers[l.id]}changed('字邊改成「'+t.name+'」')}
 function btn(t,f,ti){const b=document.createElement('button');b.textContent=t;if(ti)b.title=ti;b.onclick=f;return b}
 function tbtn(t){const b=btn(t.name,()=>applyLayout(t),t.note);b.dataset.name=t.name;if(t.preview){const i=new Image();i.src=t.preview;i.alt='';i.loading='lazy';b.prepend(i)}return b}
-/* 框與陰影：按了就有，細節在右邊調 */
-const BOXES=[['round','圓角'],['pill','膠囊'],['arc','弧形'],['wave','波浪邊'],['scallop','花邊'],['bubble','對話框'],['ribbon','緞帶']];
+/* 字下弧線與陰影：按了就有，細節在右邊調 */
+const LINES=[['swoosh','俐落弧'],['brush','筆刷'],['double','雙弧'],['hook','回勾']],BOXES=[['round','圓角'],['pill','膠囊']];
+const newLine=style=>({style,color:'#1FA59A',width:style==='brush'?26:20,curve:14,dy:0,...(style==='brush'?{}:{edge:{color:'#2C1001',width:4}})});
 const SHADES=[['柔和',{color:'rgba(0,0,0,0.5)',x:0,y:8,blur:16}],['厚影',{color:'#2C1001',x:6,y:7,blur:0}],['發光',{color:'#FDB21C',x:0,y:0,blur:26}]];
-const newBox=shape=>({color:'#FBECD2',shape,radius:18,border:{color:'#2C1001',width:5}});
-function setBox(shape){const l=cfg.layers[cur];if(l?.type!=='text'){msg('先點一個字，再按框的形狀。只要框不要字，按「加一個空框」。');return}
-  push();if(!shape)delete l.box;else if(l.box)l.box.shape=shape;else l.box=newBox(shape);changed(shape?'已換成「'+BOXES.find(b=>b[0]===shape)[1]+'」':'框拿掉了')}
-function addBox(){push();let id='框',n=2;while(cfg.layers.some(l=>l.id===id))id='框'+n++;const at=cfg.layers.findIndex(l=>l.type==='text');cfg.layers.splice(cur=at<0?cfg.layers.length:at,0,{id,type:'text',text:'',x:440,y:280,w:400,h:160,size:40,box:newBox('wave')});changed('加了一個空框，在字的下面。可以拖位置、拉大小。')}
+/* 一張圖一條弧線：沒選字就加在第二行，原本的筆刷圖和舊模板的筆刷會讓開 */
+function setUnder(style){const T=cfg.layers.filter(l=>l.type==='text'&&l.visible!==false&&(l.text||'').trim()),l=T.find(x=>x===cfg.layers[cur])||T.find(x=>x.line)||T.find(x=>x.id==='問句')||T[T.length-1];if(!l){msg('畫面上沒有字，先加一行字');return}
+  push();const old=T.find(x=>x.line)?.line;cfg.layers.forEach(x=>{delete x.line;if(x.id==='筆刷'&&style)x.visible=false});cfg.css=(cfg.css||'').replace(/^\[data-name="[^"]+"\] \.tx::after\{[^}]*clip-path[^}]*\}\n?/gm,'');
+  if(style)l.line=old?{...newLine(style),color:old.color,curve:old.curve,dy:old.dy||0}:newLine(style);cur=cfg.layers.indexOf(l);changed(style?'「'+l.id+'」下面換成「'+LINES.find(x=>x[0]===style)[1]+'」，顏色、粗細、彎度在右邊調':'弧線拿掉了')}
 function setShade(s,name){const l=cfg.layers[cur];if(!l){msg('先點一個字或圖');return}push();const o=l.box||l;if(s)o.shadow=clone(s);else delete o.shadow;changed(s?'已加上「'+name+'」陰影':'陰影拿掉了')}
 function setLine(){const l=cfg.layers[cur];if(l?.type!=='image'){msg('先點人物或其他去背圖。字的外框線在右邊「描邊」調。');return}push();if(l.outline)delete l.outline;else l.outline={color:'#FBECD2',width:5};changed(l.outline?'已沿著輪廓加一圈線':'輪廓線拿掉了')}
-BOXES.forEach(([k,t])=>$('tBox').append(btn(t,()=>setBox(k))));$('tBox').append(btn('拿掉框',()=>setBox()),btn('加一個空框',addBox));
+LINES.forEach(([k,t])=>{const b=btn(t,()=>setUnder(k));b.insertAdjacentHTML('afterbegin',`<svg viewBox="-6 -20 172 44" aria-hidden="true"><path d="${CORE.linePath({style:k,width:k==='brush'?17:13,curve:9},156)}" fill="#1FA59A"/></svg>`);$('tLine').append(b)});$('tLine').append(btn('拿掉弧線',()=>setUnder()));
 SHADES.forEach(([t,s])=>$('tShade').append(btn(t,()=>setShade(s,t))));$('tShade').append(btn('拿掉陰影',()=>setShade()),btn('圖片輪廓線',setLine));
 function drawMine(){const m=$('tMine');m.textContent='';if(!mine.length){m.textContent='還沒有，調好喜歡的樣子就能存一個。';return}
   mine.forEach((t,i)=>{const g=document.createElement('span');g.className='mine';const x=btn('刪',async()=>{if(x.dataset.sure){mine.splice(i,1);await store(JSON.stringify(mine),KEY+'-tpl');drawMine();msg('已刪掉模板「'+t.name+'」')}else{x.dataset.sure=1;x.textContent='確定刪'}});g.append(btn(t.name,()=>applyLayout(t)),x);m.append(g)})}
@@ -477,13 +487,15 @@ function layoutBtns(){[...$('tLayout').children].forEach(b=>{b.style.display=/^k
 $('tpics').onchange=layoutBtns;
 /* 換過自己的圖就先不讓模板蓋掉 */
 function picsMode(){if(!cfg)return;const own=cfg.layers.some(l=>l.type==='image'&&ownPic(l));$('tpics').checked=!own;layoutBtns();return own}
+/* 12/22 試做過的花式框已收掉，存檔裡留下的一起清 */
+function tidy(){const odd=b=>b&&b.shape&&!CORE.SHAPES.includes(b.shape);cfg.layers=cfg.layers.filter(l=>!(l.type==='text'&&!l.text&&l.box&&/^框\d*$/.test(l.id)));cfg.layers.forEach(l=>{if(odd(l.box))delete l.box;else if(l.box)delete l.box.curve})}
 async function openVer(id){ver=id;$('ver').value=id;layoutBtns();let saved=null;const key=vkey();
   try{saved=JSON.parse((await idbGet(key))||'null')}catch(e){}
   if(!saved){try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}}
   if(saved&&saved.layers){cfg=saved;msg('接著你上次調到的「'+VERS.find(v=>v[0]===id)[1]+'」。要重來可以按「回到預設版」。')}
   else{msg('');cfg=await loadDefault()}
-  cur=-1;hist=[];$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';
-  loadDefault().then(d=>{baseCss=noTpl(d.css)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
+  tidy();cur=-1;hist=[];$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';
+  loadDefault().then(d=>{baseCss=noTpl(d.css);baseIds=d.layers.filter(l=>l.type==='image').map(l=>l.id)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
 $('ver').onchange=async()=>{const s=$('ver'),id=s.value;s.disabled=true;try{clearTimeout(cssT);if(keepT||hist.length){clearTimeout(keepT);keepT=0;await store(JSON.stringify(cfg),vkey())}await openVer(id)}finally{s.disabled=false}};
 async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=!su.home;$('ver').parentNode.hidden=VERS.length<2;
   VERS.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('ver').append(o)});
