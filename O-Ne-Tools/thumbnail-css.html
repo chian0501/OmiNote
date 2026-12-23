@@ -312,14 +312,18 @@ let drag=null,frame=0;const redrawSoon=()=>{if(!frame)frame=requestAnimationFram
 const fingers=new Map();let before=null;
 const spread=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,a:Math.atan2(b[1]-a[1],b[0]-a[0]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
 const point=e=>{const r=stage.getBoundingClientRect(),s=k();return[(e.clientX-r.left)/s,(e.clientY-r.top)/s]};
-function pinchStart(){const m=drag;if(m&&m.mode!=='move')return;if(m)Object.assign(cfg.layers[cur],{x:m.o.x,y:m.o.y}),moveEl(cfg.layers[cur],cur);
+let emptyTap=null;
+function pinchStart(){emptyTap=null;const m=drag;if(m&&m.mode!=='move')return;if(m)Object.assign(cfg.layers[cur],{x:m.o.x,y:m.o.y}),moveEl(cfg.layers[cur],cur);
   const i=before!=null&&before>=0&&!cfg.layers[before]?.lock?before:cur;if(i<0||!cfg.layers[i])return;if(!m)push();if(i!==cur)select(i);drag={mode:'pinch',o:clone(cfg.layers[i]),s:spread()}}
 function pinchMove(){const l=cfg.layers[cur],o=drag.o,q=spread(),text=o.type==='text',f=mid2(q.d/drag.s.d,(text?12:30)/(text?o.size:o.w),(text?600:6000)/(text?o.size:o.w));scaleLayer(l,o,f);
   let a=(q.a-drag.s.a)*180/Math.PI;a=((a+180)%360+360)%360-180;/* 小於 6 度當成沒有要轉 */a=Math.abs(a)<6?0:a-Math.sign(a)*6;const z=((o.rotate||0)+a+540)%360-180;if(a)l.rotate=Math.round(near(z,0,2)*10)/10;else if(o.rotate)l.rotate=o.rotate;else delete l.rotate;
   l.x=o.x;l.y=o.y;hold(l,o,.5,.5);l.x=Math.round(l.x+q.x-drag.s.x);l.y=Math.round(l.y+q.y-drag.s.y);if(text)redrawSoon();else moveEl(l,cur);placeSel()}
 stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){if(fingers.size>1)return;fingers.set(e.pointerId,point(e));if(fingers.size===2){pinchStart();try{stage.setPointerCapture(e.pointerId)}catch(x){}return}before=cur}const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s,h=e.target.closest?.('#sel i')?.id;
   if(HANDLES.includes(h)&&cur>=0){push();const o=clone(cfg.layers[cur]);drag={mode:h,sx:px,sy:py,o,p:toLayer(o,px,py),a:Math.atan2(py-o.y-o.h/2,px-o.x-o.w/2)};if(h==='tip'){const t=CORE.tailOf(o.box,o.w,o.h);drag.t=[t.x/100*o.w-drag.p[0],t.y/100*o.h-drag.p[1]]}stage.setPointerCapture(e.pointerId);return}
-  let i=hit(px,py);if(e.pointerType==='touch'&&cur>=0&&!cfg.layers[cur].lock){const l=cfg.layers[cur],g=14/s,[u,v]=toLayer(l,px,py);if(u>-g&&u<l.w+g&&v>-g&&v<l.h+g)i=cur}/* 選著的那層優先，邊上多留一點好按 */if(PHONE.matches)pickOn(i);else select(i);if(i<0){if(e.pointerType==='touch')stage.setPointerCapture(e.pointerId);return}push();drag={mode:'move',sx:px,sy:py,o:clone(cfg.layers[i])};stage.setPointerCapture(e.pointerId)});
+  let i=hit(px,py);if(e.pointerType==='touch'&&cur>=0&&!cfg.layers[cur].lock){const l=cfg.layers[cur],g=14/s,[u,v]=toLayer(l,px,py);if(u>-g&&u<l.w+g&&v>-g&&v<l.h+g)i=cur}/* 選著的那層優先，邊上多留一點好按 */
+  /* 手指按在空白處先不取消選取：放開時才取消，第二根手指放下就是兩指縮放；不然調整欄一收起來，畫面會跳，第二根手指就按偏了 */
+  if(i<0&&e.pointerType==='touch'&&cur>=0){emptyTap=e.pointerId;stage.setPointerCapture(e.pointerId);return}
+  if(PHONE.matches)pickOn(i);else select(i);if(i<0){if(e.pointerType==='touch')stage.setPointerCapture(e.pointerId);return}push();drag={mode:'move',sx:px,sy:py,o:clone(cfg.layers[i])};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,point(e));if(!drag)return;if(drag.mode==='pinch'){if(fingers.size===2)pinchMove();return}const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s,l=cfg.layers[cur],o=drag.o,dx=px-drag.sx,dy=py-drag.sy,m=drag.mode;
   if(m==='move'){l.x=Math.round(o.x+dx);l.y=Math.round(o.y+dy)}
   else if(m==='tip'){const[x,y]=toLayer(l,px,py);l.box.tail={x:mid2(Math.round((x+drag.t[0])/l.w*100),-400,500),y:mid2(Math.round((y+drag.t[1])/l.h*100),-400,500)};thumb.querySelector(`[data-i="${cur}"] .bb path`)?.setAttribute('d',CORE.bubblePath(l.box,l.w,l.h));placeSel();return}
@@ -332,7 +336,7 @@ stage.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set
     else{const z={x:1,y:1,...o.stretch},ax=m==='sideX'?'x':'y',f=1+(ax==='x'?du/o.w:dv/o.h);z[ax]=Math.round(near(mid2(z[ax]*f,.1,8),1,.02)*100)/100;l.stretch=z;hold(l,o,ax==='x'?0:.5,ax==='x'?.5:0)}}
   moveEl(l,cur);placeSel()});
 function dragEnd(){if(!drag)return;const m=drag.mode;drag=null;keep();inspector();if(m==='grip'||m==='pinch')build()}
-for(const t of ['pointerup','pointercancel'])stage.addEventListener(t,e=>{fingers.delete(e.pointerId);dragEnd()});
+for(const t of ['pointerup','pointercancel'])stage.addEventListener(t,e=>{fingers.delete(e.pointerId);if(emptyTap===e.pointerId){emptyTap=null;if(t==='pointerup'&&!drag)PHONE.matches?pickOn(-1):select(-1)}dragEnd()});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo();return}
   if(cur<0||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const st=e.shiftKey?10:1,l=cfg.layers[cur];
   const m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!m||l.lock)return;e.preventDefault();push();l.x+=m[0];l.y+=m[1];moveEl(l,cur);placeSel();keep();inspector()});
