@@ -393,8 +393,11 @@ function grp(cls,...els){const d=document.createElement('div');d.className=cls;d
 /* 顏色選擇器沒有透明度，換色時保留原本的透明度 */
 const hexOf=c=>{const m=/^rgba?\(([^)]+)\)/i.exec(c||'');return m?'#'+m[1].split(/[\s,]+/).slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join(''):c};
 const recolor=(old,hex)=>{const a=/^rgba\([^)]*,\s*([\d.]+)\s*\)/i.exec(old||'');return a?`rgba(${[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',')},${a[1]})`:hex};
+/* 陰影的不透明%：100＝實色，0＝看不見 */
+const alphaOf=c=>{const m=/^rgba\([^)]*,\s*([\d.]+)\s*\)/i.exec(c||'');return m?+m[1]:c==='transparent'?0:1};
+const withAlpha=(c,p)=>{let x=hexOf(c)||'#000000';if(/^#[0-9a-f]{3}$/i.test(x))x='#'+[...x.slice(1)].map(q=>q+q).join('');if(!/^#[0-9a-f]{6}/i.test(x))x='#000000';const a=Math.max(0,Math.min(100,p||0))/100;return`rgba(${[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)).join(',')},${a})`};
 function shadeField(lab,o){const h=o.shadow||{color:'rgba(0,0,0,0.5)',x:0,y:0,blur:0},set=()=>{o.shadow=h},lim=(v,a)=>Math.max(a,Math.min(200,v||0));
-  return field(lab,grp('two',col(hexOf(h.color),v=>{h.color=recolor(h.color,v);set()}),num(h.x,v=>{h.x=lim(v,-200);set()}),num(h.y,v=>{h.y=lim(v,-200);set()}),num(h.blur,v=>{h.blur=lim(v,0);set()})),'顏色、x、y、模糊')}
+  return field(lab,grp('two',col(hexOf(h.color),v=>{h.color=recolor(h.color,v);set()}),num(h.x,v=>{h.x=lim(v,-200);set()}),num(h.y,v=>{h.y=lim(v,-200);set()}),num(h.blur,v=>{h.blur=lim(v,0);set()}),num(alphaOf(h.color)*100,v=>{h.color=withAlpha(h.color,v);set()},5)),'顏色、x、y、模糊；第二排是不透明%（100＝實色，越小越淡）')}
 /* 昭源圓體只有四種粗細，選單只列真的有差的 */
 const WNAME={soft:[[400,'一般'],[500,'中等'],[700,'粗'],[900,'特粗']],any:[[300,'細'],[400,'一般'],[500,'中等'],[700,'粗'],[900,'特粗']]};
 const nearW=l=>{const w=l.weight||900;if(l.font==='soft')return w<450?400:w<600?500:w<850?700:900;return WNAME.any.reduce((a,b)=>Math.abs(b[0]-w)<Math.abs(a[0]-w)?b:a)[0]};
