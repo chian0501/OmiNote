@@ -355,11 +355,13 @@ test.describe('手機', () => {
     for (const id of ['grip', 'turn', 'sideX', 'sideY', 'slant']) await expect(page.locator('#' + id)).toBeHidden();
     const layer = () => page.$eval('#thumb [data-name="對話"]', d => ({ w: d.offsetWidth, cx: d.offsetLeft + d.offsetWidth / 2, t: d.style.transform }));
     const a = await layer(), box = await page.locator('#stage').boundingBox(), cdp = await context.newCDPSession(page);
+    console.log('DBG0', JSON.stringify(await page.evaluate(() => ({sy: scrollY, on: document.querySelector('#chips .on')?.textContent, hdr: document.querySelector('header').offsetHeight, docH: document.documentElement.scrollHeight}))), JSON.stringify(box));
     const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x: box.x + x, y: box.y + y, id })) });
     // 兩指放在別的地方，動的還是選著的對話框
     await touch('touchStart', [[80, 60]]); await touch('touchStart', [[80, 60], [140, 60]]);
     for (let i = 1; i <= 5; i++) await touch('touchMove', [[80 - i * 6, 60], [140 + i * 6, 60 + i * 8]]);
     await touch('touchEnd', []);
+    console.log('DBG', JSON.stringify({box, a, after: await page.evaluate(() => ({sy: scrollY, on: document.querySelector('#chips .on')?.textContent, ih: document.getElementById('ih').textContent, chips: [...document.querySelectorAll('#chips button')].map(b => b.textContent), hdr: document.querySelector('header').offsetHeight, st: document.getElementById('stage').getBoundingClientRect().toJSON(), msg: document.getElementById('msg').textContent, tab: document.body.dataset.tab, el1: (e => e && (e.id || e.tagName) + '/' + (e.closest('[data-name]')?.dataset.name || ''))(document.elementFromPoint(80 + 12, 60 + document.getElementById('stage').getBoundingClientRect().y)) }))}));
     await expect(page.locator('#chips .on')).toHaveText('對話');
     await expect.poll(async () => (await layer()).w).toBeGreaterThan(a.w * 1.5);
     expect((await layer()).t).not.toBe(a.t);
