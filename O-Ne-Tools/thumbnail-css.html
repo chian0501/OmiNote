@@ -80,11 +80,11 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
 body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-size:16px}}
 /* 手機：縮圖固定在上面，設定分頁切換；畫面上只留尖角的綠點，其他用兩指或拉桿 */
 @media(max-width:700px){
-  header{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;scrollbar-width:none}header::-webkit-scrollbar{display:none}header>*{flex:none}header .sp{display:none}header h1{display:none}#undo,#png{order:1}header .ver{order:2}header>button:not(#undo):not(#png){order:3}header .ver select{max-width:150px}
+  header{flex-wrap:wrap;gap:6px;padding:8px 12px}header>*{flex:none}header .sp{display:none}header h1{display:none}header .ver{order:0;flex:1 1 100%;font-size:14px;white-space:nowrap}header .ver select{flex:1 1 auto;width:100%;max-width:none}#undo,#png{order:1}header>button:not(#undo):not(#png){order:2}header>button{min-height:38px;padding:4px 10px;font-size:14px}
   main{display:block;padding:0 12px 40px}main>section{display:contents}
   #dock{position:sticky;top:0;z-index:5;margin:0 -12px;padding:8px 12px 0;background:var(--bg);border-bottom:1px solid var(--line)}
   #msg{min-height:20px;margin:4px 0;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msg:focus,#msg.all{white-space:normal}
-  #chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 6px}#chips::-webkit-scrollbar{display:none}#chips button{flex:none;padding:4px 12px;border-radius:20px}#chips button.on{background:var(--gold);border-color:var(--gold);color:#2a1f17;font-weight:700}
+  #chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 6px}#chips::-webkit-scrollbar{display:none}#chips button{flex:none;padding:4px 12px;border-radius:20px}#chips button.on{background:var(--gold);border-color:var(--gold);color:#2a1f17;font-weight:700}#chips button.add{border-style:dashed;font-weight:700}#chips{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}#chips.end{-webkit-mask-image:none;mask-image:none}
   #tabs{display:grid;grid-template-columns:repeat(6,1fr);margin:0 -12px}#tabs button{min-height:44px;padding:0;border:0;border-radius:0;background:none;border-bottom:3px solid transparent;color:var(--mute)}#tabs button.on{color:var(--ink);font-weight:800;border-color:var(--gold)}
   [data-p]{display:none!important}
   [data-tab=tpl] [data-p~=tpl],[data-tab=fx] [data-p~=fx],[data-tab=mat] [data-p~=mat],[data-tab=lay] [data-p~=lay],[data-tab=adj] [data-p~=adj]{display:block!important}[data-tab=more] [data-p~=more]:not([hidden]){display:block!important}[data-tab=more] .bar{display:flex!important}
@@ -312,14 +312,18 @@ let drag=null,frame=0;const redrawSoon=()=>{if(!frame)frame=requestAnimationFram
 const fingers=new Map();let before=null;
 const spread=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,a:Math.atan2(b[1]-a[1],b[0]-a[0]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
 const point=e=>{const r=stage.getBoundingClientRect(),s=k();return[(e.clientX-r.left)/s,(e.clientY-r.top)/s]};
-function pinchStart(){const m=drag;if(m&&m.mode!=='move')return;if(m)Object.assign(cfg.layers[cur],{x:m.o.x,y:m.o.y}),moveEl(cfg.layers[cur],cur);
+let emptyTap=null;
+function pinchStart(){emptyTap=null;const m=drag;if(m&&m.mode!=='move')return;if(m)Object.assign(cfg.layers[cur],{x:m.o.x,y:m.o.y}),moveEl(cfg.layers[cur],cur);
   const i=before!=null&&before>=0&&!cfg.layers[before]?.lock?before:cur;if(i<0||!cfg.layers[i])return;if(!m)push();if(i!==cur)select(i);drag={mode:'pinch',o:clone(cfg.layers[i]),s:spread()}}
 function pinchMove(){const l=cfg.layers[cur],o=drag.o,q=spread(),text=o.type==='text',f=mid2(q.d/drag.s.d,(text?12:30)/(text?o.size:o.w),(text?600:6000)/(text?o.size:o.w));scaleLayer(l,o,f);
   let a=(q.a-drag.s.a)*180/Math.PI;a=((a+180)%360+360)%360-180;/* 小於 6 度當成沒有要轉 */a=Math.abs(a)<6?0:a-Math.sign(a)*6;const z=((o.rotate||0)+a+540)%360-180;if(a)l.rotate=Math.round(near(z,0,2)*10)/10;else if(o.rotate)l.rotate=o.rotate;else delete l.rotate;
   l.x=o.x;l.y=o.y;hold(l,o,.5,.5);l.x=Math.round(l.x+q.x-drag.s.x);l.y=Math.round(l.y+q.y-drag.s.y);if(text)redrawSoon();else moveEl(l,cur);placeSel()}
 stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){if(fingers.size>1)return;fingers.set(e.pointerId,point(e));if(fingers.size===2){pinchStart();try{stage.setPointerCapture(e.pointerId)}catch(x){}return}before=cur}const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s,h=e.target.closest?.('#sel i')?.id;
   if(HANDLES.includes(h)&&cur>=0){push();const o=clone(cfg.layers[cur]);drag={mode:h,sx:px,sy:py,o,p:toLayer(o,px,py),a:Math.atan2(py-o.y-o.h/2,px-o.x-o.w/2)};if(h==='tip'){const t=CORE.tailOf(o.box,o.w,o.h);drag.t=[t.x/100*o.w-drag.p[0],t.y/100*o.h-drag.p[1]]}stage.setPointerCapture(e.pointerId);return}
-  let i=hit(px,py);if(e.pointerType==='touch'&&cur>=0&&!cfg.layers[cur].lock){const l=cfg.layers[cur],g=14/s,[u,v]=toLayer(l,px,py);if(u>-g&&u<l.w+g&&v>-g&&v<l.h+g)i=cur}/* 選著的那層優先，邊上多留一點好按 */if(PHONE.matches)pickOn(i);else select(i);if(i<0){if(e.pointerType==='touch')stage.setPointerCapture(e.pointerId);return}push();drag={mode:'move',sx:px,sy:py,o:clone(cfg.layers[i])};stage.setPointerCapture(e.pointerId)});
+  let i=hit(px,py);if(e.pointerType==='touch'&&cur>=0&&!cfg.layers[cur].lock){const l=cfg.layers[cur],g=14/s,[u,v]=toLayer(l,px,py);if(u>-g&&u<l.w+g&&v>-g&&v<l.h+g)i=cur}/* 選著的那層優先，邊上多留一點好按 */
+  /* 手指按在空白處先不取消選取：放開時才取消，第二根手指放下就是兩指縮放；不然調整欄一收起來，畫面會跳，第二根手指就按偏了 */
+  if(i<0&&e.pointerType==='touch'&&cur>=0){emptyTap=e.pointerId;stage.setPointerCapture(e.pointerId);return}
+  if(PHONE.matches)pickOn(i);else select(i);if(i<0){if(e.pointerType==='touch')stage.setPointerCapture(e.pointerId);return}push();drag={mode:'move',sx:px,sy:py,o:clone(cfg.layers[i])};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,point(e));if(!drag)return;if(drag.mode==='pinch'){if(fingers.size===2)pinchMove();return}const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s,l=cfg.layers[cur],o=drag.o,dx=px-drag.sx,dy=py-drag.sy,m=drag.mode;
   if(m==='move'){l.x=Math.round(o.x+dx);l.y=Math.round(o.y+dy)}
   else if(m==='tip'){const[x,y]=toLayer(l,px,py);l.box.tail={x:mid2(Math.round((x+drag.t[0])/l.w*100),-400,500),y:mid2(Math.round((y+drag.t[1])/l.h*100),-400,500)};thumb.querySelector(`[data-i="${cur}"] .bb path`)?.setAttribute('d',CORE.bubblePath(l.box,l.w,l.h));placeSel();return}
@@ -332,7 +336,7 @@ stage.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set
     else{const z={x:1,y:1,...o.stretch},ax=m==='sideX'?'x':'y',f=1+(ax==='x'?du/o.w:dv/o.h);z[ax]=Math.round(near(mid2(z[ax]*f,.1,8),1,.02)*100)/100;l.stretch=z;hold(l,o,ax==='x'?0:.5,ax==='x'?.5:0)}}
   moveEl(l,cur);placeSel()});
 function dragEnd(){if(!drag)return;const m=drag.mode;drag=null;keep();inspector();if(m==='grip'||m==='pinch')build()}
-for(const t of ['pointerup','pointercancel'])stage.addEventListener(t,e=>{fingers.delete(e.pointerId);dragEnd()});
+for(const t of ['pointerup','pointercancel'])stage.addEventListener(t,e=>{fingers.delete(e.pointerId);if(emptyTap===e.pointerId){emptyTap=null;if(t==='pointerup'&&!drag)PHONE.matches?pickOn(-1):select(-1)}dragEnd()});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo();return}
   if(cur<0||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const st=e.shiftKey?10:1,l=cfg.layers[cur];
   const m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!m||l.lock)return;e.preventDefault();push();l.x+=m[0];l.y+=m[1];moveEl(l,cur);placeSel();keep();inspector()});
@@ -347,7 +351,10 @@ TABS.forEach(([t,n])=>{const b=document.createElement('button');b.textContent=n;
 $('msg').onclick=()=>$('msg').classList.toggle('all');
 /* 手機點畫面或名字就是要調它；在素材、效果頁時留在原頁，才能「先點字再按效果」 */
 const pickOn=i=>{if(i>=0&&i!==cur&&PHONE.matches)msg('一指拖移，兩指放大縮小、旋轉');select(i);if(i>=0&&['tpl','more','lay'].includes(document.body.dataset.tab))tab('adj')};
-function chips(){const c=$('chips');c.textContent='';cfg.layers.map((l,i)=>[l,i]).reverse().forEach(([l,i])=>{if(l.lock||l.visible===false)return;const b=document.createElement('button');b.textContent=l.id;if(i===cur)b.className='on';b.onclick=()=>pickOn(i);c.append(b)});{const b=document.createElement('button');b.textContent='＋';b.setAttribute('aria-label','新增或刪除圖層');b.onclick=()=>tab('lay');c.append(b)}if(PHONE.matches){const on=c.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.offsetWidth/2}}
+/* 手機：「＋ 加圖層」放最前面一定看得到；後面還有圖層時右邊淡出，提示可以往左滑 */
+function edgeHint(){const c=$('chips');c.classList.toggle('end',c.scrollLeft+c.clientWidth>=c.scrollWidth-4)}
+$('chips').addEventListener('scroll',edgeHint,{passive:true});addEventListener('resize',edgeHint);
+function chips(){const c=$('chips');c.textContent='';{const b=document.createElement('button');b.textContent='＋ 加圖層';b.className='add';b.title='加字、對話框、圖片，或刪除、調順序';b.onclick=()=>tab('lay');c.append(b)}cfg.layers.map((l,i)=>[l,i]).reverse().forEach(([l,i])=>{if(l.lock||l.visible===false)return;const b=document.createElement('button');b.textContent=l.id;if(i===cur)b.className='on';b.onclick=()=>pickOn(i);c.append(b)});if(PHONE.matches){const on=c.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.offsetWidth/2}edgeHint()}
 function select(i){cur=i;list();inspector();placeSel()}
 function list(){chips();const ul=$('layers');ul.textContent='';[...cfg.layers].map((l,i)=>({l,i})).reverse().forEach(({l,i})=>{const li=document.createElement('li');if(i===cur)li.className='on';const sp=document.createElement('span');sp.textContent=(l.type==='text'?'字　':'圖　')+l.id+(l.lock?'（鎖）':'');li.append(sp);
   const b=(t,f,ti)=>{const x=document.createElement('button');x.textContent=t;x.title=ti;x.onclick=ev=>{ev.stopPropagation();push();f();keep();list();build()};li.append(x)};
