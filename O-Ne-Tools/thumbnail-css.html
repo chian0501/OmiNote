@@ -80,7 +80,7 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
 body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-size:16px}}
 /* 手機：縮圖固定在上面，設定分頁切換；畫面上只留尖角的綠點，其他用兩指或拉桿 */
 @media(max-width:700px){
-  header{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;scrollbar-width:none}header::-webkit-scrollbar{display:none}header>*{flex:none}header .sp{display:none}header h1{display:none}#undo,#png{order:1}header .ver{order:2}header>button:not(#undo):not(#png){order:3}header .ver select{max-width:150px}
+  header{flex-wrap:wrap;gap:6px;padding:8px 12px}header>*{flex:none}header .sp{display:none}header h1{display:none}header .ver{order:0;flex:1 1 100%;font-size:14px;white-space:nowrap}header .ver select{flex:1 1 auto;width:100%;max-width:none}#undo,#png{order:1}header>button:not(#undo):not(#png){order:2}header>button{min-height:38px;padding:4px 10px;font-size:14px}
   main{display:block;padding:0 12px 40px}main>section{display:contents}
   #dock{position:sticky;top:0;z-index:5;margin:0 -12px;padding:8px 12px 0;background:var(--bg);border-bottom:1px solid var(--line)}
   #msg{min-height:20px;margin:4px 0;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msg:focus,#msg.all{white-space:normal}
