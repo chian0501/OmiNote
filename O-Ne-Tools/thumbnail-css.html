@@ -84,7 +84,7 @@ body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-
   main{display:block;padding:0 12px 40px}main>section{display:contents}
   #dock{position:sticky;top:0;z-index:5;margin:0 -12px;padding:8px 12px 0;background:var(--bg);border-bottom:1px solid var(--line)}
   #msg{min-height:20px;margin:4px 0;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msg:focus,#msg.all{white-space:normal}
-  #chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 6px}#chips::-webkit-scrollbar{display:none}#chips button{flex:none;padding:4px 12px;border-radius:20px}#chips button.on{background:var(--gold);border-color:var(--gold);color:#2a1f17;font-weight:700}
+  #chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 6px}#chips::-webkit-scrollbar{display:none}#chips button{flex:none;padding:4px 12px;border-radius:20px}#chips button.on{background:var(--gold);border-color:var(--gold);color:#2a1f17;font-weight:700}#chips button.add{border-style:dashed;font-weight:700}#chips{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}#chips.end{-webkit-mask-image:none;mask-image:none}
   #tabs{display:grid;grid-template-columns:repeat(6,1fr);margin:0 -12px}#tabs button{min-height:44px;padding:0;border:0;border-radius:0;background:none;border-bottom:3px solid transparent;color:var(--mute)}#tabs button.on{color:var(--ink);font-weight:800;border-color:var(--gold)}
   [data-p]{display:none!important}
   [data-tab=tpl] [data-p~=tpl],[data-tab=fx] [data-p~=fx],[data-tab=mat] [data-p~=mat],[data-tab=lay] [data-p~=lay],[data-tab=adj] [data-p~=adj]{display:block!important}[data-tab=more] [data-p~=more]:not([hidden]){display:block!important}[data-tab=more] .bar{display:flex!important}
@@ -347,7 +347,10 @@ TABS.forEach(([t,n])=>{const b=document.createElement('button');b.textContent=n;
 $('msg').onclick=()=>$('msg').classList.toggle('all');
 /* 手機點畫面或名字就是要調它；在素材、效果頁時留在原頁，才能「先點字再按效果」 */
 const pickOn=i=>{if(i>=0&&i!==cur&&PHONE.matches)msg('一指拖移，兩指放大縮小、旋轉');select(i);if(i>=0&&['tpl','more','lay'].includes(document.body.dataset.tab))tab('adj')};
-function chips(){const c=$('chips');c.textContent='';cfg.layers.map((l,i)=>[l,i]).reverse().forEach(([l,i])=>{if(l.lock||l.visible===false)return;const b=document.createElement('button');b.textContent=l.id;if(i===cur)b.className='on';b.onclick=()=>pickOn(i);c.append(b)});{const b=document.createElement('button');b.textContent='＋';b.setAttribute('aria-label','新增或刪除圖層');b.onclick=()=>tab('lay');c.append(b)}if(PHONE.matches){const on=c.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.offsetWidth/2}}
+/* 手機：「＋ 加圖層」放最前面一定看得到；後面還有圖層時右邊淡出，提示可以往左滑 */
+function edgeHint(){const c=$('chips');c.classList.toggle('end',c.scrollLeft+c.clientWidth>=c.scrollWidth-4)}
+$('chips').addEventListener('scroll',edgeHint,{passive:true});addEventListener('resize',edgeHint);
+function chips(){const c=$('chips');c.textContent='';{const b=document.createElement('button');b.textContent='＋ 加圖層';b.className='add';b.title='加字、對話框、圖片，或刪除、調順序';b.onclick=()=>tab('lay');c.append(b)}cfg.layers.map((l,i)=>[l,i]).reverse().forEach(([l,i])=>{if(l.lock||l.visible===false)return;const b=document.createElement('button');b.textContent=l.id;if(i===cur)b.className='on';b.onclick=()=>pickOn(i);c.append(b)});if(PHONE.matches){const on=c.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.offsetWidth/2}edgeHint()}
 function select(i){cur=i;list();inspector();placeSel()}
 function list(){chips();const ul=$('layers');ul.textContent='';[...cfg.layers].map((l,i)=>({l,i})).reverse().forEach(({l,i})=>{const li=document.createElement('li');if(i===cur)li.className='on';const sp=document.createElement('span');sp.textContent=(l.type==='text'?'字　':'圖　')+l.id+(l.lock?'（鎖）':'');li.append(sp);
   const b=(t,f,ti)=>{const x=document.createElement('button');x.textContent=t;x.title=ti;x.onclick=ev=>{ev.stopPropagation();push();f();keep();list();build()};li.append(x)};
