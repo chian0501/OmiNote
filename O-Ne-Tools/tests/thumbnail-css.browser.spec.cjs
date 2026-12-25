@@ -39,17 +39,69 @@ test('AI 改稿：patch、整份 JSON、寫錯不套用、復原', async ({ page
 test('專案 ZIP 存出再打開，字和圖都在，輸出 PNG 一樣', async ({ page }) => {
   await paste(page, '[{"op":"update","layerId":"問句","set":{"text":"吃大阪8間老店"}}]');
   const save = async sel => { const [d] = await Promise.all([page.waitForEvent('download'), page.click(sel)]); return { name: d.suggestedFilename(), data: fs.readFileSync(await d.path()) }; };
-  const png = await save('#png');
+  // 輸出先開成品預覽，看過再按下載
+  const savePng = async () => { await page.click('#png'); await expect(page.locator('#out')).toBeVisible(); return save('#outget'); };
+  const png = await savePng();
   expect(png.name).toMatch(/1280x720\.png$/);
   const zip = await save('#savej');
   const files = await C.readZip(new Uint8Array(zip.data));
   expect(Object.keys(files)).toEqual(expect.arrayContaining(['設定.json', '給AI看的說明.md', '預覽.png', '圖片/底圖.jpg', '圖片/品牌框.png']));
-  await page.click('#reset');
+  await page.click('#reset'); await page.click('#reset'); // 回到預設版要按兩次
   await expect.poll(async () => (await texts(page))['問句']).toBe('第2行寫這裡');
   await page.setInputFiles('#file', { name: 'a.zip', mimeType: 'application/zip', buffer: zip.data });
   await expect.poll(async () => (await texts(page))['問句']).toBe('吃大阪8間老店');
   await expect(page.locator('#msg')).toContainText('已匯入');
-  expect(Buffer.compare((await save('#png')).data, png.data)).toBe(0);
+  expect(Buffer.compare((await savePng()).data, png.data)).toBe(0);
+});
+
+test('舊版存在瀏覽器的改稿，更新後還在', async ({ page }) => {
+  const key = 'one-css-thumb-v2-blank', old = JSON.parse(fs.readFileSync(require.resolve('../thumbnail-css-start-v1.json'), 'utf8'));
+  old.layers.find(l => l.id === '主標').text = '舊版存的';
+  // 舊版只存一份 JSON 字串（沒有版次、沒有備份）；存不進資料庫時放在 localStorage
+  const seed = (where, t) => page.evaluate(async ([where, key, t]) => {
+    const db = await new Promise(r => { const q = indexedDB.open('one-thumb', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => r(q.result); });
+    await new Promise(r => { const x = db.transaction('kv', 'readwrite'), s = x.objectStore('kv'); for (const k of ['', '#rev', '#bak']) s.delete(key + k); if (where === 'idb') s.put(t, key); x.oncomplete = r; });
+    db.close(); localStorage.removeItem(key + '#pend'); if (where === 'ls') localStorage.setItem(key, t); else localStorage.removeItem(key);
+  }, [where, key, t]);
+  for (const where of ['idb', 'ls']) {
+    await seed(where, JSON.stringify(old)); await page.reload();
+    await expect.poll(async () => (await texts(page))['主標']).toBe('舊版存的');
+    await expect(page.locator('#msg')).toContainText('接著你上次調到的');
+  }
+});
+
+test('第 1 批：重做、找回改稿、匯入另開作品、先看成品、兩個分頁提醒', async ({ page, context }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  // 重做
+  await paste(page, '[{"op":"update","layerId":"主標","set":{"text":"$777"}}]');
+  await expect.poll(async () => (await texts(page))['主標']).toBe('$777');
+  await page.click('#undo'); await expect.poll(async () => (await texts(page))['主標']).not.toBe('$777');
+  await page.click('#redo'); await expect.poll(async () => (await texts(page))['主標']).toBe('$777');
+  // 回到預設版會先留一份，找得回來
+  await page.click('#reset'); await page.click('#reset');
+  await expect.poll(async () => (await texts(page))['主標']).not.toBe('$777');
+  const back = page.locator('#bakl button', { hasText: '回到預設版之前' });
+  await expect(back).toHaveCount(1); await back.click();
+  await expect.poll(async () => (await texts(page))['主標']).toBe('$777');
+  // 匯入的 ZIP 另開一個作品，原本那版不動
+  const cfg = JSON.parse(fs.readFileSync(require.resolve('../thumbnail-css-start-v1.json'), 'utf8')); cfg.layers.find(l => l.id === '主標').text = '匯入的';
+  const zip = Buffer.from(await C.pack(cfg, () => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+  await page.setInputFiles('#file', { name: 'b.zip', mimeType: 'application/zip', buffer: zip });
+  await expect.poll(async () => (await texts(page))['主標']).toBe('匯入的');
+  await expect(page.locator('#msg')).toContainText('原本那版沒動');
+  await page.selectOption('#ver', 'blank');
+  await expect.poll(async () => (await texts(page))['主標']).toBe('$777');
+  // 先看成品：可以放大
+  await page.click('#png'); await expect(page.locator('#out')).toBeVisible();
+  await expect(page.locator('#outimg')).toHaveAttribute('src', /^blob:/);
+  await page.click('#outzoom'); await expect(page.locator('#outzoom')).toHaveText('再放大');
+  await page.click('#outclose'); await expect(page.locator('#out')).toBeHidden();
+  // 同一版開在第二個分頁，會提醒
+  await page.mouse.click(5, 5);
+  const two = await context.newPage(); await two.route(/googleapis|gstatic/, r => r.abort()); await two.goto(URL_);
+  await expect(two.locator('#clash')).toBeVisible();
+  await expect(two.locator('#clasht')).toContainText('另一個分頁');
+  expect(errors).toEqual([]);
 });
 
 test('複製給 AI 的內容帶說明；手機寬不溢出；首頁進得來', async ({ page, context }) => {

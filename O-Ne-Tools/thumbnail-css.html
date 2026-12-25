@@ -86,7 +86,7 @@ dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;bac
 body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-size:16px}}
 /* 手機：縮圖固定在上面，設定分頁切換；畫面上只留尖角的綠點，其他用兩指或拉桿 */
 @media(max-width:700px){
-  header{flex-wrap:wrap;gap:6px;padding:8px 12px}header>*{flex:none}header .sp{display:none}header h1{display:none}header .ver{order:0;flex:1 1 100%;font-size:14px;white-space:nowrap}header .ver select{flex:1 1 auto;width:100%;max-width:none}#undo,#png{order:1}header>button:not(#undo):not(#png){order:2}header>button{min-height:38px;padding:4px 10px;font-size:14px}
+  header{flex-wrap:wrap;gap:6px;padding:8px 12px}header>*{flex:none}header .sp{display:none}header h1{display:none}header .ver{order:0;flex:1 1 100%;font-size:14px;white-space:nowrap}header .ver select{flex:1 1 auto;width:100%;max-width:none}#undo,#redo,#png{order:1}header>button:not(#undo):not(#redo):not(#png){order:2}header>button{min-height:38px;padding:4px 8px;font-size:14px}
   main{display:block;padding:0 12px 40px}main>section{display:contents}
   #dock{position:sticky;top:0;z-index:5;margin:0 -12px;padding:8px 12px 0;background:var(--bg);border-bottom:1px solid var(--line)}
   #msg{min-height:20px;margin:4px 0;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msg:focus,#msg.all{white-space:normal}
@@ -106,6 +106,9 @@ body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-
 #thumb .txt{display:flex;align-items:center}
 #thumb .tx{display:grid;width:max-content;flex:none}
 #thumb .tx>span{grid-area:1/1;white-space:pre}
+#bakl{display:grid;gap:6px;margin-top:8px}#bakl button{text-align:left;min-height:44px}#bakl small{color:var(--mute);display:block}
+#clash{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;width:min(560px,calc(100vw - 24px));padding:12px 14px;border:2px solid var(--gold);border-radius:10px;background:var(--panel);box-shadow:0 6px 24px rgba(0,0,0,.35)}#clash[hidden]{display:none}#clash p{margin:0 0 8px}
+#out{width:min(1100px,96vw);max-width:none;padding:12px}#out h2{font-size:16px;margin:0 0 8px}#outbox{overflow:auto;max-height:62vh;background:#000;border-radius:6px;overscroll-behavior:contain}@media(min-width:701px){header .ver select{max-width:346px}}#outbox img{display:block;margin:0 auto;height:auto;cursor:zoom-in;max-width:none}#outm{font-size:14px;color:var(--mute);margin:8px 0 0}
 </style>
 <style id="userCss"></style>
 <style id="previewCss"></style>
@@ -117,6 +120,7 @@ body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-
   <nav id="swap" aria-label="切換縮圖工具" hidden><a href="./thumbnail-frame.html" target="_blank">縮圖品牌框</a><b aria-current="page">手調台</b></nav>
   <label class="ver">文案版本 <select id="ver"></select></label>
   <button id="undo" title="Ctrl+Z">復原</button>
+  <button id="redo" title="Ctrl+Shift+Z" disabled>重做</button>
   <button id="imp">匯入檔案</button>
   <button id="reset">回到預設版</button>
   <input id="file" type="file" accept=".zip,.json,image/*" multiple hidden>
@@ -167,6 +171,12 @@ body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-
       <h3>我的去背照片</h3><p class="hint" id="mHint">先點畫面上的人物再選照片，就是換掉那個人物；沒點會先補上空的「人物」位置，都有人了才多加一張。</p><div class="mgrid" id="mMine"></div>
       <div class="rowb"><button id="mAdd">＋ 加去背圖到素材庫</button><input type="file" id="mFile" accept="image/png,image/webp" multiple hidden></div>
     </div>
+    <div class="card" data-p="more" id="bakcard">
+      <h2>找回改稿</h2>
+      <p>這一版最近 10 份改稿會自動留著，重新整理也在。只記在這台的瀏覽器，重要的還是要存專案 ZIP。</p>
+      <div id="bakl"></div>
+      <div class="rowb"><button id="workdel" hidden>刪除這個匯入的作品</button></div>
+    </div>
     <div class="card" data-p="more">
       <h2>自訂 CSS</h2>
       <p>固定欄位做不到的設計直接寫在這裡，打字就會套用，也會跟設定一起存。每層用名字選：<code>[data-name="主標"]</code>，文字本體是 <code>.f</code>、描邊是 <code>.s1</code>、<code>.s2</code>，圖片是 <code>img</code>。</p>
@@ -190,6 +200,8 @@ body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-
     <div id="insp"></div></div>
   </aside>
 </main>
+<div id="clash" role="alert" hidden><p id="clasht"></p><div class="rowb" id="clashb"></div></div>
+<dialog id="out"><h2>這就是輸出的圖，確認後再下載</h2><div id="outbox"><img id="outimg" alt="輸出的成品"></div><p id="outm" role="status"></p><div class="rowb"><button id="outget" class="pri">下載 PNG</button><button id="outzoom">放大檢查</button><button id="outclose">回去改</button></div></dialog>
 <dialog id="dlg"><p id="dhint">把 AI 回的內容整段貼進來，再按「套用」：</p><textarea id="dtx" spellcheck="false" aria-labelledby="dhint"></textarea><p id="derr" role="alert"></p><p><button id="dapply" class="pri">套用</button> <button id="dclose">關閉</button></p></dialog>
 <script src="./thumbnail-css-core-v1.js?v=131"></script>
 <script>
@@ -203,22 +215,79 @@ const KEY='one-css-thumb-v2';
 let VERS=[];
 let ver='';
 const vkey=()=>ver==='base'?KEY:KEY+'-'+ver;
-const idb=()=>new Promise((r,j)=>{try{const q=indexedDB.open('one-thumb',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}catch(e){j(e)}});
-async function idbSet(v,key){const db=await idb();await new Promise((r,j)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,key);t.oncomplete=r;t.onerror=()=>j(t.error)})}
-async function idbGet(key){const db=await idb();return await new Promise((r,j)=>{const q=db.transaction('kv').objectStore('kv').get(key);q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})}
+/* 連線記著重用：關頁那一刻才來得及存。手機切到背景可能會斷線，斷了重連一次 */
+let dbp=null;const idb=()=>dbp||(dbp=new Promise((r,j)=>{try{const q=indexedDB.open('one-thumb',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{const d=q.result;d.onclose=()=>{dbp=null};d.onversionchange=()=>{d.close();dbp=null};r(d)};q.onerror=()=>j(q.error)}catch(e){j(e)}}).catch(e=>{dbp=null;throw e}));
+async function idbTx(mode,fn){const run=async()=>{const db=await idb();return await new Promise((r,j)=>{const t=db.transaction('kv',mode);let v;fn(t.objectStore('kv'),x=>{v=x});t.oncomplete=()=>r(v);t.onerror=t.onabort=()=>j(t.error||new Error('存不進去'))})};
+  try{return await run()}catch(e){if(e?.name==='QuotaExceededError')throw e;dbp=null;return await run()}}
+const idbSet=(v,key)=>idbTx('readwrite',s=>s.put(v,key)),idbGet=key=>idbTx('readonly',(s,ok)=>{const q=s.get(key);q.onsuccess=()=>ok(q.result)}),idbDel=keys=>idbTx('readwrite',s=>keys.forEach(k=>s.delete(k)));
 const $=i=>document.getElementById(i);
 const stage=$('stage'),thumb=$('thumb'),sel=$('sel');
-let cfg=null,cur=-1,hist=[],files={};
+let cfg=null,cur=-1,hist=[],redos=[],redoAt='',files={};
 /* 圖片的「大小位置／調色／橡皮擦」分頁；橡皮擦開著時 brush 有東西，view 是放大看的位置 */
 let pane='base',brush=null,view={z:1,x:0,y:0};
 const msg=t=>{$('msg').textContent=t};
 const clone=o=>JSON.parse(JSON.stringify(o));
-function push(){hist.push(JSON.stringify(cfg));if(hist.length>40)hist.shift()}
-let keepT=0;
-async function store(t,key){try{await idbSet(t,key);try{localStorage.removeItem(key)}catch(e){}}catch(e){try{localStorage.setItem(key,t)}catch(x){msg('瀏覽器沒有空間記住這次的調整，記得按「存設定檔」。')}}}
-function keep(){clearTimeout(keepT);const key=vkey();keepT=setTimeout(()=>{keepT=0;store(JSON.stringify(cfg),key)},300)}
-/* 剛改完就離開，最後一筆也要存到 */
-addEventListener('pagehide',()=>{if(keepT){clearTimeout(keepT);keepT=0;store(JSON.stringify(cfg),vkey())}});
+/* 復原紀錄和備份都把圖片抽出來只留一份，字串裡放代號 */
+const IMG='\u0001img:',imgId=new Map(),imgOf=new Map();
+function idOf(u){let h=imgId.get(u);if(h)return h;let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<u.length;i++){const c=u.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}h=(a>>>0).toString(36)+(b>>>0).toString(36)+u.length.toString(36);imgId.set(u,h);imgOf.set(h,u);return h}
+const slim=c=>JSON.stringify(c,(k,v)=>typeof v==='string'&&v.length>4000&&v.startsWith('data:')?IMG+idOf(v):v);
+const fat=(s,imgs)=>JSON.parse(s,(k,v)=>typeof v==='string'&&v.startsWith(IMG)?(imgs?.[v.slice(IMG.length)]??imgOf.get(v.slice(IMG.length))):v);
+/* 一步的起點。跟上一步一樣就不記，只點一下圖層不算一步 */
+function push(){const s=slim(cfg);if(hist[hist.length-1]===s)return;hist.push(s);if(hist.length>40)hist.shift()}
+let keepT=0,dirty=false;
+const NOROOM='瀏覽器沒有空間記住這次的調整，記得按「存專案 ZIP」。';
+async function store(t,key){try{await idbSet(t,key);try{localStorage.removeItem(key)}catch(e){}}catch(e){try{localStorage.setItem(key,t)}catch(x){msg(NOROOM)}}}
+/* ---------- 改稿存檔：每一版記「存過幾次、哪個分頁存的」，別的分頁先存過就不蓋掉，改成問 ---------- */
+const TAB=Math.random().toString(36).slice(2),revs={},snapAt={};let clash=false;
+async function saveCfg(){const key=vkey(),t=JSON.stringify(cfg);if(clash){snap('兩個分頁都有改：這個分頁的',true);return}
+  let other=null;
+  try{other=await idbTx('readwrite',(s,ok)=>{const q=s.get(key+'#rev');q.onsuccess=()=>{const r=q.result;if(r&&r.tab!==TAB&&r.n!==(revs[key]||0)){ok(r);return}s.put(t,key);const n=(r?.n||0)+1;s.put({n,tab:TAB,at:Date.now()},key+'#rev');revs[key]=n}})}
+  catch(e){try{localStorage.setItem(key+'#pend',JSON.stringify({n:revs[key]||0,t}))}catch(x){msg(NOROOM)}return}
+  try{localStorage.removeItem(key);localStorage.removeItem(key+'#pend')}catch(e){}
+  if(other){if(key===vkey())clashNow('兩邊都改過');else snap('兩個分頁都有改：這個分頁的',true);return}
+  tell({key,saved:1});if(Date.now()-(snapAt[key]||0)>180000)snap('調整中',true)}
+function keep(){dirty=true;if(redos.length&&slim(cfg)!==redoAt){redos=[];redoBtn()}clearTimeout(keepT);keepT=setTimeout(()=>{keepT=0;saveCfg()},300)}
+/* 剛改完就離開，最後一筆也要存到：先用一定來得及的方式記一份，再正式存 */
+function flush(){if(!keepT||!cfg)return;clearTimeout(keepT);keepT=0;const key=vkey();try{const t=JSON.stringify(cfg);if(t.length<2e6)localStorage.setItem(key+'#pend',JSON.stringify({n:clash?-1:revs[key]||0,t}))}catch(e){}return saveCfg()}
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+/* ---------- 找回改稿：每一版留最近 10 份 ---------- */
+let bakQ=Promise.resolve();
+function snap(why,auto){if(!cfg)return bakQ;const key=vkey(),t=slim(cfg),name=cfg.layers.filter(l=>l.type==='text'&&l.visible!==false&&(l.text||'').trim()).map(l=>l.text.replace(/\s+/g,' ').trim()).join('／').slice(0,48);snapAt[key]=Date.now();return snapText(key,t,why,auto,name)}
+function snapText(key,t,why,auto,name){return bakQ=bakQ.then(async()=>{const rec=(await idbGet(key+'#bak'))||{imgs:{},items:[]},i=rec.items.findIndex(x=>x.t===t);
+  if(i>=0){const x=rec.items.splice(i,1)[0];if(auto&&!x.auto){why=x.why;auto=false}}
+  const z=rec.items[rec.items.length-1];if(auto&&z?.auto&&z.why===why&&/^兩個分頁/.test(why))rec.items.pop();
+  rec.items.push({at:Date.now(),why,auto:!!auto,name,t});while(rec.items.length>10){const a=rec.items.filter(x=>x.auto);rec.items.splice(a.length>5?rec.items.indexOf(a[0]):0,1)}
+  const all=rec.items.map(x=>x.t).join(''),imgs={};for(const m of all.matchAll(/\\u0001img:([0-9a-z]+)/g)){const v=rec.imgs[m[1]]||imgOf.get(m[1]);if(v)imgs[m[1]]=v}rec.imgs=imgs;await idbSet(rec,key+'#bak');if(key===vkey())drawBak(rec)}).catch(()=>{})}
+const when=n=>{const d=new Date(n),p=x=>String(x).padStart(2,'0');return`${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+async function drawBak(rec){const key=vkey();try{rec=rec||await idbGet(key+'#bak')}catch(e){}if(key!==vkey())return;const box=$('bakl');box.textContent='';$('workdel').hidden=!isWork(ver);if(!rec?.items.length){box.textContent='還沒有，開始調就會自動留。';return}
+  [...rec.items].reverse().forEach(x=>{const b=document.createElement('button'),s=document.createElement('small');b.textContent=when(x.at)+'　'+x.why;s.textContent=x.name||'沒有字';b.append(s);b.onclick=async()=>{await snap('找回之前的樣子',true);push();cfg=fat(x.t,rec.imgs);cur=-1;fresh();keep();msg('已找回 '+when(x.at)+' 的改稿，按「復原」可以回去')};box.append(b)})}
+/* 整份換掉以後，畫面和欄位一起更新 */
+function fresh(){$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';list();inspector();picsMode();return redraw()}
+/* ---------- 同一版開在兩個分頁 ---------- */
+/* 只有真的動過的分頁才算「開著」，只是掛在旁邊的預覽不用提醒 */
+let used=false;for(const t of['pointerdown','keydown'])addEventListener(t,()=>{used=true},{capture:true,passive:true});
+let ch=null;try{ch=new BroadcastChannel('one-thumb')}catch(e){}
+const tell=m=>{try{ch?.postMessage({...m,tab:TAB})}catch(e){}};
+if(ch)ch.onmessage=e=>{const m=e.data||{};if(m.tab===TAB||m.key!==vkey())return;if(m.hi){if(used){tell({key:m.key,here:1});twin()}}else if(m.here)twin();else if(m.saved){if(dirty)return;clashNow('那邊剛改過')}};
+function banner(t,btns){$('clasht').textContent=t;$('clashb').replaceChildren(...btns);$('clash').hidden=false}
+function hideNote(){$('clash').hidden=true}
+function twin(){if(clash)return;banner('這一版也開在另一個分頁。請只在其中一邊改，另一邊關掉。',[btn('知道了',hideNote)])}
+function clashNow(why){if(clash)return;clash=true;snap('兩個分頁都有改：這個分頁的',true);banner(why==='兩邊都改過'?'這一版在兩個分頁都改過，要留哪一份？沒選的會放進「找回改稿」。':'另一個分頁剛改了這一版，這裡看到的是舊的。沒選的會放進「找回改稿」。',[btn('用另一個分頁的',()=>settle(false)),btn('用這個分頁的',()=>settle(true))])}
+async function settle(mine){const key=vkey(),id=ver;clearTimeout(keepT);keepT=0;try{const[t,r]=await idbTx('readonly',(s,ok)=>{const a=s.get(key),b=s.get(key+'#rev');b.onsuccess=()=>ok([a.result,b.result])});
+  if(mine){if(t)await snapText(key,slim(JSON.parse(t)),'兩個分頁都有改：另一個分頁的',false,'');revs[key]=r?.n||0;clash=false;hideNote();await saveCfg();msg('留下這個分頁的，另一份在「找回改稿」')}
+  else{await snap('兩個分頁都有改：這個分頁的');clash=false;hideNote();dirty=false;await openVer(id);msg('換成另一個分頁的，剛剛這份在「找回改稿」')}}catch(e){msg('沒有換成：'+(e?.message||''))}}
+/* ---------- 匯入的作品：每次匯入都另開一格，不動原本那一版 ---------- */
+let works=[];const isWork=id=>/^my-/.test(id);
+async function bootWorks(){try{works=(await idbGet(KEY+'-works'))||[]}catch(e){works=[]}VERS.push(...works.map(w=>[w.id,w.name,null]))}
+function drawVers(){const s=$('ver'),opt=([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o},own=VERS.filter(v=>!isWork(v[0])),mine=VERS.filter(v=>isWork(v[0]));if(!mine.length){s.replaceChildren(...own.map(opt))}else{const g=(t,L)=>{const x=document.createElement('optgroup');x.label=t;x.append(...L.map(opt));return x};s.replaceChildren(g('匯入的作品',mine),g('工具裡的版本',own))}if(ver)s.value=ver;s.parentNode.hidden=VERS.length<2}
+async function addWork(c,file){const base='匯入 '+when(Date.now())+'｜'+(c.name||String(file||'').replace(/\.\w+$/,'')||'縮圖');let name=base,k=2;while(VERS.some(v=>v[1]===name))name=base+'（'+k+++'）';
+  const id='my-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t=JSON.stringify(c),w={id,name,at:Date.now()};
+  await idbTx('readwrite',s=>{s.put(t,KEY+'-'+id);s.put(t,KEY+'-'+id+'#base');const q=s.get(KEY+'-works');q.onsuccess=()=>s.put([w,...(q.result||[])],KEY+'-works')});
+  works.unshift(w);VERS.push([id,name,null]);drawVers();return w}
+$('workdel').onclick=()=>sure($('workdel'),'再按一次就刪掉',async()=>{const id=ver,key=vkey();if(!isWork(id))return;clearTimeout(keepT);keepT=0;dirty=false;await bakQ;await idbTx('readwrite',s=>{for(const x of['','#base','#bak','#rev'])s.delete(key+x);const q=s.get(KEY+'-works');q.onsuccess=()=>s.put((q.result||[]).filter(w=>w.id!==id),KEY+'-works')});try{localStorage.removeItem(key+'#pend')}catch(e){}
+  works=works.filter(w=>w.id!==id);VERS=VERS.filter(v=>v[0]!==id);ver=VERS[0][0];drawVers();await openVer(ver);msg('匯入的作品刪掉了')});
+/* 網頁裡不能跳確認視窗：按第一次先變字，4 秒內再按才做 */
+function sure(b,t,fn){if(b.dataset.sure){clearTimeout(+b.dataset.sure);delete b.dataset.sure;b.textContent=b.dataset.old;return fn()}b.dataset.old=b.textContent;b.textContent=t;b.dataset.sure=setTimeout(()=>{delete b.dataset.sure;b.textContent=b.dataset.old},4000)}
 const srcOf=s=>files[s]||s;
 
 /* ---------- 把設定畫成 HTML＋CSS ---------- */
@@ -299,7 +368,7 @@ function fitAll(root){root.querySelectorAll('.txt').forEach(d=>{const l=cfg.laye
 async function fontsReady(){const jobs=cfg.layers.filter(l=>l.type==='text'&&l.visible!==false).map(l=>document.fonts.load(`${l.weight||900} ${l.size}px ${FONTS[l.font]||FONTS.title}`,l.text||'字').catch(()=>0));await Promise.all(jobs)}
 async function redraw(){await fontsReady();build()}
 function k(){return stage.clientWidth/cfg.canvas.w}
-function scale(){const W=stage.clientWidth,H=stage.clientHeight;view.x=Math.max(W-W*view.z,Math.min(0,view.x));view.y=Math.max(H-H*view.z,Math.min(0,view.y));thumb.style.transform=`translate(${view.x}px,${view.y}px) scale(${k()*view.z})`}
+function scale(){if(!cfg)return;const W=stage.clientWidth,H=stage.clientHeight;view.x=Math.max(W-W*view.z,Math.min(0,view.x));view.y=Math.max(H-H*view.z,Math.min(0,view.y));thumb.style.transform=`translate(${view.x}px,${view.y}px) scale(${k()*view.z})`}
 addEventListener('resize',()=>{scale();placeSel()});
 
 /* ---------- 選取、拖移、縮放 ---------- */
@@ -311,7 +380,7 @@ function toStage(l,u,v){const p=matOf(l).transformPoint({x:u-l.w/2,y:v-l.h/2});r
 function toLayer(l,x,y){const p=matOf(l).inverse().transformPoint({x:x-l.x-l.w/2,y:y-l.y-l.h/2});return[p.x+l.w/2,p.y+l.h/2]}
 /* 改完形狀後，讓圖層裡的 u,v（0–1）留在原來的畫面位置 */
 function hold(l,o,u,v){const a=toStage(o,o.w*u,o.h*v),b=toStage(l,l.w*u,l.h*v);l.x=Math.round((l.x+a[0]-b[0])*10)/10;l.y=Math.round((l.y+a[1]-b[1])*10)/10}
-function placeSel(){const l=cfg.layers[cur];if(!l||brush){sel.style.display='none';$('pos').textContent='';return}
+function placeSel(){if(!cfg)return;const l=cfg.layers[cur];if(!l||brush){sel.style.display='none';$('pos').textContent='';return}
   const s=k(),W=stage.clientWidth,H=stage.clientHeight,at=(u,v)=>toStage(l,u,v).map(n=>n*s),C=[[0,0],[l.w,0],[l.w,l.h],[0,l.h]].map(p=>at(...p));sel.style.display='block';sel.querySelector('polygon').setAttribute('points',C.map(p=>p.map(n=>n.toFixed(1)).join()).join(' '));
   const put=(id,p,on=true)=>{const e=$(id);e.style.display=on&&!l.lock?'grid':'none';if(on)Object.assign(e.style,{left:Math.max(12,Math.min(W-12,p[0]))+'px',top:Math.max(12,Math.min(H-12,p[1]))+'px'})};
   const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],T=mid(C[0],C[1]),B=mid(C[2],C[3]),L=Math.hypot(T[0]-B[0],T[1]-B[1])||1,out=(p,q)=>[p[0]+(p[0]-q[0])/L*32,p[1]+(p[1]-q[1])/L*32],up=out(T,B),bad=p=>p[0]<12||p[0]>W-12||p[1]<12||p[1]>H-12;
@@ -359,11 +428,14 @@ stage.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set
   moveEl(l,cur);placeSel()});
 function dragEnd(){if(!drag)return;const m=drag.mode;drag=null;keep();inspector();if(m==='grip'||m==='pinch')build()}
 for(const t of ['pointerup','pointercancel'])stage.addEventListener(t,e=>{fingers.delete(e.pointerId);if(emptyTap===e.pointerId){emptyTap=null;if(t==='pointerup'&&!drag)PHONE.matches?pickOn(-1):select(-1)}dragEnd()});
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo();return}
+addEventListener('keydown',e=>{const z=(e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase();if((z==='z'||z==='y')&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();z==='y'||e.shiftKey?redo():undo();return}
   if(cur<0||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const st=e.shiftKey?10:1,l=cfg.layers[cur];
   const m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!m||l.lock)return;e.preventDefault();push();l.x+=m[0];l.y+=m[1];moveEl(l,cur);placeSel();keep();inspector()});
-function undo(){const s=hist.pop();if(!s){msg('沒有可以復原的步驟');return}cfg=JSON.parse(s);keep();$('css').value=cfg.css||'';list();inspector();redraw()}
-$('undo').onclick=undo;
+function redoBtn(){$('redo').disabled=!redos.length}
+function jump(s){cfg=fat(s);redoAt=s;if(cur>=cfg.layers.length)cur=-1;keep();redoBtn();$('css').value=cfg.css||'';list();inspector();redraw()}
+function undo(){const now=slim(cfg);while(hist.length&&hist[hist.length-1]===now)hist.pop();const s=hist.pop();if(!s){msg('沒有可以復原的步驟');return}redos.push(now);jump(s);msg('復原了一步')}
+function redo(){const now=slim(cfg);if(now!==redoAt)redos=[];const s=redos.pop();if(!s){redoBtn();msg('沒有可以重做的步驟');return}hist.push(now);jump(s);msg('重做了一步')}
+$('undo').onclick=undo;$('redo').onclick=redo;
 
 /* ---------- 圖層清單與調整欄 ---------- */
 const PHONE=matchMedia('(max-width:700px)');PHONE.onchange=()=>{scale();inspector();placeSel()};
@@ -582,10 +654,10 @@ async function imgData(f){const u=await readURL(f);const im=await loadI(u);const
 $('imp').onclick=()=>$('file').click();
 /* 檢查過才換上；圖片沒附的沿用畫面上同名圖層。任何錯誤都整份不套 */
 function adopt(doc,missing=[]){
-  if(CORE.isPatch(doc)){const n=CORE.applyPatch(CORE.unwrap(cfg),doc);push();cfg=n;return done()}
+  if(CORE.isPatch(doc)){const n=CORE.applyPatch(CORE.unwrap(cfg),doc);snap('貼上改稿前');push();cfg=n;return done()}
   const bad=CORE.check(doc).errors;if(bad.length)throw new Error(bad.join('\n'));
   const n=CORE.unwrap(doc,cfg);
-  push();cfg=n;return done(missing)}
+  snap('貼上改稿前');push();cfg=n;return done(missing)}
 function done(missing=[]){picsMode();cur=-1;$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';live();list();inspector();
   const w=CORE.check(cfg).warnings.concat(missing.map(x=>'找不到圖片「'+x+'」'));return w.length?'。提醒：'+w.join(' '):''}
 function readAI(t){t=t.trim();const f=/```(?:json)?\s*([\s\S]*?)```/.exec(t);if(f)t=f[1].trim();else{const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>0&&b>a)t=t.slice(a,b+1)}
@@ -600,7 +672,11 @@ $('file').onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!
       else if(/^image/.test(f.type))pics[f.name]=await imgData(f)}
     if(doc){
       if(!CORE.isPatch(doc)&&Array.isArray(doc.layers)){for(const l of doc.layers)if(l&&l.type==='image'&&pics[base(l.src)])l.src=pics[base(l.src)];if(doc.ref&&pics[base(doc.ref)])doc.ref=pics[base(doc.ref)]}
-      const w=adopt(doc,missing);msg('已匯入 '+fl.map(f=>f.name).join('、')+w);return}
+      if(CORE.isPatch(doc)){const w=adopt(doc,missing);msg('已匯入 '+fl.map(f=>f.name).join('、')+w);return}
+      const bad=CORE.check(doc).errors;if(bad.length)throw new Error(bad.join('\n'));
+      const n=CORE.unwrap(doc,cfg),s=$('ver');s.disabled=true;
+      try{await leave();let w;try{w=await addWork(n,fl[0].name)}catch(x){throw new Error('瀏覽器沒有空間放這份匯入的作品。先到「找回改稿」刪掉不用的匯入作品，再匯入一次。')}
+        await openVer(w.id);const q=CORE.check(cfg).warnings.concat(missing.map(x=>'找不到圖片「'+x+'」'));msg('已匯入成新的作品，原本那版沒動，上面的選單可以切換'+(q.length?'。提醒：'+q.join(' '):''))}finally{s.disabled=false}return}
   }catch(x){problem(x.message);return}
   if(!Object.keys(pics).length){msg('這種檔案開不了，請選專案 ZIP、設定 JSON 或圖片');return}
   push();
@@ -632,12 +708,17 @@ async function fontCSS(){const used=new Set(cfg.layers.filter(l=>l.type==='text'
   return css}
 /* iPhone 把 HTML 轉成圖時不畫 text-shadow，字邊會整圈不見；輸出前改成真的多疊幾份字，每種瀏覽器都一樣 */
 const ringPts=v=>[...String(v||'').matchAll(/(-?[\d.]+)px (-?[\d.]+)px(?: -?[\d.]+px)?/g)].map(m=>[+m[1],+m[2]]);
-function realRing(root){root.querySelectorAll('.tx>span').forEach(s=>{s.style.position='relative';s.style.zIndex=s.style.zIndex||0;const P=ringPts(s.style.textShadow);if(!P.length)return;const big=[...s.querySelectorAll('b')].map(b=>{const q=ringPts(b.style.textShadow);b.style.textShadow='';return q.length?q[0][0]/P[0][0]:1}),src=[...s.childNodes];s.textContent='';s.style.textShadow='';s.style.display='grid';
-  for(const[x,y]of[...P,[0,0]]){const c=document.createElement('span');c.style.cssText=`grid-area:1/1;white-space:pre;position:relative;left:${x}px;top:${y}px`;src.forEach(n=>c.append(n.cloneNode(true)));c.querySelectorAll('b').forEach((b,i)=>{const k=big[i]-1;if(k)Object.assign(b.style,{position:'relative',left:x*k+'px',top:y*k+'px'})});s.append(c)}})}
+/* 照畫面上真正生效的字邊和位置來疊：自訂 CSS 把某個字的字邊關掉、把字往上移，輸出也要一樣；CSS 自己另寫字邊的就不動它 */
+function realRing(root,from){const live=[...from.querySelectorAll('.tx>span')],now=e=>ringPts(getComputedStyle(e).textShadow),alike=(a,b)=>a.length===b.length&&a.every((p,i)=>Math.abs(p[0]-b[i][0])+Math.abs(p[1]-b[i][1])<.2);
+  /* 自訂 CSS 讓某個字浮起來（position:relative）時，那個字連外圈會蓋在旁邊的字上面 */
+  const spans=[...root.querySelectorAll('.tx>span')],lift=spans.filter((s,n)=>{const o=live[n],q=getComputedStyle(o);return q.zIndex==='auto'&&q.filter==='none'&&[...o.querySelectorAll('b')].some(b=>getComputedStyle(b).position==='relative')});
+  spans.forEach((s,n)=>{const o=live[n];s.style.position='relative';s.style.zIndex=s.style.zIndex||0;const P=ringPts(s.style.textShadow);if(!P.length||!alike(P,now(o)))return;const B=[...o.querySelectorAll('b')],big=B.map(b=>{const q=now(b);return q.length?q[0][0]/P[0][0]:0}),at=B.map(b=>{const q=getComputedStyle(b),n=v=>parseFloat(v)||0;return q.position==='relative'?[n(q.left),n(q.top)]:[0,0]}),src=[...s.childNodes];s.querySelectorAll('b').forEach(b=>{b.style.textShadow=''});s.textContent='';s.style.textShadow='';s.style.display='grid';
+  for(const[x,y]of[...P,[0,0]]){const c=document.createElement('span');c.style.cssText=`grid-area:1/1;white-space:pre;position:relative;left:${x}px;top:${y}px`;src.forEach(q=>c.append(q.cloneNode(true)));c.querySelectorAll('b').forEach((b,i)=>{if(!big[i]){if(x||y)b.style.visibility='hidden';return}const k=big[i]-1;if(k)Object.assign(b.style,{position:'relative',left:at[i][0]+x*k+'px',top:at[i][1]+y*k+'px'})});s.append(c)}});
+  for(const s of lift){const h=s.cloneNode(true);h.style.visibility='hidden';h.querySelectorAll('b').forEach(b=>{if(b.style.visibility!=='hidden')b.style.visibility='visible'});s.querySelectorAll('b').forEach(b=>{b.style.visibility='hidden'});s.parentNode.append(h)}}
 async function exportDOM(sc){
   const W=cfg.canvas.w,H=cfg.canvas.h,c=thumb.cloneNode(true);c.removeAttribute('id');c.style.transform='none';c.style.position='relative';c.className='thumb';
   for(const im of c.querySelectorAll('img'))im.src=await toData(im.getAttribute('src'));
-  realRing(c);
+  realRing(c,thumb);
   const st=document.createElement('style');st.textContent=(await fontCSS())+BASECSS.replaceAll('#thumb','.thumb')+(cfg.css||'').replaceAll('#thumb','.thumb');
   const wrap=document.createElement('div');wrap.setAttribute('xmlns','http://www.w3.org/1999/xhtml');wrap.append(st,c);
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${new XMLSerializer().serializeToString(wrap)}</foreignObject></svg>`;
@@ -685,7 +766,15 @@ async function exportCanvas(sc){const W=cfg.canvas.w,H=cfg.canvas.h,cv=document.
   return await new Promise(r=>cv.toBlob(r,'image/png'))}
 async function makePNG(sc){if(pane==='erase'){pane='base';inspector()}await fontsReady();await Promise.all(cfg.layers.filter(edited).map(bake));build();try{return {blob:await exportDOM(sc),how:'html'}}catch(e){console.warn('HTML 轉圖失敗，改用畫布',e);return {blob:await exportCanvas(sc),how:'canvas'}}}
 window.__oneExport=makePNG;
-$('png').onclick=async()=>{const b=$('png');b.disabled=true;msg('輸出中…');try{const sc=+$('outsz').value,{blob,how}=await makePNG(sc);await save((cfg.name||'縮圖')+`_${cfg.canvas.w*sc}x${cfg.canvas.h*sc}.png`,blob);if(how==='canvas')msg('這個瀏覽器不讓網頁直接把 HTML 轉成圖，改用備用方式輸出，自訂 CSS 沒有帶進去。')}finally{b.disabled=false}};
+$('png').onclick=async()=>{const b=$('png');b.disabled=true;msg('輸出中…');try{const sc=+$('outsz').value,{blob,how}=await makePNG(sc);showOut(blob,(cfg.name||'縮圖')+`_${cfg.canvas.w*sc}x${cfg.canvas.h*sc}.png`,how)}catch(e){msg('輸出失敗：'+(e?.message||''))}finally{b.disabled=false}};
+/* 先看成品再下載：點圖放大，看去背邊緣和字邊 */
+let shot=null;const ZOOM=['放大檢查','再放大','看整張'];
+function showOut(blob,name,how){if(shot)URL.revokeObjectURL(shot.url);shot={blob,name,url:URL.createObjectURL(blob),z:0};$('outimg').src=shot.url;zoomOut(0);$('outm').textContent=name.match(/\d+x\d+/)[0].replace('x','×')+'，'+(blob.size/1048576).toFixed(1)+' MB'+(how==='canvas'?'。注意：這個瀏覽器只能用備用方式輸出，自訂 CSS 沒有帶進去，請跟畫面比一下。':'');msg('');$('out').showModal()}
+function zoomOut(z,u=.5,v=.5){const im=$('outimg'),bx=$('outbox');shot.z=z;im.style.width=z?['','250%','500%'][z]:`min(100%,${Math.floor(62*cfg.canvas.w/cfg.canvas.h)}vh)`;im.style.cursor=z===2?'zoom-out':'zoom-in';$('outzoom').textContent=ZOOM[z];bx.scrollLeft=im.offsetWidth*u-bx.clientWidth/2;bx.scrollTop=im.offsetHeight*v-bx.clientHeight/2}
+$('outimg').onclick=e=>{const r=$('outimg').getBoundingClientRect();zoomOut((shot.z+1)%3,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+$('outzoom').onclick=()=>zoomOut((shot.z+1)%3);$('outclose').onclick=()=>$('out').close();
+$('outget').onclick=async()=>{const b=$('outget');b.disabled=true;try{if(await save(shot.name,shot.blob))$('out').close();else $('outm').textContent=$('msg').textContent}finally{b.disabled=false}};
+$('out').onclose=()=>{$('outimg').removeAttribute('src');if(shot)URL.revokeObjectURL(shot.url);shot=null};
 
 /* ---------- 請 AI 寫 CSS（用頁面內建的問 Claude，不用金鑰） ---------- */
 let ai=null,aiCss='';
@@ -751,7 +840,7 @@ async function kyotoBack(t){const d=await loadDefault();if(!d.layers.length)retu
   if(withPics()){let past=false;putPics(d.layers.filter(l=>{if(l.type==='text'){past=true;return false}l.above=past;return true}),d.layers.filter(l=>l.type==='text').map(l=>l.id));cur=cfg.layers.findIndex(l=>l.id===sel)}
   for(const l of cfg.layers){const q=d.layers.find(x=>x.id===l.id);if(!q)continue;if(l.type==='text'){STY.forEach(k=>delete l[k]);const{text,...st}=clone(q);Object.assign(l,st);delete l.visible;easeCJK(l)}else Object.assign(l,{x:q.x,y:q.y,w:q.w,h:q.h})}
   delete cfg.home;cfg.css=d.css;changed('已回到京都款的排法'+(said||'，字沒有動'))}
-function applyLayout(t){if(/^(kyoto|blank)/.test(ver)&&t.name==='京都款'&&!mine.includes(t))return kyotoBack(t);if(!cfg.layers.some(l=>l.type==='text'&&t.layers[l.id])){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
+function applyLayout(t){snap('套模板前',true);if(/^(kyoto|blank)/.test(ver)&&t.name==='京都款'&&!mine.includes(t))return kyotoBack(t);if(!cfg.layers.some(l=>l.type==='text'&&t.layers[l.id])){msg('找不到叫「主標、標籤、小標、問句」的字層，沒有套用');return}
   const pics=withPics()&&t.images?.length;push();const typed=ownWords();placeParts(pics?{...t,pics:null}:t);extras(pics&&!typed&&t.words?wordList(t):t.extra);const said=putWords(t,typed);const hit=cfg.layers.filter(l=>l.type==='text'&&t.layers[l.id]);if(pics){const sel=cfg.layers[cur]?.id;putPics(t.images,Object.keys(t.layers));cur=cfg.layers.findIndex(l=>l.id===sel)}
   for(const l of hit){STY.forEach(k=>delete l[k]);Object.assign(l,clone(t.layers[l.id]));delete l.visible;if(pics&&t.hide?.includes(l.id))l.visible=false;
     if(l.hot?.pick){l.hot.text=l.hot.pick.find(w=>(l.text||'').includes(w))||(/\d+/.exec(l.text||'')||[''])[0];delete l.hot.pick}if(l.id==='主標'&&'twoLines' in t)l.text=breakLines(l.text||'',t.twoLines);easeCJK(l)}
@@ -824,8 +913,8 @@ $('mFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let
 drawPhotos();document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawPhotos()});
 
 /* ---------- 開頁 ---------- */
-async function loadDefault(){try{const d=await (await fetch(VERS.find(v=>v[0]===ver)[2])).json();d.css=CORE.liftTicks(d.css||'',d.layers);return d}catch(e){msg('讀不到預設設定檔');return {canvas:{w:1280,h:720},layers:[]}}}
-$('reset').onclick=async()=>{push();cfg=await loadDefault();cur=-1;$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';live();list();inspector();msg('回到預設版了，按「復原」可以回去剛剛的。')};
+async function loadDefault(){try{const v=VERS.find(v=>v[0]===ver),d=v[2]?await (await fetch(v[2])).json():JSON.parse(await idbGet(vkey()+'#base'));d.css=CORE.liftTicks(d.css||'',d.layers);return d}catch(e){msg('讀不到預設設定檔');return {canvas:{w:1280,h:720},layers:[]}}}
+$('reset').onclick=()=>sure($('reset'),'再按一次確認',async()=>{const d=await loadDefault();if(!d.layers.length)return;await snap('回到預設版之前');push();cfg=d;cur=-1;$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';live();list();inspector();msg('回到預設版了。剛剛的改稿在「找回改稿」，也可以按「復原」。')});
 /* 不換圖時，其他版面是照人物在右邊的圖排的，套在京都版上會蓋到臉，所以只留京都款 */
 function layoutBtns(){[...$('tLayout').children].forEach(b=>{b.style.display=/^kyoto/.test(ver)&&!withPics()&&b.dataset.name!=='京都款'?'none':''})}
 $('tpics').onchange=layoutBtns;
@@ -834,17 +923,22 @@ function picsMode(){if(!cfg)return;const own=cfg.layers.some(l=>l.type==='image'
 /* 12/22 試做過的花式框已收掉，存檔裡留下的一起清 */
 function tidy(){cfg.css=CORE.liftTicks(cfg.css||'',cfg.layers);const odd=b=>b&&b.shape&&!CORE.SHAPES.includes(b.shape);cfg.layers=cfg.layers.filter(l=>!(l.type==='text'&&!l.text&&l.box&&/^框\d*$/.test(l.id)));cfg.layers.forEach(l=>{if(odd(l.box))delete l.box;else if(l.box)delete l.box.curve})}
 async function openVer(id){ver=id;$('ver').value=id;layoutBtns();let saved=null;const key=vkey();
-  try{saved=JSON.parse((await idbGet(key))||'null')}catch(e){}
+  clash=false;hideNote();dirty=false;let late=null;
+  try{const[t,r]=await idbTx('readonly',(s,ok)=>{const a=s.get(key),b=s.get(key+'#rev');b.onsuccess=()=>ok([a.result,b.result])});revs[key]=r?.n||0;saved=JSON.parse(t||'null')}catch(e){}
   if(!saved){try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}}
+  /* 關頁前搶存的那一筆：中間沒有別的分頁存過就用它，有的話放進「找回改稿」 */
+  try{const p=JSON.parse(localStorage.getItem(key+'#pend')||'null');localStorage.removeItem(key+'#pend');if(p?.t){if(p.n===(revs[key]||0)){saved=JSON.parse(p.t);late=1}else if(JSON.stringify(saved)!==p.t)snapText(key,slim(JSON.parse(p.t)),'關掉分頁前的改稿',false,'')}}catch(e){}
   if(saved&&saved.layers){cfg=saved;msg('接著你上次調到的「'+VERS.find(v=>v[0]===id)[1]+'」。要重來可以按「回到預設版」。')}
   else{msg('');cfg=await loadDefault()}
   /* 弧線早期預設帶外框，舊存檔清一次；之後自己在右邊加的不動 */
-  try{const q=KEY+'-line-'+id;if(!localStorage.getItem(q)){cfg.layers.forEach(l=>{if(l.line)delete l.line.edge});localStorage.setItem(q,'1')}const z=KEY+'-cjk-'+id;if(!localStorage.getItem(z)){cfg.layers.forEach(easeCJK);localStorage.setItem(z,'1')}}catch(e){}
-  tidy();cur=-1;hist=[];$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';
-  loadDefault().then(d=>{baseCss=noTpl(d.css);baseIds=d.layers.filter(l=>l.type==='image').map(l=>l.id);baseTxt=d.layers.filter(l=>l.type==='text').map(l=>l.id);baseWords=d.layers.filter(l=>l.type==='text').map(l=>l.text)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}}
-$('ver').onchange=async()=>{const s=$('ver'),id=s.value;s.disabled=true;try{clearTimeout(cssT);if(keepT||hist.length){clearTimeout(keepT);keepT=0;await store(JSON.stringify(cfg),vkey())}await openVer(id)}finally{s.disabled=false}};
-async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=$('swap').hidden=!su.home;if(su.home){const j=document.createElement('script');j.src='./thumbnail-swap-v1.js?v=100';j.onload=()=>ONEThumbSwap('#swap a','one-thumb-css','one-thumb-frame');document.head.append(j)}$('ver').parentNode.hidden=VERS.length<2;
-  VERS.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('ver').append(o)});
+  if(!isWork(id))try{const q=KEY+'-line-'+id;if(!localStorage.getItem(q)){cfg.layers.forEach(l=>{if(l.line)delete l.line.edge});localStorage.setItem(q,'1')}const z=KEY+'-cjk-'+id;if(!localStorage.getItem(z)){cfg.layers.forEach(easeCJK);localStorage.setItem(z,'1')}}catch(e){}
+  tidy();cur=-1;hist=[];redos=[];redoBtn();$('css').value=cfg.css||'';$('ref').src=cfg.ref?srcOf(cfg.ref):'';
+  loadDefault().then(d=>{baseCss=noTpl(d.css);baseIds=d.layers.filter(l=>l.type==='image').map(l=>l.id);baseTxt=d.layers.filter(l=>l.type==='text').map(l=>l.id);baseWords=d.layers.filter(l=>l.type==='text').map(l=>l.text)});picsMode();list();inspector();await redraw();try{localStorage.setItem(KEY+'-last',id)}catch(e){}
+  if(late)keep();if(saved)snap('上次調到的樣子',true);else drawBak();tell({key,hi:1})}
+/* 換到別的版本前，先把這一版存好 */
+async function leave(){clearTimeout(cssT);clearTimeout(keepT);keepT=0;if(dirty&&!clash)await saveCfg();if(clash)await snap('兩個分頁都有改：這個分頁的');await bakQ}
+$('ver').onchange=async()=>{const s=$('ver'),id=s.value;s.disabled=true;try{await leave();await openVer(id)}finally{s.disabled=false}};
+async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=$('swap').hidden=!su.home;if(su.home){const j=document.createElement('script');j.src='./thumbnail-swap-v1.js?v=100';j.onload=()=>ONEThumbSwap('#swap a','one-thumb-css','one-thumb-frame');document.head.append(j)}await bootWorks();drawVers();
   let last=null;try{last=localStorage.getItem(KEY+'-last')}catch(e){}
   /* 清單最前面有新放進來的縮圖，第一次開頁直接開它 */let seen=null;try{seen=localStorage.getItem(KEY+'-first');localStorage.setItem(KEY+'-first',VERS[0][0])}catch(e){}
   await openVer(seen===VERS[0][0]&&VERS.some(v=>v[0]===last)?last:VERS[0][0]);document.fonts.ready.then(redraw)}
