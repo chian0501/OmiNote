@@ -358,7 +358,8 @@ test.describe('手機', () => {
     const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x: box.x + x, y: box.y + y, id })) });
     // 兩指放在別的地方，動的還是選著的對話框
     await touch('touchStart', [[80, 60]]); await touch('touchStart', [[80, 60], [140, 60]]);
-    for (let i = 1; i <= 5; i++) await touch('touchMove', [[80 - i * 6, 60], [140 + i * 6, 60 + i * 8]]);
+    // 轉超過 14 度、手指真的繞了一段才算要轉（防一指拖移亂轉），所以這裡轉大一點：約 40 度
+    for (let i = 1; i <= 5; i++) await touch('touchMove', [[80 - i * 6, 60], [140 + i * 6, 60 + i * 20]]);
     await touch('touchEnd', []);
     await expect(page.locator('#chips .on')).toHaveText('對話');
     await expect.poll(async () => (await layer()).w).toBeGreaterThan(a.w * 1.5);
