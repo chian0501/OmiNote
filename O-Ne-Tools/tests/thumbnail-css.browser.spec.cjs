@@ -368,7 +368,8 @@ test.describe('手機', () => {
     await expect.poll(async () => (await layer()).w).toBe(a.w);
     // 拉桿從中心放大，一次復原就回來
     await page.locator('#chips button', { hasText: '對話' }).click();
-    await page.locator('#insp .sl input').first().fill('88');
+    // 對話框前面多了左右、上下內距兩條，指名「大小」那條
+    await page.locator('#insp label.sl', { has: page.locator('span', { hasText: /^大小$/ }) }).locator('input').fill('88');
     await expect.poll(async () => (await layer()).w).toBeGreaterThan(a.w * 1.9);
     expect(Math.abs((await layer()).cx - a.cx)).toBeLessThan(2);
     await page.click('#undo');
