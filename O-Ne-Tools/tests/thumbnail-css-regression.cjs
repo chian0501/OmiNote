@@ -92,6 +92,16 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   assert.deepEqual(C.check(back.cfg).errors, []);
   await assert.rejects(C.unpack(new Uint8Array([1, 2, 3])), /不是 ZIP/);
 
+  // 調色、橡皮擦、彎曲存進 ZIP 再打開要原樣回來；給 AI 的 JSON 不帶橡皮擦，交回時沿用
+  const fancy = clone(start), pic = fancy.layers.find(l => l.type === 'image' && !l.lock), word = fancy.layers.find(l => l.type === 'text');
+  pic.tone = { bright: 10, contrast: 5, vivid: 15, warm: -5, blur: 2 }; pic.erase = [{ r: 12, d: [10, 10, 40, 40] }]; word.bend = { arc: 40, grow: 20, sizes: [100, 130] };
+  assert.deepEqual(C.check(fancy).errors, []);
+  const fancyBack = (await C.unpack(await C.pack(fancy, () => PNG))).cfg, picBack = fancyBack.layers.find(l => l.id === pic.id);
+  assert.deepEqual([picBack.tone, picBack.erase, fancyBack.layers.find(l => l.id === word.id).bend], [pic.tone, pic.erase, word.bend]);
+  const forAi = C.wrap(fancy); assert.equal(forAi.layers.find(l => l.id === pic.id).erase, undefined, '給 AI 的不帶橡皮擦');
+  assert.deepEqual(C.unwrap(forAi, fancy).layers.find(l => l.id === pic.id).erase, pic.erase, '貼回來要沿用橡皮擦');
+  assert(C.check(Object.assign(clone(fancy), { layers: fancy.layers.map(l => l.id === pic.id ? { ...l, tone: { foo: 1 } } : l) })).errors.join().includes('tone'));
+
   // 別的程式壓的 ZIP（有壓縮、多包一層資料夾）也要能開；缺圖要說出來
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'thumb-css-'));
   try {
