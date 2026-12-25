@@ -1,4 +1,4 @@
-/* 縮圖手調台共用核心 V1.3.0：檔案格式、檢查、patch、ZIP。瀏覽器和 node 都能跑。
+/* 縮圖手調台共用核心 V1.5.0：檔案格式、檢查、patch、ZIP。瀏覽器和 node 都能跑。
    CLI：node thumbnail-css-core-v1.js check 設定.json｜專案.zip
         node thumbnail-css-core-v1.js patch 設定.json 改稿.json 輸出.json
         node thumbnail-css-core-v1.js pack 設定.json 輸出.zip（圖片照 src 路徑從設定檔旁邊找）
@@ -9,7 +9,7 @@
   else root.OneThumbCss = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const VERSION = '1.3.0';
+  const VERSION = '1.5.0';
   const SCHEMA = 'o-ne.thumbnail-css.v1';
   const PATCH_SCHEMA = 'o-ne.thumbnail-css-patch.v1';
   const TOOL_URL = 'https://chian0501.github.io/OmiNote/O-Ne-Tools/thumbnail-css.html';
@@ -24,14 +24,17 @@
     '完整用法': GUIDE_URL,
     '座標': '畫布 1280×720，左上角是 0,0，單位 px。layers 由下往上疊，後面的蓋住前面的。',
     '共用欄位': 'id 圖層名（不能重複）；x、y 左上角；w、h 寬高；rotate 旋轉角度（正數順時針）；stretch 拉寬拉高 {"x":1.2,"y":1}（1＝原樣）；skew 拉斜角度 {"x":-8,"y":0}（x 負的往右倒）；opacity 0–1；visible false＝隱藏；lock true＝畫面上不能拖。',
-    '圖片層': 'type:"image"；src 是 ZIP 裡的圖片路徑，例如 圖片/人物.png。寫著「圖片沿用」的不要動。outline 沿著去背輪廓描一圈：{"color":"#FBECD2","width":4}；shadow 沿輪廓加陰影。',
+    '圖片層': 'type:"image"；src 是 ZIP 裡的圖片路徑，例如 圖片/人物.png。寫著「圖片沿用」的不要動。outline 沿著去背輪廓描一圈：{"color":"#FFF6E3","width":4}；shadow 沿輪廓加陰影。',
+    '圖片調色': 'tone：{"bright":10,"contrast":0,"vivid":15,"warm":-5,"blur":0}。亮度、對比、鮮豔、冷暖都是 -100～100（0＝原圖，冷暖正的偏暖）；模糊 0～100。原圖不會動，整個 tone 設成 null 就是還原。',
+    '橡皮擦': 'erase 是使用者用手指擦掉的地方，一筆一筆記著，不要自己編。整個設成 null 就是全部補回來。複製給 AI 的內容不會帶這一欄，沒寫就是沿用。',
     '文字層': 'type:"text"；text 文字（\\n 換行）；font title 思源黑體／soft 昭源圓體／round 圓體；weight 粗細（soft 只有 400、500、700、900 四種）；fat 再加胖幾 px（0–30）；size 字級；lineHeight；letterSpacing；align left／center／right；fill 字色；fit true＝字太長自動縮小塞進 w、h。',
-    'strokes': '字邊，由內到外最多三圈：[{"color":"#2C1001","width":10}]。第一圈跟 fill 同色＝字變胖。',
-    'hot': '重點字：{"text":"6","color":"#F44D29","scale":1.4,"edge":1}。scale 大小倍率，edge 字邊粗細倍率。text 是數字時，換成別的數字也會跟著變色。',
+    'strokes': '字邊，由內到外最多三圈：[{"color":"#2A1F17","width":10}]。第一圈跟 fill 同色＝字變胖。',
+    'hot': '重點字：{"text":"6","color":"#E0453A","scale":1.4,"edge":1}。scale 大小倍率，edge 字邊粗細倍率。text 是數字時，換成別的數字也會跟著變色。',
+    'bend': '字的彎曲和大小：{"arc":40,"grow":30,"sizes":[100,130,100]}。arc 弧度 -100～100（正的往上拱、負的往下彎，字會跟著轉）；grow 遠近感 -100～100（正的右邊大、負的左邊大）；sizes 每個字各自的大小%（30～300），照順序一個字一格，換行不算，沒寫到的是 100。不用就把整個 bend 設成 null。圓圈字（dots）不能用。',
     'shadow': '字或圖片的陰影：{"color":"rgba(0,0,0,0.5)","x":3,"y":6,"blur":10}。blur 0＝邊緣俐落的厚影；x、y 都 0、blur 大＝發光。',
     'box': '字後面的框：{"color":"#E0453A","shape":"round","radius":4,"border":{"color":"#2A1F17","width":3},"shadow":{"color":"rgba(0,0,0,0.5)","x":0,"y":6,"blur":10}}。shape：round 圓角、pill 膠囊、dots 一個字一個圓（"dot":140 圓的大小、"gap":8 圓和圓的距離，都是字級的百分比，gap 負的會疊在一起；字建議不描邊）、bubble 對話框（尖角指向誰寫 "tail":{"x":12,"y":140}，是尖端的位置，用框的寬高百分比算：左上角 0,0、右下角 100,100，要超出框外才看得到；例如 y 140 朝下、y -40 朝上、x -20 朝左、x 120 朝右）。color 寫 transparent＝只留線。text 留空＝純裝飾框。',
-    'line': '字下面的弧線，會跟著字的寬度和斜度走：{"style":"swoosh","color":"#1FA59A","width":18,"curve":12,"dy":0}。style：swoosh 俐落弧、brush 筆刷、double 雙弧、hook 回勾；width 粗細；curve 彎度（正的往上拱、負的往下兜）；dy 往下移幾 px；線條不描邊，要乾淨的一筆；真的要外框才加 "edge":{"color":"#2C1001","width":4}。一張圖只放一條。',
-    'ticks': '字兩旁的 \\ / 撇線：{"color":"#FBECD2","width":6,"length":84,"angle":36,"gap":26,"edge":{"color":"#2C1001","width":4}}。length 是字高的百分比，angle 斜度，gap 離字多遠；不要撇線就把整個 ticks 設成 null。',
+    'line': '字下面的弧線，會跟著字的寬度和斜度走：{"style":"swoosh","color":"#1FA59A","width":18,"curve":12,"dy":0}。style：swoosh 俐落弧、brush 筆刷、double 雙弧、hook 回勾；width 粗細；curve 彎度（正的往上拱、負的往下兜）；dy 往下移幾 px；線條不描邊，要乾淨的一筆；真的要外框才加 "edge":{"color":"#2A1F17","width":4}。一張圖只放一條。',
+    'ticks': '字兩旁的 \\ / 撇線：{"color":"#FFF6E3","width":6,"length":84,"angle":36,"gap":26,"edge":{"color":"#2A1F17","width":4}}。length 是字高的百分比，angle 斜度，gap 離字多遠；不要撇線就把整個 ticks 設成 null。',
     'css': '欄位做不到的效果才寫。用 [data-name="圖層名"] 選圖層，.tx 是整行字、.f 是文字本體、.s1～.s3 是字邊、b 是重點字、img 是圖片。不能用外部網址和 @import。',
     '怎麼交回': '只改幾個地方就回 patch：{"schema":"' + PATCH_SCHEMA + '","patches":[{"op":"update","layerId":"主標","set":{"text":"新標題"}}]}；要整份重做就回同格式的 JSON。貼進工具的「貼上 AI 改稿」，錯了可以按復原。',
     '不要做': '不要把字畫進圖片（之後會改不了）；不要改人物的臉；不要自己編價格、數字或標題。'
@@ -41,8 +44,8 @@
   const TOP = ['schema', 'tool_version', '說明', 'name', 'canvas', 'note', 'ref', 'layers', 'css', 'home'];
   const COMMON = ['id', 'type', 'x', 'y', 'w', 'h', 'rotate', 'stretch', 'skew', 'opacity', 'visible', 'lock'];
   const FIELDS = {
-    image: COMMON.concat(['src', 'file', 'shadow', 'outline']),
-    text: COMMON.concat(['text', 'font', 'weight', 'size', 'lineHeight', 'letterSpacing', 'align', 'fill', 'strokes', 'shadow', 'box', 'fit', 'hot', 'fat', 'line', 'ticks'])
+    image: COMMON.concat(['src', 'file', 'shadow', 'outline', 'tone', 'erase']),
+    text: COMMON.concat(['text', 'font', 'weight', 'size', 'lineHeight', 'letterSpacing', 'align', 'fill', 'strokes', 'shadow', 'box', 'fit', 'hot', 'fat', 'line', 'ticks', 'bend'])
   };
   const RANGE = { x: [-4000, 4000], y: [-4000, 4000], w: [1, 6000], h: [1, 6000], rotate: [-360, 360], opacity: [0, 1], weight: [100, 900], size: [8, 600], lineHeight: [0.5, 3], fat: [0, 30], letterSpacing: [-100, 200] };
   const SHAPES = ['round', 'pill', 'bubble', 'dots'], LINES = ['swoosh', 'brush', 'double', 'hook'],
@@ -50,6 +53,26 @@
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const clone = v => JSON.parse(JSON.stringify(v));
   const kept = s => typeof s !== 'string' || !s || s.charAt(0) === '（';
+
+  /* 圖片調色：直接算進像素，手機、輸出、別的瀏覽器才會一樣。d 是 RGBA，原地改 */
+  const TONE = ['bright', 'contrast', 'vivid', 'warm', 'blur'];
+  function tone(d, w, h, t) {
+    t = t || {}; const g = Math.pow(2, -(t.bright || 0) / 100), c = t.contrast || 0, f = 1 + c / 100 * (c > 0 ? 0.9 : 0.7), k = (t.warm || 0) / 100, sat = 1 + (t.vivid || 0) / 100;
+    if (t.blur) soften(d, w, h, w * t.blur / 100 * 0.02);
+    if (!t.bright && !c && !k && sat === 1) return d;
+    const lut = m => { const a = new Float32Array(256); for (let i = 0; i < 256; i++) a[i] = Math.max(0, Math.min(255, ((Math.pow(Math.min(1, i / 255 * m), g) - 0.5) * f + 0.5) * 255)); return a; };
+    const R = lut(1 + 0.22 * k), G = lut(1 + 0.03 * k), B = lut(1 - 0.22 * k);
+    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const r = R[d[i]], q = G[d[i + 1]], b = B[d[i + 2]], y = 0.299 * r + 0.587 * q + 0.114 * b; d[i] = y + (r - y) * sat; d[i + 1] = y + (q - y) * sat; d[i + 2] = y + (b - y) * sat; }
+    return d;
+  }
+  /* 模糊：三次平均接近高斯；先乘透明度，去背邊緣才不會跑出黑邊 */
+  function soften(d, w, h, s) {
+    if (!(s > 0.2)) return; const n = w * h, p = new Float32Array(n * 4), q = new Float32Array(n * 4), lo = (v => v % 2 ? v : v - 1)(Math.floor(Math.sqrt(4 * s * s + 1))), m = Math.round((12 * s * s - 3 * lo * lo - 12 * lo - 9) / (-4 * lo - 4));
+    for (let i = 0; i < n * 4; i += 4) { const a = d[i + 3]; p[i] = d[i] * a; p[i + 1] = d[i + 1] * a; p[i + 2] = d[i + 2] * a; p[i + 3] = a; }
+    const pass = (from, to, len, step, rows, jump, rad) => { const z = 1 / (2 * rad + 1); for (let y = 0; y < rows; y++) for (let ch = 0; ch < 4; ch++) { const o = y * jump + ch, end = o + (len - 1) * step; let sum = from[o] * (rad + 1); for (let i = 1; i <= rad; i++) sum += from[Math.min(end, o + i * step)]; for (let x = 0, at = o; x < len; x++, at += step) { to[at] = sum * z; sum += from[Math.min(end, at + (rad + 1) * step)] - from[Math.max(o, at - rad * step)]; } } };
+    for (let i = 0; i < 3; i++) { const rad = ((i < m ? lo : lo + 2) - 1) / 2; if (rad < 1) continue; pass(p, q, w, 4, h, w * 4, rad); pass(q, p, h, w * 4, w, 4, rad); }
+    for (let i = 0; i < n * 4; i += 4) { const a = p[i + 3]; if (a > 0.01) { d[i] = p[i] / a; d[i + 1] = p[i + 1] / a; d[i + 2] = p[i + 2] / a; } d[i + 3] = a; }
+  }
 
   /* 回傳 {errors, warnings}；errors 有東西就不能套用 */
   /* 註解和 \\75 這種跳脫字先還原，才擋得到換寫法的外部網址 */
@@ -86,6 +109,8 @@
       shade(l.shadow, 'shadow');
       if (l.type === 'image') {
         if (l.outline != null) { if (!isObj(l.outline)) bad('outline', '寫 color 和 width'); else { color(l.outline.color, 'outline.color'); num(l.outline.width, 'outline.width', 0, 40); } }
+        if (l.tone != null) { if (!isObj(l.tone)) bad('tone', '寫成 {"bright":0,"contrast":0,"vivid":0,"warm":0,"blur":0}'); else Object.keys(l.tone).forEach(k => { if (!TONE.includes(k)) errors.push(at + '的 tone 有不認得的欄位「' + k + '」。'); else num(l.tone[k], 'tone.' + k, k === 'blur' ? 0 : -100, 100); }); }
+        if (l.erase != null) { const n = v => typeof v === 'number' && isFinite(v) && Math.abs(v) <= 40000; if (!Array.isArray(l.erase) || l.erase.length > 5000 || !l.erase.every(q => isObj(q) && n(q.r) && q.r > 0 && Array.isArray(q.d) && q.d.length > 1 && q.d.length % 2 === 0 && q.d.every(n))) errors.push(at + '的 erase（橡皮擦）格式不對，不確定就寫 null。'); }
         if (kept(l.src)) warnings.push(at + '沒有附圖。');
         else if (badSrc(l.src)) bad('src', '寫 ZIP 裡的路徑（例如 圖片/人物.png），不能用網址或絕對路徑');
         return;
@@ -100,6 +125,10 @@
       }
       if (l.box != null) { if (!isObj(l.box)) bad('box', '寫成物件'); else { color(l.box.color, 'box.color'); if (l.box.radius != null) num(l.box.radius, 'box.radius', 0, 500); if (l.box.shape != null && !SHAPES.includes(l.box.shape) && !OLD_SHAPES.includes(l.box.shape)) errors.push(at + '的 box.shape 是「' + l.box.shape + '」，可用 ' + SHAPES.join('、') + '。'); if (l.box.dot != null) num(l.box.dot, 'box.dot', 80, 300); if (l.box.gap != null) num(l.box.gap, 'box.gap', -60, 200); if (l.box.tail != null) { if (!isObj(l.box.tail)) errors.push(at + '的 box.tail 要寫 x 和 y。'); else { num(l.box.tail.x, 'box.tail.x', -400, 500); num(l.box.tail.y, 'box.tail.y', -400, 500); } } shade(l.box.shadow, 'box.shadow'); if (l.box.border != null) { if (!isObj(l.box.border)) errors.push(at + '的 box.border 要寫 color 和 width。'); else { color(l.box.border.color, 'box.border.color'); num(l.box.border.width, 'box.border.width', 0, 80); } } } }
       for (const [key, lo, hi] of [['stretch', 0.1, 8], ['skew', -60, 60]]) if (l[key] != null) { if (!isObj(l[key])) errors.push(at + '的 ' + key + ' 要寫 x 和 y。'); else for (const a of ['x', 'y']) if (l[key][a] != null) num(l[key][a], key + '.' + a, lo, hi); }
+      if (l.bend != null) {
+        if (!isObj(l.bend)) bad('bend', '寫成 {"arc":0,"grow":0,"sizes":[]}');
+        else { Object.keys(l.bend).forEach(k => { if (!['arc', 'grow', 'sizes'].includes(k)) errors.push(at + '的 bend 有不認得的欄位「' + k + '」。'); }); for (const k of ['arc', 'grow']) if (l.bend[k] != null) num(l.bend[k], 'bend.' + k, -100, 100); const z = l.bend.sizes; if (z != null && (!Array.isArray(z) || z.length > 300 || !z.every(v => typeof v === 'number' && v >= 30 && v <= 300))) errors.push(at + '的 bend.sizes 要是一串 30～300 的數字，一個字一格。'); }
+      }
       if (l.ticks != null) {
         if (!isObj(l.ticks)) errors.push(at + '的 ticks 要寫成物件。');
         else { const t = l.ticks; color(t.color, 'ticks.color'); num(t.width, 'ticks.width', 1, 60); num(t.length, 'ticks.length', 5, 300); num(t.angle, 'ticks.angle', -90, 90); if (t.angle2 != null) num(t.angle2, 'ticks.angle2', -90, 90); num(t.gap, 'ticks.gap', -200, 400); if (t.edge != null) { if (!isObj(t.edge)) errors.push(at + '的 ticks.edge 要寫 color 和 width。'); else { color(t.edge.color, 'ticks.edge.color'); num(t.edge.width, 'ticks.edge.width', 0, 30); } } }
@@ -185,6 +214,21 @@
     return stroke(L, R, 0, -T * 0.5, C, T, leaf(0.34, 0.8, 1.15));
   }
 
+  /* 字的彎曲：畫面和備用畫布共用。座標以整塊字的正中央為原點，y 往下；W 是字寬 */
+  const letters = t => typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(t)].map(x => x.segment) : Array.from(t);
+  const bent = l => l.type === 'text' && !(l.box && l.box.shape === 'dots') && !!l.bend && !!(l.bend.arc || l.bend.grow || (l.bend.sizes || []).some(v => v !== 100));
+  /* 每個字的大小倍率，一行一個陣列 */
+  function glyphScale(l) {
+    let n = 0; const b = l.bend || {}, g = b.grow || 0, z = b.sizes || [];
+    return String(l.text || '').split('\n').map(t => { const L = letters(t); return L.map((ch, i) => (z[n++] || 100) / 100 * Math.pow(2, L.length > 1 ? (i / (L.length - 1) - 0.5) * g / 50 : 0)); });
+  }
+  function arcAt(arc, W, x, y) {
+    if (!arc || !(W > 0)) return { x, y, turn: 0 };
+    const th = arc / 100 * 2.6, R = W / th, a = x / R; return { x: (R - y) * Math.sin(a), y: R - (R - y) * Math.cos(a) - R * (1 - Math.cos(th / 2)) / 2, turn: a * 180 / Math.PI };
+  }
+  /* 把字下弧線的每個點也搬到弧上：左上原點、縮放 k、字塊寬 W 高 H、線的起點 top */
+  const arcPath = (d, arc, W, H, top, k) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, x, y) => { const p = arcAt(arc, W, x * k - W / 2, top + y * k - H / 2); return +((p.x + W / 2) / k).toFixed(2) + ' ' + +((p.y + H / 2 - top) / k).toFixed(2); });
+
   /* 對話框：尖端在 tail（框寬高的百分比），離哪一邊最遠就從那一邊長出來；尖端在框內＝沒有尖角 */
   const tailOf = (box, w, h) => box.tail || { x: 14, y: Math.round(100 + Math.max(16, Math.min(40, h * 0.32)) / h * 100) };
   function bubblePath(box, w, h) {
@@ -225,14 +269,14 @@
   /* 匯出：最前面放 schema 和說明。keepSrc=false 時不帶圖片內容 */
   function wrap(cfg, keepSrc) {
     const c = clone(cfg); ['schema', 'tool_version', '說明'].forEach(k => delete c[k]);
-    if (!keepSrc) { c.layers.forEach(l => { if (l.type === 'image') l.src = IMAGE_KEPT; }); delete c.ref; }
+    if (!keepSrc) { c.layers.forEach(l => { if (l.type === 'image') { l.src = IMAGE_KEPT; delete l.erase; } }); delete c.ref; }
     return Object.assign({ schema: SCHEMA, tool_version: VERSION, '說明': NOTES }, c);
   }
   /* 匯入：拿掉說明；沒附圖的圖層沿用目前畫面同名圖層的圖 */
   function unwrap(doc, current) {
     const c = clone(doc); ['schema', 'tool_version', '說明'].forEach(k => delete c[k]);
     if (current) {
-      (c.layers || []).forEach(l => { if (l && l.type === 'image' && (kept(l.src) || /^(\.\/)?圖片\//.test(l.src))) { const o = current.layers.find(x => x.id === l.id && x.type === 'image'); if (o) l.src = o.src; } });
+      (c.layers || []).forEach(l => { if (l && l.type === 'image' && (kept(l.src) || /^(\.\/)?圖片\//.test(l.src))) { const o = current.layers.find(x => x.id === l.id && x.type === 'image'); if (o) { if (kept(l.src) && l.erase === undefined && o.erase) l.erase = clone(o.erase); l.src = o.src; } } });
       if (c.ref == null && current.ref) c.ref = current.ref;
     }
     return c;
@@ -356,7 +400,7 @@
 |---|---|
 ${rows}
 
-顏色可用 \`#RRGGBB\` 或 \`rgba()\`。頻道常用色：深咖啡 #2C1001、奶油白 #FBECD2、金 #FDB21C、紅 #F44D29、青綠 #1FA59A、藍 #519BDD。
+顏色可用 \`#RRGGBB\` 或 \`rgba()\`。頻道 CI 色（優先用這幾個）：深咖啡 #2A1F17、奶油白 #FFF6E3、金黃 #F2B632、亮金 #FFCC33（大標重點字）、紅橘 #E0453A、青綠 #1FA59A、藍 #3F8FB7。
 
 ## 規矩
 - 字一律做成文字層，不要畫進圖片。
@@ -407,5 +451,5 @@ node thumbnail-css-core-v1.js pack 新設定.json 新縮圖.zip
     } catch (e) { console.log('⛔ ' + e.message); process.exitCode = 1; }
   }
 
-  return { VERSION, SCHEMA, PATCH_SCHEMA, NOTES, SHAPES, LINES, linePath, liftTicks, tailOf, bubblePath, IMAGE_KEPT, check, applyPatch, isPatch, wrap, unwrap, makeZip, readZip, pack, unpack, guide, cli };
+  return { VERSION, SCHEMA, PATCH_SCHEMA, NOTES, SHAPES, LINES, linePath, letters, bent, glyphScale, arcAt, arcPath, liftTicks, tailOf, bubblePath, IMAGE_KEPT, TONE, tone, check, applyPatch, isPatch, wrap, unwrap, makeZip, readZip, pack, unpack, guide, cli };
 });

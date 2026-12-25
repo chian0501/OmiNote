@@ -67,16 +67,22 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;pa
 #insp .row{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px;align-items:center;margin:6px 0}
 #insp .two{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 #insp .two select{grid-column:span 2}
+#insp .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}#insp .seg button{padding:4px 2px;min-height:44px;white-space:nowrap}#insp .seg button.on{background:var(--gold);border-color:var(--gold);color:#2a1f17;font-weight:800}
+#stage.brush{cursor:crosshair}#stage.brush #ref,#stage.brush #sel{display:none!important}#ring{position:absolute;display:none;border:2px solid #fff;outline:2px solid #2a1f17;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+#insp .letters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}#insp .letters button{min-width:44px;min-height:44px;padding:4px 8px;font-size:18px;font-weight:700}#insp .letters button.on{background:var(--gold);border-color:var(--gold);color:#2a1f17}#insp .half{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}#insp .half button{min-height:44px}
 #insp .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:10px}
 #insp input,#insp select,#insp textarea{width:100%;min-height:36px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
 #insp textarea{min-height:56px;resize:vertical}
-#insp input[type=color]{padding:2px;height:36px}
+#insp .colb{min-height:36px;padding:0;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--c);box-shadow:inset 0 0 0 3px var(--bg)}#insp .colb[aria-expanded=true]{outline:3px solid var(--gold);outline-offset:0}
+#insp .ci{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#insp .ci.pop{grid-column:1/-1;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#insp .ci>*{position:relative;min-height:38px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--c)}#insp .ci>.on{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--bg)}
+#insp .ci .any{display:grid;place-items:center;font-size:13px;overflow:hidden;cursor:pointer}#insp .ci .any span{background:var(--panel);color:var(--ink);border-radius:4px;padding:1px 3px;white-space:nowrap}#insp .ci .any input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
 #insp small{color:var(--mute)}
 #msg{min-height:1.5em;color:var(--mute);font-size:14px;margin-top:8px}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);max-width:min(720px,94vw)}
 dialog textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
 #chips,#tabs{display:none}
-#insp .sl{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;min-height:44px}#insp .sl input{padding:0;border:0;background:none;accent-color:var(--gold);min-height:40px}#insp .sl output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+#insp .sl{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;min-height:44px}#insp .sl input{padding:0;border:0;background:none;accent-color:var(--gold);min-height:40px}#insp .sl output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
 body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-size:16px}}
 /* 手機：縮圖固定在上面，設定分頁切換；畫面上只留尖角的綠點，其他用兩指或拉桿 */
 @media(max-width:700px){
@@ -89,14 +95,14 @@ body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-
   [data-p]{display:none!important}
   [data-tab=tpl] [data-p~=tpl],[data-tab=fx] [data-p~=fx],[data-tab=mat] [data-p~=mat],[data-tab=lay] [data-p~=lay],[data-tab=adj] [data-p~=adj]{display:block!important}[data-tab=more] [data-p~=more]:not([hidden]){display:block!important}[data-tab=more] .bar{display:flex!important}
   aside{margin-top:14px}#layers li button{min-height:40px;min-width:40px}
-  #insp input:not([type=range]),#insp select{min-height:42px}#insp input[type=color]{height:42px}
+  #insp input:not([type=range]),#insp select{min-height:42px}#insp .colb{min-height:42px}#insp .ci{grid-template-columns:repeat(4,minmax(0,1fr))}#insp .ci>*{min-height:44px}
   #sel i{display:none!important}#sel #tip.show{display:block!important;width:18px;height:18px;margin:-9px 0 0 -9px}#sel #tip::after{content:"";position:absolute;inset:-14px}
   .tgrid{grid-template-columns:1fr 1fr}
 }
 /* 縮圖內部的基本樣式（輸出時也會帶進去） */
 #thumb,#thumb *{box-sizing:border-box;min-width:0}
 #thumb .layer{position:absolute;margin:0}
-#thumb .layer>img{display:block;width:100%;height:100%;object-fit:fill}
+#thumb .layer>img,#thumb .layer>canvas{display:block;width:100%;height:100%;object-fit:fill}
 #thumb .txt{display:flex;align-items:center}
 #thumb .tx{display:grid;width:max-content;flex:none}
 #thumb .tx>span{grid-area:1/1;white-space:pre}
@@ -122,7 +128,7 @@ body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-
 </header>
 <main>
   <section>
-    <div id="dock"><div id="stage"><div id="thumb"></div><img id="ref" alt=""><div id="sel"><svg><polygon/></svg><i id="slant" title="拉斜">◇</i><i id="sideX" title="拉寬">↔︎</i><i id="sideY" title="拉高">↕︎</i><i id="turn" title="旋轉">↻</i><i id="grip" title="整體放大縮小"></i><i id="tip" title="拖尖角"></i></div></div>
+    <div id="dock"><div id="stage"><div id="thumb"></div><img id="ref" alt=""><div id="sel"><svg><polygon/></svg><i id="slant" title="拉斜">◇</i><i id="sideX" title="拉寬">↔︎</i><i id="sideY" title="拉高">↕︎</i><i id="turn" title="旋轉">↻</i><i id="grip" title="整體放大縮小"></i><i id="tip" title="拖尖角"></i></div><div id="ring"></div></div>
     <div id="msg" role="status"></div>
     <div id="chips" aria-label="選圖層"></div>
     <nav id="tabs" aria-label="設定分頁"></nav></div>
@@ -155,6 +161,7 @@ body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-
     <div class="card" id="matcard" data-p="mat">
       <h2>素材庫</h2>
       <p>點一下就放進畫面，再用把手旋轉、縮放（手機用兩指）。</p>
+      <h3>固定品牌框</h3><p class="hint">O-Ne 的框和 LOGO，永遠蓋在最上面，也不會被拖走。</p><div class="rowb" id="mFrame"></div>
       <h3>情緒小圖案</h3><div class="mgrid" id="mEmo"></div>
       <h3>頻道貼紙</h3><div class="mgrid" id="mTag"></div>
       <h3>我的去背照片</h3><p class="hint" id="mHint">先點畫面上的人物再選照片，就是換掉那個人物；沒點會先補上空的「人物」位置，都有人了才多加一張。</p><div class="mgrid" id="mMine"></div>
@@ -184,7 +191,7 @@ body{touch-action:manipulation}@media(pointer:coarse){#css,dialog textarea{font-
   </aside>
 </main>
 <dialog id="dlg"><p id="dhint">把 AI 回的內容整段貼進來，再按「套用」：</p><textarea id="dtx" spellcheck="false" aria-labelledby="dhint"></textarea><p id="derr" role="alert"></p><p><button id="dapply" class="pri">套用</button> <button id="dclose">關閉</button></p></dialog>
-<script src="./thumbnail-css-core-v1.js?v=130"></script>
+<script src="./thumbnail-css-core-v1.js?v=131"></script>
 <script>
 {
 const CORE=window.OneThumbCss;
@@ -202,6 +209,8 @@ async function idbGet(key){const db=await idb();return await new Promise((r,j)=>
 const $=i=>document.getElementById(i);
 const stage=$('stage'),thumb=$('thumb'),sel=$('sel');
 let cfg=null,cur=-1,hist=[],files={};
+/* 圖片的「大小位置／調色／橡皮擦」分頁；橡皮擦開著時 brush 有東西，view 是放大看的位置 */
+let pane='base',brush=null,view={z:1,x:0,y:0};
 const msg=t=>{$('msg').textContent=t};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function push(){hist.push(JSON.stringify(cfg));if(hist.length>40)hist.shift()}
@@ -227,13 +236,22 @@ function fillText(el,l,color,sh){if(isDots(l))return fillDots(el,l,color);const 
 const dropOf=h=>`drop-shadow(${h.x}px ${h.y}px ${h.blur/2}px ${h.color})`;
 /* 沿去背輪廓描邊：八個方向各推一點 */
 function picFilter(l){const o=l.outline,f=[];if(o?.width){const a=o.width*.414,b=a*.707;for(const[x,y]of[[a,0],[0,a],[b,b],[b,-b]])f.push(`drop-shadow(${x}px ${y}px 0 ${o.color})`,`drop-shadow(${-x}px ${-y}px 0 ${o.color})`)}if(l.shadow)f.push(dropOf(l.shadow));return f.join(' ')}
+/* 彎曲：每個字包一層，量好位置後各自轉、各自移；每一圈字邊用同一組數字，才會一起彎 */
+const GMID=.38; /* 國字中心在基線上面幾個字高 */
+function wrapGlyphs(el,l){const F=CORE.glyphScale(l).flat();let n=0;const walk=e=>[...e.childNodes].forEach(c=>{if(c.nodeType!==3)return walk(c);const f=document.createDocumentFragment();c.data.split('\n').forEach((t,i)=>{if(i)f.append('\n');for(const ch of CORE.letters(t)){const g=document.createElement('span'),z=F[n++]||1;g.className='g';g.textContent=ch;g.style.display='inline-block';if(z!==1)g.style.fontSize=+z.toFixed(4)+'em';f.append(g)}});c.replaceWith(f)});walk(el)}
+const offIn=(e,top,k)=>{let v=0;for(;e&&e!==top;e=e.offsetParent)v+=e[k];return v};
+function bendText(l,tx,size){if(!CORE.bent(l))return;tx.style.position='relative';const F=CORE.glyphScale(l).flat(),W=tx.offsetWidth,H=tx.offsetHeight,arc=l.bend.arc||0,G=[...tx.querySelectorAll('.f .g')],big=l.hot?.scale||1;
+  const P=G.map((g,i)=>{const own=(g.parentElement.tagName==='B'?big:1)*size;return{x:offIn(g,tx,'offsetLeft')+g.offsetWidth/2-W/2,y:offIn(g,tx,'offsetTop')+g.offsetHeight/2-H/2,d:GMID*own*(F[i]-1)}});
+  let mid=0;if(F.some(z=>z!==1)&&P.length){const Y=P.map(p=>p.y+p.d);mid=(Math.min(...Y)+Math.max(...Y))/2}
+  const T=P.map(p=>{const y=p.y+p.d-mid,q=CORE.arcAt(arc,W,p.x,y);return`translate(${(q.x-p.x).toFixed(2)}px,${(q.y-p.y).toFixed(2)}px)`+(q.turn?` rotate(${q.turn.toFixed(3)}deg)`:'')});
+  tx.querySelectorAll(':scope>span').forEach(s=>s.querySelectorAll('.g').forEach((g,i)=>{g.style.transform=T[i]||'none'}))}
 function textEl(l){
   const d=document.createElement('div');d.className='layer txt';
   const tx=document.createElement('div');tx.className='tx';
   const strokes=(l.strokes||[]).filter(s=>s.width>0);
   const fat=l.fat||0;let cum=strokes.reduce((a,b)=>a+b.width,fat);
   for(let i=strokes.length-1;i>=0;i--){const s=document.createElement('span');s.className='s'+(i+1);fillText(s,l,false,[cum,strokes[i].color]);s.style.color=strokes[i].color;s.style.textShadow=ring(cum,strokes[i].color).join(',');tx.append(s);cum-=strokes[i].width}
-  const f=document.createElement('span');f.className='f';fillText(f,l,true);f.style.color=l.fill||'#fff';if(fat)f.style.textShadow=ring(fat,'currentColor').join(',');tx.append(f);
+  const f=document.createElement('span');f.className='f';fillText(f,l,true);f.style.color=l.fill||'#fff';if(fat)f.style.textShadow=ring(fat,'currentColor').join(',');tx.append(f);if(CORE.bent(l))for(const s of[...tx.children])wrapGlyphs(s,l);
   const pad=strokes.reduce((a,b)=>a+b.width,fat);
   Object.assign(tx.style,{fontFamily:FONTS[l.font]||FONTS.title,fontWeight:l.weight||900,fontSize:l.size+'px',lineHeight:l.lineHeight||1.1,letterSpacing:(l.letterSpacing||0)+'px',textAlign:l.align||'left'});
   if(isDots(l)){const{d,g}=dotOf(l);Object.assign(tx.style,{lineHeight:d+g,letterSpacing:'0px',transform:'none'})}
@@ -250,7 +268,7 @@ function build(){
   thumb.textContent='';thumb.style.width=cfg.canvas.w+'px';thumb.style.height=cfg.canvas.h+'px';
   stage.style.aspectRatio=cfg.canvas.w+'/'+cfg.canvas.h;
   cfg.layers.forEach((l,i)=>{let d;
-    if(l.type==='image'){d=document.createElement('div');d.className='layer pic';const im=document.createElement('img');im.alt='';im.draggable=false;im.src=srcOf(l.src);const pf=picFilter(l);if(pf)im.style.filter=pf;d.append(im)}
+    if(l.type==='image'){d=document.createElement('div');d.className='layer pic';const im=document.createElement('img');im.alt='';im.draggable=false;showPic(im,l);const pf=picFilter(l);if(pf)im.style.filter=pf;d.append(im)}
     else d=textEl(l);
     d.setAttribute('data-name',l.id);d.dataset.i=i;
     Object.assign(d.style,{left:l.x+'px',top:l.y+'px',width:l.w+'px',height:l.h+'px',zIndex:i+1,opacity:l.opacity??1});
@@ -258,7 +276,7 @@ function build(){
     if(l.visible===false)d.style.display='none';
     thumb.append(d)});
   $('userCss').textContent=cfg.css||'';
-  fitAll(thumb);scale();placeSel();
+  fitAll(thumb);if(brush)brushMount();scale();placeSel();
 }
 /* 弧線畫在字的後面，量好字的實際寬高才畫 */
 function lineGeo(l,size){const k=size/l.size,q=l.line,pad=(l.strokes||[]).reduce((a,b)=>a+b.width,l.fat||0);return{k,w:v=>v/k,y:(q.dy||0)*k+q.width*k*.5+pad*.9-size*.02}}
@@ -266,21 +284,22 @@ function lineGeo(l,size){const k=size/l.size,q=l.line,pad=(l.strokes||[]).reduce
 function tickBars(l,w,k){const t=l.ticks;return[[(-t.gap+t.width/2)*k,-t.angle],[w+(t.gap-t.width/2)*k,t.angle2??t.angle]]}
 function drawTicks(tx,l,size){tx.querySelector('.tk')?.remove();if(!l.ticks||!(l.text||'').trim())return;const S='http://www.w3.org/2000/svg',t=l.ticks,k=size/l.size,w=tx.offsetWidth,h=tx.offsetHeight,H=h*t.length/100,W=t.width*k,e=(t.edge?.width||0)*k,v=document.createElementNS(S,'svg');
   v.setAttribute('class','tk');v.setAttribute('width',w);v.setAttribute('height',h);v.style.cssText='position:absolute;left:0;top:0;overflow:visible';
-  tickBars(l,w,k).forEach(([x,a])=>[[e,t.edge?.color],[0,t.color]].forEach(([g,c],i)=>{if(!i&&!g)return;const q=document.createElementNS(S,'rect'),o={x:x-W/2-g,y:h/2-H/2-g,width:W+2*g,height:H+2*g,rx:Math.min(W/2+g,4*k+g),fill:c,transform:`rotate(${a} ${x} ${h/2})`};Object.entries(o).forEach(([n,z])=>q.setAttribute(n,z));v.append(q)}));
+  const arc=CORE.bent(l)&&l.bend.arc||0;tickBars(l,w,k).forEach(([x,a])=>[[e,t.edge?.color],[0,t.color]].forEach(([g,c],i)=>{const m=CORE.arcAt(arc,w,x-w/2,0),X=m.x+w/2,Y=m.y+h/2;if(!i&&!g)return;const q=document.createElementNS(S,'rect'),o={x:x-W/2-g,y:h/2-H/2-g,width:W+2*g,height:H+2*g,rx:Math.min(W/2+g,4*k+g),fill:c,transform:`translate(${X-x} ${Y-h/2}) rotate(${a+m.turn} ${x} ${h/2})`};Object.entries(o).forEach(([n,z])=>q.setAttribute(n,z));v.append(q)}));
   tx.style.position='relative';tx.append(v)}
 function underline(d,l,tx,size){drawTicks(tx,l,size);d.querySelector('.ln')?.remove();if(!l.line||!(l.text||'').trim())return;const S='http://www.w3.org/2000/svg',g=lineGeo(l,size),q=l.line,w=tx.offsetWidth,lh=isDots(l)?1:l.lineHeight||1.1,v=document.createElementNS(S,'svg'),p=document.createElementNS(S,'path');
-  v.setAttribute('class','ln');v.setAttribute('width',w);v.setAttribute('height',10);v.style.cssText=`position:absolute;left:0;top:${tx.offsetHeight-size*(lh-1)/2+g.y}px;overflow:visible;z-index:-1`;
-  p.setAttribute('d',CORE.linePath(q,w/g.k));p.setAttribute('transform',`scale(${g.k})`);p.setAttribute('fill',q.color);if(q.edge?.width){p.setAttribute('stroke',q.edge.color);p.setAttribute('stroke-width',q.edge.width*2);p.setAttribute('stroke-linejoin','round');p.setAttribute('paint-order','stroke')}
+  const top=tx.offsetHeight-size*(lh-1)/2+g.y,arc=CORE.bent(l)&&l.bend.arc||0;let path=CORE.linePath(q,w/g.k);if(arc)path=CORE.arcPath(path,arc,w,tx.offsetHeight,top,g.k);
+  v.setAttribute('class','ln');v.setAttribute('width',w);v.setAttribute('height',10);v.style.cssText=`position:absolute;left:0;top:${top}px;overflow:visible;z-index:-1`;
+  p.setAttribute('d',path);p.setAttribute('transform',`scale(${g.k})`);p.setAttribute('fill',q.color);if(q.edge?.width){p.setAttribute('stroke',q.edge.color);p.setAttribute('stroke-width',q.edge.width*2);p.setAttribute('stroke-linejoin','round');p.setAttribute('paint-order','stroke')}
   v.append(p);tx.style.position='relative';tx.style.zIndex=0;tx.prepend(v)}
 function fitAll(root){root.querySelectorAll('.txt').forEach(d=>{const l=cfg.layers[+d.dataset.i];if(!l)return;const tx=d.querySelector('.tx'),f=tx.querySelector('.f');let s=l.size;
-  const cs=getComputedStyle(d),aw=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=d.clientHeight-parseFloat(cs.paddingBottom);
+  const cs=getComputedStyle(d),aw=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),big=CORE.bent(l)?Math.max(1,...CORE.glyphScale(l).flat()):1,ah=(d.clientHeight-parseFloat(cs.paddingBottom))*big;
   if(l.fit)for(let k=0;k<60;k++){if(tx.offsetWidth<=aw+0.5&&tx.offsetHeight<=ah+2)break;s*=0.96;tx.style.fontSize=s+'px';if(!isDots(l))tx.style.letterSpacing=((l.letterSpacing||0)*s/l.size)+'px'}
-  drawDots(tx,l,s);
+  drawDots(tx,l,s);bendText(l,tx,s);
   underline(d,l,tx,s)})}
 async function fontsReady(){const jobs=cfg.layers.filter(l=>l.type==='text'&&l.visible!==false).map(l=>document.fonts.load(`${l.weight||900} ${l.size}px ${FONTS[l.font]||FONTS.title}`,l.text||'字').catch(()=>0));await Promise.all(jobs)}
 async function redraw(){await fontsReady();build()}
 function k(){return stage.clientWidth/cfg.canvas.w}
-function scale(){thumb.style.transform=`scale(${k()})`}
+function scale(){const W=stage.clientWidth,H=stage.clientHeight;view.x=Math.max(W-W*view.z,Math.min(0,view.x));view.y=Math.max(H-H*view.z,Math.min(0,view.y));thumb.style.transform=`translate(${view.x}px,${view.y}px) scale(${k()*view.z})`}
 addEventListener('resize',()=>{scale();placeSel()});
 
 /* ---------- 選取、拖移、縮放 ---------- */
@@ -292,7 +311,7 @@ function toStage(l,u,v){const p=matOf(l).transformPoint({x:u-l.w/2,y:v-l.h/2});r
 function toLayer(l,x,y){const p=matOf(l).inverse().transformPoint({x:x-l.x-l.w/2,y:y-l.y-l.h/2});return[p.x+l.w/2,p.y+l.h/2]}
 /* 改完形狀後，讓圖層裡的 u,v（0–1）留在原來的畫面位置 */
 function hold(l,o,u,v){const a=toStage(o,o.w*u,o.h*v),b=toStage(l,l.w*u,l.h*v);l.x=Math.round((l.x+a[0]-b[0])*10)/10;l.y=Math.round((l.y+a[1]-b[1])*10)/10}
-function placeSel(){const l=cfg.layers[cur];if(!l){sel.style.display='none';$('pos').textContent='';return}
+function placeSel(){const l=cfg.layers[cur];if(!l||brush){sel.style.display='none';$('pos').textContent='';return}
   const s=k(),W=stage.clientWidth,H=stage.clientHeight,at=(u,v)=>toStage(l,u,v).map(n=>n*s),C=[[0,0],[l.w,0],[l.w,l.h],[0,l.h]].map(p=>at(...p));sel.style.display='block';sel.querySelector('polygon').setAttribute('points',C.map(p=>p.map(n=>n.toFixed(1)).join()).join(' '));
   const put=(id,p,on=true)=>{const e=$(id);e.style.display=on&&!l.lock?'grid':'none';if(on)Object.assign(e.style,{left:Math.max(12,Math.min(W-12,p[0]))+'px',top:Math.max(12,Math.min(H-12,p[1]))+'px'})};
   const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],T=mid(C[0],C[1]),B=mid(C[2],C[3]),L=Math.hypot(T[0]-B[0],T[1]-B[1])||1,out=(p,q)=>[p[0]+(p[0]-q[0])/L*32,p[1]+(p[1]-q[1])/L*32],up=out(T,B),bad=p=>p[0]<12||p[0]>W-12||p[1]<12||p[1]>H-12;
@@ -310,13 +329,16 @@ const near=(v,to,d)=>Math.abs(v-to)<=d?to:v,mid2=(v,a,z)=>Math.max(a,Math.min(z,
 let drag=null,frame=0;const redrawSoon=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;build()})};
 /* 觸控：兩指縮放旋轉「本來選著的那層」，小小的對話框也捏得到，不用剛好按在上面 */
 const fingers=new Map();let before=null;
+/* 手機偶爾沒回報「手指離開」，舊手指會留著，一指拖就被當成兩指。第一根手指按下、或手指全離開時都清乾淨 */
+stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary&&fingers.size){fingers.clear();dragEnd()}},true);
+for(const t of ['touchend','touchcancel'])addEventListener(t,e=>{if(!e.touches.length)setTimeout(()=>{if(fingers.size){fingers.clear();dragEnd()}},0)},{passive:true});
 const spread=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,a:Math.atan2(b[1]-a[1],b[0]-a[0]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
 const point=e=>{const r=stage.getBoundingClientRect(),s=k();return[(e.clientX-r.left)/s,(e.clientY-r.top)/s]};
 let emptyTap=null;
 function pinchStart(){emptyTap=null;const m=drag;if(m&&m.mode!=='move')return;if(m)Object.assign(cfg.layers[cur],{x:m.o.x,y:m.o.y}),moveEl(cfg.layers[cur],cur);
-  const i=before!=null&&before>=0&&!cfg.layers[before]?.lock?before:cur;if(i<0||!cfg.layers[i])return;if(!m)push();if(i!==cur)select(i);drag={mode:'pinch',o:clone(cfg.layers[i]),s:spread()}}
-function pinchMove(){const l=cfg.layers[cur],o=drag.o,q=spread(),text=o.type==='text',f=mid2(q.d/drag.s.d,(text?12:30)/(text?o.size:o.w),(text?600:6000)/(text?o.size:o.w));scaleLayer(l,o,f);
-  let a=(q.a-drag.s.a)*180/Math.PI;a=((a+180)%360+360)%360-180;/* 小於 6 度當成沒有要轉 */a=Math.abs(a)<6?0:a-Math.sign(a)*6;const z=((o.rotate||0)+a+540)%360-180;if(a)l.rotate=Math.round(near(z,0,2)*10)/10;else if(o.rotate)l.rotate=o.rotate;else delete l.rotate;
+  const i=before!=null&&before>=0&&!cfg.layers[before]?.lock?before:cur;if(i<0||!cfg.layers[i])return;if(!m)push();if(i!==cur)select(i);drag={mode:'pinch',o:clone(cfg.layers[i]),s:spread(),far:0,turned:0}}
+function pinchMove(){const l=cfg.layers[cur],o=drag.o,q=spread(),s=k(),text=o.type==='text';let gap=q.d-drag.s.d;/* 兩指距離變化不到 22px＝只是移動，不放大縮小 */if(!drag.far&&Math.abs(gap)*s>22)drag.far=Math.sign(gap)*22/s;gap=drag.far?gap-drag.far:0;const f=mid2((drag.s.d+gap)/drag.s.d,(text?12:30)/(text?o.size:o.w),(text?600:6000)/(text?o.size:o.w));scaleLayer(l,o,f);
+  let a=(q.a-drag.s.a)*180/Math.PI;a=((a+180)%360+360)%360-180;/* 轉超過 14 度、手指也真的繞了一段，才算要轉 */if(!drag.turned&&Math.abs(a)>14&&Math.abs(a)*Math.PI/180*Math.min(q.d,drag.s.d)*s/2>12)drag.turned=Math.sign(a)*14;a=drag.turned?a-drag.turned:0;const z=((o.rotate||0)+a+540)%360-180;if(a)l.rotate=Math.round(near(z,0,2)*10)/10;else if(o.rotate)l.rotate=o.rotate;else delete l.rotate;
   l.x=o.x;l.y=o.y;hold(l,o,.5,.5);l.x=Math.round(l.x+q.x-drag.s.x);l.y=Math.round(l.y+q.y-drag.s.y);if(text)redrawSoon();else moveEl(l,cur);placeSel()}
 stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){if(fingers.size>1)return;fingers.set(e.pointerId,point(e));if(fingers.size===2){pinchStart();try{stage.setPointerCapture(e.pointerId)}catch(x){}return}before=cur}const r=stage.getBoundingClientRect(),s=k(),px=(e.clientX-r.left)/s,py=(e.clientY-r.top)/s,h=e.target.closest?.('#sel i')?.id;
   if(HANDLES.includes(h)&&cur>=0){push();const o=clone(cfg.layers[cur]);drag={mode:h,sx:px,sy:py,o,p:toLayer(o,px,py),a:Math.atan2(py-o.y-o.h/2,px-o.x-o.w/2)};if(h==='tip'){const t=CORE.tailOf(o.box,o.w,o.h);drag.t=[t.x/100*o.w-drag.p[0],t.y/100*o.h-drag.p[1]]}stage.setPointerCapture(e.pointerId);return}
@@ -346,7 +368,7 @@ $('undo').onclick=undo;
 /* ---------- 圖層清單與調整欄 ---------- */
 const PHONE=matchMedia('(max-width:700px)');PHONE.onchange=()=>{scale();inspector();placeSel()};
 const TABS=[['adj','調整'],['tpl','模板'],['mat','素材'],['fx','效果'],['lay','圖層'],['more','更多']];
-function tab(t){document.body.dataset.tab=t;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(PHONE.matches&&scrollY>$('dock').offsetTop)scrollTo(0,document.querySelector('main').offsetTop)}
+function tab(t){document.body.dataset.tab=t;if(t!=='adj'&&pane==='erase'){pane='base';inspector()}[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(PHONE.matches&&scrollY>$('dock').offsetTop)scrollTo(0,document.querySelector('main').offsetTop)}
 TABS.forEach(([t,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.t=t;b.onclick=()=>tab(t);$('tabs').append(b)});tab('tpl');
 $('msg').onclick=()=>$('msg').classList.toggle('all');
 /* 手機點畫面或名字就是要調它；在素材、效果頁時留在原頁，才能「先點字再按效果」 */
@@ -382,12 +404,32 @@ function txt(v,on,area){const i=document.createElement(area?'textarea':'input');
 function sliders(l){const row=(name,min,max,step,get,set,unit)=>{const d=document.createElement('label'),t=document.createElement('span'),i=document.createElement('input'),o=document.createElement('output');d.className='sl';t.textContent=name;Object.assign(i,{type:'range',min,max,step});i.value=get();const show=()=>{o.textContent=Math.round(get()*10)/10+unit};show();let from=null;
     i.oninput=()=>{if(!from){push();from=clone(l)}set(+i.value,from);hold(l,from,.5,.5);show();placeSel();if(l.type==='text')redrawSoon();else moveEl(l,cur)};i.onchange=()=>{if(!from)return;from=null;keep();inspector();build()};d.append(t,i,o);return d};
   const text=l.type==='text',z=()=>({x:1,y:1,...l.stretch}),size=()=>text?l.size:l.w,max=text?Math.max(260,l.size):Math.max(1600,l.w);
-  return[row('大小',text?12:30,max,1,size,(v,o)=>scaleLayer(l,o,v/(text?o.size:o.w)),''),row('旋轉',-180,180,1,()=>l.rotate||0,v=>l.rotate=near(v,0,2),'°'),
+  return[...(hasPad(l)?[pads(row,l,'左右內距','x'),pads(row,l,'上下內距','y')]:[]),row('大小',text?12:30,max,1,size,(v,o)=>scaleLayer(l,o,v/(text?o.size:o.w)),''),row('旋轉',-180,180,1,()=>l.rotate||0,v=>l.rotate=near(v,0,2),'°'),
     row('拉寬',30,250,1,()=>z().x*100,v=>l.stretch={...z(),x:near(v,100,3)/100},'%'),row('拉高',30,250,1,()=>z().y*100,v=>l.stretch={...z(),y:near(v,100,3)/100},'%'),
     row('拉斜',-45,45,1,()=>l.skew?.x||0,v=>l.skew={y:0,...l.skew,x:near(v,0,2)},'°')]}
+const pads=(row,l,name,ax)=>{let now=null;return row(name,0,120,1,()=>now??padGet(l,ax),(v,o)=>{now=v;padSet(l,o,ax,v)},'')}
+/* 底色塊／對話框的內距：改的是框的寬高，字不動；尖角留在原來的地方 */
+const hasPad=l=>l.type==='text'&&!!l.box&&!isDots(l);
+const padBase=l=>{const b=l.box.shape==='bubble'?0:l.box.border?.width||0;return{x:(l.strokes||[]).reduce((a,q)=>a+q.width,l.fat||0)+8+b,y:b}};
+function padGeo(l){const tx=thumb.querySelector(`[data-i="${cfg.layers.indexOf(l)}"] .tx`);return tx&&tx.offsetWidth?{w:tx.offsetWidth,h:tx.offsetHeight,s:parseFloat(tx.style.fontSize)||l.size}:null}
+const padGet=(l,ax)=>{const g=padGeo(l),b=padBase(l);return g?Math.max(0,Math.round(ax==='x'?(l.w-g.w)/2-b.x:(l.h-g.h)/2-b.y)):0};
+const padMemo=new WeakMap();
+function padSet(l,o,ax,v){let g=padMemo.get(o);if(!g){g=padGeo(l);if(!g)return;padMemo.set(o,g)}if(!isFinite(v))return;const b=padBase(o),D=ax==='x'?'w':'h',n=Math.ceil(g[D]+2*(mid2(v,0,400)+b[ax]))+(ax==='x'?1:0);
+  if(g.s<o.size-.01){l.size=Math.floor(g.s*100)/100;if(o.letterSpacing)l.letterSpacing=o.letterSpacing*g.s/o.size}
+  if(o.box.shape==='bubble'){const t=CORE.tailOf(o.box,o.w,o.h);l.box.tail={...t,...l.box.tail,[ax]:mid2(Math.round((((t[ax]/100-.5)*o[D])/n+.5)*100),-400,500)}}l[D]=n;hold(l,o,.5,.5)}
 function shapeField(l){const lim=(v,a,z)=>Math.max(a,Math.min(z,v||0)),q={x:0,y:0,...l.skew},z={x:1,y:1,...l.stretch},b=btn('還原形狀',()=>{push();delete l.rotate;delete l.skew;delete l.stretch;changed('「'+l.id+'」轉回正的，也不變形了')});b.style.cssText='grid-column:span 2;white-space:nowrap';
   return field('旋轉變形',grp('two',num(l.rotate||0,v=>l.rotate=lim(v,-360,360)),num(q.x,v=>{q.x=lim(v,-60,60);l.skew=q}),num(q.y,v=>{q.y=lim(v,-60,60);l.skew=q}),num(z.x*100,v=>{z.x=lim(v,10,800)/100;l.stretch=z}),num(z.y*100,v=>{z.y=lim(v,10,800)/100;l.stretch=z}),b),'旋轉、左右斜、上下斜、拉寬%、拉高%。畫面上的白色把手也可以直接拖')}
-function col(v,on){const i=document.createElement('input');i.type='color';i.value=(v&&/^#[0-9a-f]{6}$/i.test(v))?v:'#000000';i.onfocus=()=>push();i.oninput=()=>{on(i.value);live()};return i}
+/* 頻道 CI 色（縮圖規範的色票）：點色塊就展開，一點就換；要別的顏色再按「自訂」 */
+const CI=[['深咖啡','#2A1F17'],['奶油白','#FFF6E3'],['金黃','#F2B632'],['亮金','#FFCC33'],['紅橘','#E0453A'],['青綠','#1FA59A'],['藍','#3F8FB7']];
+function ciPal(v,on){const d=document.createElement('div'),i=document.createElement('input'),w=document.createElement('label'),t=document.createElement('span');let now=v,armed=true;d.className='ci';d.setAttribute('role','group');d.setAttribute('aria-label','頻道 CI 色');
+  const mark=()=>{let hit=false;d.querySelectorAll('button').forEach(b=>{const k=b.dataset.c.toLowerCase()===now.toLowerCase();hit=hit||k;b.classList.toggle('on',k);b.setAttribute('aria-pressed',k)});w.classList.toggle('on',!hit);w.style.setProperty('--c',hit?'transparent':now)};
+  CI.forEach(([n,c])=>{const b=document.createElement('button');b.type='button';b.dataset.c=c;b.title=n+' '+c;b.setAttribute('aria-label',n);b.style.setProperty('--c',c);b.onclick=()=>{push();now=i.value=c.toLowerCase();on(c);mark();live()};d.append(b)});
+  i.type='color';i.value=v;i.setAttribute('aria-label','自訂顏色');i.onfocus=()=>{armed=true};i.oninput=()=>{if(armed){push();armed=false}now=i.value;on(now);mark();live()};i.onchange=()=>{armed=true};
+  w.className='any';t.textContent='自訂';w.append(t,i);d.append(w);mark();return d}
+function col(v,on,open){const now=(v&&/^#[0-9a-f]{6}$/i.test(v))?v:'#000000';if(open)return ciPal(now,on);
+  const b=document.createElement('button');let cur=now;b.type='button';b.className='colb';b.style.setProperty('--c',cur);b.setAttribute('aria-label','選顏色');b.setAttribute('aria-expanded','false');
+  b.onclick=()=>{const row=b.closest('.row'),was=b.getAttribute('aria-expanded')==='true';$('insp').querySelectorAll('.ci.pop').forEach(x=>x.remove());$('insp').querySelectorAll('.colb').forEach(x=>x.setAttribute('aria-expanded','false'));if(was)return;
+    const p=ciPal(cur,c=>{cur=c;b.style.setProperty('--c',c);on(c)});p.classList.add('pop');b.setAttribute('aria-expanded','true');row.children[1].after(p)};return b}
 function pick(opts,v,on){const s=document.createElement('select');opts.forEach(([val,t])=>{const o=document.createElement('option');o.value=val;o.textContent=t;if(String(v)===String(val))o.selected=true;s.append(o)});s.onchange=()=>{push();on(s.value);live()};return s}
 function grp(cls,...els){const d=document.createElement('div');d.className=cls;d.append(...els);return d}
 /* 顏色選擇器沒有透明度，換色時保留原本的透明度 */
@@ -401,35 +443,37 @@ function shadeField(lab,o){const h=o.shadow||{color:'rgba(0,0,0,0.5)',x:0,y:0,bl
 /* 昭源圓體只有四種粗細，選單只列真的有差的 */
 const WNAME={soft:[[400,'一般'],[500,'中等'],[700,'粗'],[900,'特粗']],any:[[300,'細'],[400,'一般'],[500,'中等'],[700,'粗'],[900,'特粗']]};
 const nearW=l=>{const w=l.weight||900;if(l.font==='soft')return w<450?400:w<600?500:w<850?700:900;return WNAME.any.reduce((a,b)=>Math.abs(b[0]-w)<Math.abs(a[0]-w)?b:a)[0]};
-function inspector(){const box=$('insp');box.textContent='';const l=cfg.layers[cur];if(!l){$('ih').textContent='選一個圖層來調（點畫面或清單）';return}
+function inspector(){const box=$('insp');box.textContent='';const l=cfg.layers[cur];brushSync(l);if(!l){$('ih').textContent='選一個圖層來調（點畫面或清單）';return}if(!panesOf(l).some(([p])=>p===pane))pane='base';
   $('ih').textContent='調整：'+l.id;
-  if(l.type==='text')box.append(field('文字',txt(l.text,v=>{l.text=v;easeCJK(l)},true),'換行就是分兩行。'));
+  if(panesOf(l).length>1)box.append(paneTabs(l));if(pane==='bend'){box.append(...bendPane(l));return}if(pane==='each'){box.append(...eachPane(l));return}
+  if(l.type==='text')box.append(field('文字',txt(l.text,v=>{moveSizes(l,v);l.text=v;easeCJK(l)},true),'換行就是分兩行。'),field('字色',col(l.fill,v=>l.fill=v,true)));
+  if(l.type==='image'){if(pane==='tone'){box.append(...tonePane(l));return}if(pane==='erase'){box.append(...erasePane(l));return}}
   if(PHONE.matches)box.append(...sliders(l));
   box.append(field('位置',grp('two',num(l.x,v=>l.x=v),num(l.y,v=>l.y=v),num(l.w,v=>l.w=v),num(l.h,v=>l.h=v)),'x、y、寬、高（px）。換標題框不動。'));
   if(l.type==='image'){
-    const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;push();const u=await imgData(fl);const im=await loadI(u);l.src=u;l.file=fl.name;l.h=Math.round(l.w*im.naturalHeight/im.naturalWidth);live();inspector();msg('已換成 '+fl.name+'，圖會跟設定一起存')};
+    const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;push();const u=await imgData(fl);const im=await loadI(u);l.src=u;l.file=fl.name;delete l.erase;l.h=Math.round(l.w*im.naturalHeight/im.naturalWidth);live();inspector();msg('已換成 '+fl.name+'，圖會跟設定一起存')};
     box.append(field('換圖',f,'寬不變，高照新圖比例。'));
     box.append(field('不透明%',num((l.opacity??1)*100,v=>l.opacity=Math.max(0,Math.min(100,v))/100)));
     box.append(shapeField(l));
-    const ol=l.outline||{color:'#FBECD2',width:0},setO=()=>{if(ol.width)l.outline=ol;else delete l.outline};
+    const ol=l.outline||{color:'#FFF6E3',width:0},setO=()=>{if(ol.width)l.outline=ol;else delete l.outline};
     box.append(field('輪廓線',grp('two',col(ol.color,v=>{ol.color=v;setO()}),num(ol.width,v=>{ol.width=Math.max(0,Math.min(40,v||0));setO()})),'沿去背邊緣：顏色、粗細（0＝不加）'),shadeField('陰影',l));
   }else{
     box.append(field('字型',pick(Object.keys(FONTS).map(x=>[x,FNAME[x]]),l.font||'title',v=>{l.font=v;inspector()})));
     box.append(field('大小',grp('two',num(l.size,v=>l.size=v),num(l.letterSpacing||0,v=>l.letterSpacing=v),num(l.lineHeight||1.1,v=>l.lineHeight=v,.05)),'字級、字距、行高'));
     box.append(field('字的粗細',grp('two',pick(WNAME[l.font==='soft'?'soft':'any'],nearW(l),v=>l.weight=+v),num(l.fat||0,v=>{l.fat=Math.max(0,Math.min(30,v||0))})),'字型粗細、再加胖（px，0＝不加）'));
     box.append(field('對齊',grp('two',pick([['left','靠左'],['center','置中'],['right','靠右']],l.align||'left',v=>l.align=v),pick([['true','太長自動縮'],['false','固定字級']],!!l.fit,v=>l.fit=v==='true'))));
-    box.append(field('字色',col(l.fill,v=>l.fill=v)));
     const ho=l.hot||{text:'',color:'#E0453A',scale:1.2},setH=()=>{l.hot=ho};
     box.append(field('重點字',grp('two',txt(ho.text,v=>{ho.text=v;setH()}),col(ho.color,v=>{ho.color=v;setH()}),num(ho.scale,v=>{ho.scale=Math.max(.3,Math.min(2.5,v||1));setH()},.05),num(ho.edge||1,v=>{ho.edge=Math.max(.2,Math.min(2,v||1));setH()},.1)),'要跳出來的字、顏色、大小倍率、字邊粗細倍率'));
-    if(l.line){const q=l.line,e=q.edge||{color:'#2C1001',width:0},lim=(v,a,z)=>Math.max(a,Math.min(z,v||0));
+    if(l.line){const q=l.line,e=q.edge||{color:'#2A1F17',width:0},lim=(v,a,z)=>Math.max(a,Math.min(z,v||0));
       box.append(field('字下弧線',grp('two',pick(LINES,q.style,v=>q.style=v),col(q.color,v=>q.color=v),num(q.width,v=>q.width=lim(v,2,80)),num(q.curve,v=>q.curve=lim(v,-120,120)),num(q.dy||0,v=>q.dy=lim(v,-200,200)),col(e.color,v=>{e.color=v;q.edge=e}),num(e.width,v=>{e.width=lim(v,0,30);q.edge=e})),'樣式、顏色、粗細、彎度（負的往下彎）、上下位置；最後兩格是外框色和粗細，平常留 0'))}
-    if(l.ticks){const t=l.ticks,e=t.edge||{color:'#2C1001',width:0},lim=(v,a,z)=>Math.max(a,Math.min(z,v||0));
+    if(l.ticks){const t=l.ticks,e=t.edge||{color:'#2A1F17',width:0},lim=(v,a,z)=>Math.max(a,Math.min(z,v||0));
       box.append(field('兩旁撇線',grp('two',col(t.color,v=>t.color=v),num(t.width,v=>t.width=lim(v,1,60)),num(t.length,v=>t.length=lim(v,5,300)),num(t.angle,v=>{t.angle=lim(v,-90,90);delete t.angle2}),num(t.gap,v=>t.gap=lim(v,-200,400)),col(e.color,v=>{e.color=v;t.edge=e}),num(e.width,v=>{e.width=lim(v,0,30);t.edge=e})),'顏色、粗細、長短%、斜度、離字多遠、外框色、外框粗細'))}
-    const s1=l.strokes?.[0]||{color:'#2A1F17',width:0},s2=l.strokes?.[1]||{color:'#3F8FB7',width:0},s3=l.strokes?.[2]||{color:'#FFFFFF',width:0},setS=()=>{l.strokes=[s1,s2,s3].filter(x=>x.width>0)};
+    const s1=l.strokes?.[0]||{color:'#2A1F17',width:0},s2=l.strokes?.[1]||{color:'#3F8FB7',width:0},s3=l.strokes?.[2]||{color:'#FFF6E3',width:0},setS=()=>{l.strokes=[s1,s2,s3].filter(x=>x.width>0)};
     box.append(field('描邊',grp('two',col(s1.color,v=>{s1.color=v;setS()}),num(s1.width,v=>{s1.width=v;setS()}),col(s2.color,v=>{s2.color=v;setS()}),num(s2.width,v=>{s2.width=v;setS()}),col(s3.color,v=>{s3.color=v;setS()}),num(s3.width,v=>{s3.width=v;setS()})),'由內到外三圈：色、粗細（0＝不加）。第一圈跟字同色＝字變胖'));
     box.append(shadeField('字的陰影',l),shapeField(l));
-    if(l.box){const b=l.box,bd=b.border||{color:'#2C1001',width:0},setB=()=>{b.border=bd},lim=(v,a,z)=>Math.max(a,Math.min(z,v||0));
+    if(l.box){const b=l.box,bd=b.border||{color:'#2A1F17',width:0},setB=()=>{b.border=bd},lim=(v,a,z)=>Math.max(a,Math.min(z,v||0));
       box.append(field('底色塊',grp('two',pick(BOXES,b.shape||'round',v=>{b.shape=v}),num(b.radius||0,v=>b.radius=lim(v,0,500))),'形狀、圓角'));
+      if(hasPad(l)&&!PHONE.matches){box.append(field('框的內距',grp('two',num(padGet(l,'x'),v=>padSet(l,clone(l),'x',v)),num(padGet(l,'y'),v=>padSet(l,clone(l),'y',v))),'左右、上下：字到框邊留多少。字的大小不變'))}
       if(isDots(l))box.append(field('圓圈',grp('two',num(b.dot??140,v=>b.dot=lim(v,80,300)),num(b.gap??8,v=>b.gap=lim(v,-60,200))),'大小、間距（字級的百分比，間距負的會疊在一起）'));
       if(b.shape==='bubble'){const t=CORE.tailOf(b,l.w,l.h),set=()=>{b.tail=t};box.append(field('尖角位置',grp('two',num(t.x,v=>{t.x=lim(v,-400,500);set()}),num(t.y,v=>{t.y=lim(v,-400,500);set()})),'左右、上下（框的百分比，左上角是 0、右下角是 100）'))}
       box.append(field('底色塊顏色',grp('two',col(b.color,v=>b.color=v),col(bd.color,v=>{bd.color=v;setB()}),num(bd.width,v=>{bd.width=lim(v,0,80);setB()})),'底色、線色、線粗'));
@@ -440,6 +484,89 @@ function inspector(){const box=$('insp');box.textContent='';const l=cfg.layers[c
   const del=document.createElement('button');del.textContent='刪除這層';del.onclick=()=>{push();removeLayer(cur);live();list()};
   box.append(grp('three',r,dup,del));
 }
+/* ---------- 簡單修圖：調色、橡皮擦。原圖不動，只多記 tone 和 erase，要顯示和輸出時才算成一張圖 ---------- */
+const TONES=[['bright','亮度',-100],['contrast','對比',-100],['vivid','鮮豔',-100],['warm','冷暖',-100],['blur','模糊',0]];
+const toneOn=t=>!!t&&TONES.some(([n])=>t[n]),edited=l=>l.type==='image'&&(toneOn(l.tone)||!!l.erase?.length);
+const newCv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const picJobs=new Map();function picOf(src){let p=picJobs.get(src);if(!p){p=toData(srcOf(src)).then(async u=>{const im=await loadI(u);return{im,w:im.naturalWidth||cfg.canvas.w,h:im.naturalHeight||cfg.canvas.h,jpg:/^data:image\/jpe?g/i.test(u)}});picJobs.set(src,p);p.catch(()=>picJobs.delete(src));if(picJobs.size>8)picJobs.delete(picJobs.keys().next().value)}return p}
+async function rawPic(src,max){const p=await picOf(src),z=Math.min(1,max/Math.max(p.w,p.h)),c=newCv(Math.max(1,Math.round(p.w*z)),Math.max(1,Math.round(p.h*z)));c.getContext('2d',{willReadFrequently:true}).drawImage(p.im,0,0,c.width,c.height);return c}
+function tint(c,t){if(toneOn(t)){const g=c.getContext('2d',{willReadFrequently:true}),d=g.getImageData(0,0,c.width,c.height);CORE.tone(d.data,c.width,c.height,t);g.putImageData(d,0,0)}return c}
+/* 一筆：r 和座標都是圖寬、圖高的萬分之幾，圖放大縮小、旋轉都跟得上；邊緣稍微柔一點 */
+function drawStroke(g,q){const W=g.canvas.width,H=g.canvas.height,d=q.d;g.save();g.globalCompositeOperation=q.back?'destination-out':'source-over';g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(d[0]/1e4*W,d[1]/1e4*H);if(d.length<4)g.lineTo(d[0]/1e4*W+.01,d[1]/1e4*H);for(let i=2;i<d.length;i+=2)g.lineTo(d[i]/1e4*W,d[i+1]/1e4*H);
+  for(const[f,a]of[[1.15,.3],[1,.5],[.85,1]]){g.globalAlpha=a;g.lineWidth=Math.max(1,2*q.r/1e4*W*f);g.stroke()}g.restore()}
+function maskOf(erase,w,h){const m=newCv(w,h),g=m.getContext('2d');(erase||[]).forEach(q=>drawStroke(g,q));return m}
+function cutOut(c,m){const g=c.getContext('2d');g.save();g.globalCompositeOperation='destination-out';g.drawImage(m,0,0,c.width,c.height);g.restore();return c}
+/* 算好的圖記著，沒改就不重算 */
+let baked=[];const lastPic={};
+const same=(b,l)=>b.src===l.src&&b.t===JSON.stringify(l.tone||0)&&b.e===JSON.stringify(l.erase||0);
+function bake(l){const old=baked.find(b=>same(b,l));if(old)return old.p;const src=l.src,tone=l.tone&&clone(l.tone),erase=l.erase&&clone(l.erase),b={src,t:JSON.stringify(tone||0),e:JSON.stringify(erase||0)};
+  b.p=(async()=>{const c=tint(await rawPic(src,2560),tone);if(erase?.length)cutOut(c,maskOf(erase,c.width,c.height));const u=(await picOf(src)).jpg&&!erase?.length?c.toDataURL('image/jpeg',.95):c.toDataURL('image/png');if(u.length<100)throw new Error('圖太大');return b.url=u})();
+  b.p.catch(()=>{baked=baked.filter(x=>x!==b)});baked.unshift(b);baked.length=Math.min(baked.length,Math.max(6,cfg.layers.filter(edited).length+3));return b.p}
+function showPic(im,l){if(!edited(l)){im.src=srcOf(l.src);return}const b=baked.find(q=>same(q,l));if(b?.url){im.src=b.url;lastPic[l.id]=b;return}
+  im.src=lastPic[l.id]?.src===l.src?lastPic[l.id].url:srcOf(l.src);bake(l).then(()=>{const q=baked.find(x=>same(x,l));if(q?.url&&im.isConnected){im.src=q.url;lastPic[l.id]=q}}).catch(e=>msg('這張圖沒辦法調色：'+(e?.message||'')))}
+const boxOf=l=>thumb.querySelector(`[data-i="${cfg.layers.indexOf(l)}"]`);
+/* 拉的時候先用小圖即時算，放手才算完整的 */
+function standIn(l,w,h){const d=boxOf(l),im=d?.querySelector('img');let c=d?.querySelector('canvas');if(!c&&im){c=newCv(w,h);c.style.cssText=im.style.cssText;im.replaceWith(c)}return c}
+let toneTurn=0,toneBusy=false,toneMore=false;
+function toneSoon(l){if(toneBusy){toneMore=true;return}toneBusy=true;toneMore=false;const turn=toneTurn;requestAnimationFrame(async()=>{try{const b=await rawPic(l.src,800);if(turn!==toneTurn)return;tint(b,l.tone);if(l.erase?.length)cutOut(b,maskOf(l.erase,b.width,b.height));const c=standIn(l,b.width,b.height);if(c){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height)}}catch(e){}finally{toneBusy=false;if(toneMore&&turn===toneTurn)toneSoon(l)}})}
+const panesOf=l=>l.type==='image'?[['base','大小位置'],['tone','調色'],['erase','橡皮擦']]:isDots(l)?[['base','大小位置']]:[['base','大小位置'],['bend','彎曲'],['each','每個字']];
+/* 字的彎曲和每個字的大小：只記在 bend，字還是真的字 */
+let charAt=0;
+const letterList=l=>CORE.letters(String(l.text||'').replace(/\n/g,''));
+function setBend(l,o){const b={...l.bend,...o};for(const k of['arc','grow'])if(!b[k])delete b[k];if(b.sizes){b.sizes=b.sizes.map(v=>v||100);while(b.sizes.length&&b.sizes[b.sizes.length-1]===100)b.sizes.pop();if(!b.sizes.length)delete b.sizes}if(Object.keys(b).length)l.bend=b;else delete l.bend}
+/* 改字時，沒改到的字留住自己的大小 */
+function moveSizes(l,to){const z=l.bend?.sizes;if(!z)return;const A=letterList(l),B=letterList({text:to}),n=A.length,m=B.length;if(n>200||m>200)return;const D=Array.from({length:n+1},()=>new Uint8Array(m+1));for(let i=n-1;i>=0;i--)for(let k=m-1;k>=0;k--)D[i][k]=A[i]===B[k]?D[i+1][k+1]+1:Math.max(D[i+1][k],D[i][k+1]);
+  const out=B.map((c,k)=>n===m?z[k]:100);for(let i=0,k=0;i<n&&k<m;)if(A[i]===B[k])out[k++]=z[i++];else if(D[i+1][k]>=D[i][k+1])i++;else k++;setBend(l,{sizes:out})}
+function slideText(l,name,min,max,get,set){let on=false;return bar(name,min,max,get,v=>{if(!on){push();on=true}set(v);redrawSoon()},()=>{on=false;keep();build()})}
+function bendPane(l){return[slideText(l,'弧度',-100,100,()=>l.bend?.arc||0,v=>setBend(l,{arc:near(v,0,3)})),slideText(l,'遠近感',-100,100,()=>l.bend?.grow||0,v=>setBend(l,{grow:near(v,0,3)})),
+  note('弧度往右拉是往上拱，往左拉是往下彎。遠近感往右拉是右邊大，往左拉是左邊大'),btn('還原彎曲',()=>{if(!l.bend?.arc&&!l.bend?.grow){msg('這行字沒有彎過');return}push();setBend(l,{arc:0,grow:0});keep();build();inspector();msg('「'+l.id+'」拉直了')})]}
+const note=t=>{const e=document.createElement('small');e.textContent=t;e.style.cssText='display:block;margin:2px 0 8px';return e};
+function eachPane(l){const L=letterList(l),size=i=>l.bend?.sizes?.[i]??100;if(!L[charAt]?.trim())charAt=Math.max(0,L.findIndex(c=>c.trim()));
+  const pickRow=grp('letters',...L.map((ch,i)=>{if(!ch.trim())return'';const b=btn(ch,()=>{charAt=i;inspector()});b.setAttribute('aria-pressed',i===charAt);if(i===charAt)b.className='on';return b}).filter(Boolean));
+  return[pickRow,slideText(l,'這個字',30,250,()=>size(charAt),v=>{const z=L.map((c,i)=>size(i));z[charAt]=near(v,100,3);setBend(l,{sizes:z})}),
+    grp('half',btn('大小錯落',()=>{push();const old=(l.bend?.sizes||[]).join();let z,n=0;do{let up=Math.random()<.5;z=L.map(c=>{if(!c.trim())return 100;up=!up;return Math.round(up?108+Math.random()*20:78+Math.random()*16)})}while(z.join()===old&&n++<5);setBend(l,{sizes:z});keep();build();inspector();msg('大小錯開了，再按一次換一種')}),
+      btn('還原大小',()=>{if(!l.bend?.sizes){msg('每個字本來就一樣大');return}push();setBend(l,{sizes:[]});keep();build();inspector();msg('每個字都一樣大了')}))]}
+function paneTabs(l){return grp('seg',...panesOf(l).map(([p,t])=>{const b=btn(t,()=>{pane=p;inspector()});if(p===pane)b.className='on';b.setAttribute('aria-pressed',p===pane);return b}))}
+function bar(name,min,max,get,on,done){const d=document.createElement('label'),t=document.createElement('span'),i=document.createElement('input'),o=document.createElement('output');d.className='sl';t.textContent=name;Object.assign(i,{type:'range',min,max,step:1});i.value=get();o.textContent=get();i.oninput=()=>{on(+i.value);o.textContent=get()};i.onchange=()=>done?.();d.append(t,i,o);return d}
+function tonePane(l){let armed=true;const done=()=>{armed=true;toneTurn++;keep();const end=()=>{if(armed)build()};edited(l)?bake(l).then(end,end):end()};
+  const rows=TONES.map(([n,t,min])=>bar(t,min,100,()=>l.tone?.[n]||0,v=>{if(armed){push();armed=false}const z={...l.tone,[n]:min<0?near(v,0,3):v};if(!z[n])delete z[n];if(Object.keys(z).length)l.tone=z;else delete l.tone;toneSoon(l)},done));
+  return[...rows,btn('還原調色',()=>{if(!l.tone){msg('這張圖沒有調過色');return}push();delete l.tone;toneTurn++;keep();build();inspector();msg('「'+l.id+'」回到原本的顏色了')})]}
+
+/* 橡皮擦：上面的圖層先藏起來，放大到這張圖。一指塗，兩指放大、移動 */
+let brushSize=26,brushBack=false;
+function erasePane(l){const mode=(b,t)=>{const x=btn(t,()=>{brushBack=b;inspector()});if(brushBack===b)x.className='on';return x};
+  const seg=grp('seg',mode(false,'擦掉'),mode(true,'補回'),btn('擦好了',()=>{pane='base';inspector();msg('擦好了，其他圖層回來了')}));
+  return[seg,bar('筆刷大小',4,100,()=>brushSize,v=>{brushSize=v;ringAt(stage.clientWidth/2,stage.clientHeight/2)},()=>ringAt()),bar('放大看',100,800,()=>Math.round(view.z*100),v=>zoomTo(v/100,stage.clientWidth/2,stage.clientHeight/2)),
+    btn('全部補回來',()=>{if(!l.erase?.length){msg('這張圖還沒擦過');return}push();delete l.erase;keep();build();msg('擦掉的都補回來了')})]}
+function ringAt(x,y){const r=$('ring');if(x==null){r.style.display='none';return}Object.assign(r.style,{display:'block',left:x+'px',top:y+'px',width:brushSize+'px',height:brushSize+'px'})}
+function zoomTo(z,x,y){z=mid2(z,1,8);const f=z/view.z;view={z,x:x-(x-view.x)*f,y:y-(y-view.y)*f};scale()}
+const brushLayer=()=>brush&&cfg.layers.find(l=>l.id===brush.id&&l.type==='image');
+function brushSync(l){if(pane==='erase'&&(brush?brush.id!==l?.id:l?.type!=='image'))pane='base';if(pane==='erase'&&l?.type==='image'){if(!brush)brushOn(l)}else if(brush)brushOff()}
+const lookOf=l=>l.src+JSON.stringify(l.tone||0);
+async function brushBase(l){const b=brush,look=b.look;try{const c=tint(await rawPic(l.src,1400),l.tone);if(brush!==b||b.look!==look)return;b.base=c;build()}catch(e){msg('這張圖打不開：'+(e?.message||''))}}
+function brushOn(l){brush={id:l.id,look:lookOf(l)};stage.classList.add('brush');
+  const s=k(),C=[[0,0],[l.w,0],[l.w,l.h],[0,l.h]].map(p=>toStage(l,...p)),W=cfg.canvas.w,H=cfg.canvas.h,x0=mid2(Math.min(...C.map(p=>p[0])),0,W),x1=mid2(Math.max(...C.map(p=>p[0])),0,W),y0=mid2(Math.min(...C.map(p=>p[1])),0,H),y1=mid2(Math.max(...C.map(p=>p[1])),0,H),z=mid2(Math.min(W/(x1-x0||W),H/(y1-y0||H))*.92,1,6);
+  view={z,x:stage.clientWidth/2-(x0+x1)/2*s*z,y:stage.clientHeight/2-(y0+y1)/2*s*z};build();
+  msg('用一指在圖上塗，兩指放大、移動。塗錯按「復原」');
+  brushBase(l)}
+function brushOff(){const l=brushLayer();brush=null;fingers.clear();stage.classList.remove('brush');ringAt();view={z:1,x:0,y:0};if(l&&edited(l))bake(l).then(build,build);else build()}
+/* 每次重畫都會走到：藏起上面的圖層，換上可以擦的畫布 */
+function brushMount(){const l=brushLayer();if(!l)return;const n=cfg.layers.indexOf(l);thumb.querySelectorAll('.layer').forEach(d=>{if(+d.dataset.i>n)d.style.display='none'});const d=boxOf(l);d.style.display='';if(brush.look!==lookOf(l)){brush.look=lookOf(l);brush.base=brush.tmp=null;brushBase(l)}if(!brush.base)return;
+  const{width:w,height:h}=brush.base;brush.mask=maskOf(l.erase,w,h);brush.cv=standIn(l,w,h);brushPaint()}
+function brushPaint(q){const b=brush;if(!b?.cv)return;let m=b.mask;if(q){m=b.tmp=b.tmp||newCv(m.width,m.height);const g=m.getContext('2d');g.clearRect(0,0,m.width,m.height);g.drawImage(b.mask,0,0);drawStroke(g,q)}const g=b.cv.getContext('2d');g.clearRect(0,0,b.cv.width,b.cv.height);g.drawImage(b.base,0,0);cutOut(b.cv,m)}
+let mark=null,zoomed=null,paintFrame=0;
+const spot=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function addSpot(l,p){const s=k()*view.z,[u,v]=toLayer(l,(p[0]-view.x)/s,(p[1]-view.y)/s),x=Math.round(mid2(u/l.w*1e4,-2e4,3e4)),y=Math.round(mid2(v/l.h*1e4,-2e4,3e4)),d=mark.d,n=d.length;if(n&&Math.hypot(x-d[n-2],(y-d[n-1])*l.h/l.w)<Math.max(6,mark.r*.12))return;d.push(x,y)}
+const pair=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
+const onBrush=(t,fn)=>stage.addEventListener(t,e=>{if(!brush)return;e.stopImmediatePropagation();fn(e)},true);
+onBrush('pointerdown',e=>{const l=brushLayer();if(!l||!brush.cv||e.button>0||fingers.size>1)return;fingers.set(e.pointerId,spot(e));try{stage.setPointerCapture(e.pointerId)}catch(x){}
+  if(fingers.size===2){mark=null;ringAt();brushPaint();zoomed=pair();return}if(zoomed)return;
+  const z=l.stretch,f=Math.sqrt(Math.abs((z?.x??1)*(z?.y??1)))||1;mark={r:Math.max(1,Math.round(brushSize/2/(k()*view.z)/f/l.w*1e4)),d:[]};if(brushBack)mark.back=true;addSpot(l,spot(e));ringAt(...spot(e));brushPaint(mark)});
+onBrush('pointermove',e=>{const p=spot(e);if(!fingers.has(e.pointerId)){if(e.pointerType==='mouse')ringAt(...p);return}fingers.set(e.pointerId,p);
+  if(zoomed){if(fingers.size===2){const q=pair(),z=mid2(view.z*q.d/zoomed.d,1,8),f=z/view.z;view={z,x:q.x-(zoomed.x-view.x)*f,y:q.y-(zoomed.y-view.y)*f};scale();zoomed=q}return}
+  const l=brushLayer();if(!mark||!l)return;const r=stage.getBoundingClientRect();for(const q of e.getCoalescedEvents?.()||[])addSpot(l,[q.clientX-r.left,q.clientY-r.top]);addSpot(l,p);ringAt(...p);if(!paintFrame)paintFrame=requestAnimationFrame(()=>{paintFrame=0;if(brush)brushPaint(mark)})});
+for(const t of['pointerup','pointercancel'])onBrush(t,e=>{if(!fingers.delete(e.pointerId))return;const l=brushLayer();if(e.pointerType!=='mouse')ringAt();if(zoomed){if(!fingers.size){zoomed=null;inspector()}return}
+  const q=mark;mark=null;if(!q||!l)return;if(t==='pointercancel'){brushPaint();return}push();l.erase=[...(l.erase||[]),q];drawStroke(brush.mask.getContext('2d'),q);brushPaint();keep()});
 $('refop').oninput=e=>{$('ref').style.opacity=e.target.value/100};
 
 /* ---------- 自訂 CSS ---------- */
@@ -477,7 +604,7 @@ $('file').onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!
   }catch(x){problem(x.message);return}
   if(!Object.keys(pics).length){msg('這種檔案開不了，請選專案 ZIP、設定 JSON 或圖片');return}
   push();
-  if(cur>=0&&cfg.layers[cur].type==='image'&&fl.length===1){cfg.layers[cur].src=pics[fl[0].name];cfg.layers[cur].file=fl[0].name}
+  if(cur>=0&&cfg.layers[cur].type==='image'&&fl.length===1){cfg.layers[cur].src=pics[fl[0].name];delete cfg.layers[cur].erase;cfg.layers[cur].file=fl[0].name}
   else for(const [name,u] of Object.entries(pics)){const im=await loadI(u);const w=Math.min(im.naturalWidth,cfg.canvas.w);let id=name.replace(/\.\w+$/,''),k=2;while(cfg.layers.some(l=>l.id===id))id=name.replace(/\.\w+$/,'')+k++;
     cfg.layers.splice(Math.max(1,cfg.layers.length-1),0,{id,type:'image',src:u,file:name,x:0,y:0,w,h:Math.round(w*im.naturalHeight/im.naturalWidth)})}
   live();list();inspector();picsMode();msg('已匯入 '+fl.map(f=>f.name).join('、')+'。之後套模板會留著你的圖，要用模板的圖再勾「連模板的圖一起換」。')};
@@ -503,9 +630,14 @@ async function fontCSS(){const used=new Set(cfg.layers.filter(l=>l.type==='text'
   if(used.has('round')){const chars=[...new Set(cfg.layers.filter(l=>l.font==='round').map(l=>l.text).join(''))].join('');
     for(const w of new Set(cfg.layers.filter(l=>l.font==='round').map(l=>l.weight||900))){const g=await (await fetch(`https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@${w}&text=${encodeURIComponent(chars)}`)).text();const m=g.match(/url\((https:[^)]+)\)/);if(m)css+=`@font-face{font-family:"Chiron GoRound TC";src:url(${await toData(m[1])});font-weight:${w}}`}}
   return css}
+/* iPhone 把 HTML 轉成圖時不畫 text-shadow，字邊會整圈不見；輸出前改成真的多疊幾份字，每種瀏覽器都一樣 */
+const ringPts=v=>[...String(v||'').matchAll(/(-?[\d.]+)px (-?[\d.]+)px(?: -?[\d.]+px)?/g)].map(m=>[+m[1],+m[2]]);
+function realRing(root){root.querySelectorAll('.tx>span').forEach(s=>{s.style.position='relative';s.style.zIndex=s.style.zIndex||0;const P=ringPts(s.style.textShadow);if(!P.length)return;const big=[...s.querySelectorAll('b')].map(b=>{const q=ringPts(b.style.textShadow);b.style.textShadow='';return q.length?q[0][0]/P[0][0]:1}),src=[...s.childNodes];s.textContent='';s.style.textShadow='';s.style.display='grid';
+  for(const[x,y]of[...P,[0,0]]){const c=document.createElement('span');c.style.cssText=`grid-area:1/1;white-space:pre;position:relative;left:${x}px;top:${y}px`;src.forEach(n=>c.append(n.cloneNode(true)));c.querySelectorAll('b').forEach((b,i)=>{const k=big[i]-1;if(k)Object.assign(b.style,{position:'relative',left:x*k+'px',top:y*k+'px'})});s.append(c)}})}
 async function exportDOM(sc){
   const W=cfg.canvas.w,H=cfg.canvas.h,c=thumb.cloneNode(true);c.removeAttribute('id');c.style.transform='none';c.style.position='relative';c.className='thumb';
   for(const im of c.querySelectorAll('img'))im.src=await toData(im.getAttribute('src'));
+  realRing(c);
   const st=document.createElement('style');st.textContent=(await fontCSS())+BASECSS.replaceAll('#thumb','.thumb')+(cfg.css||'').replaceAll('#thumb','.thumb');
   const wrap=document.createElement('div');wrap.setAttribute('xmlns','http://www.w3.org/1999/xhtml');wrap.append(st,c);
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${new XMLSerializer().serializeToString(wrap)}</foreignObject></svg>`;
@@ -515,7 +647,7 @@ async function exportDOM(sc){
   return await new Promise((r,j)=>{try{cv.toBlob(b=>b?r(b):j(new Error('空白')),'image/png')}catch(e){j(e)}})}
 /* 備用：瀏覽器不讓 HTML 轉圖時，用畫布照設定畫（自訂 CSS 不會帶進去） */
 function lineW(c,t,ls){let w=0;for(const ch of t)w+=c.measureText(ch).width+ls;return w-(t?ls:0)}
-function drawText(c,l){const dt=isDots(l),DT=dt&&dotOf(l),adv=(ch,z)=>dt?(ch.trim()?DT.d+DT.g:.4)*z:c.measureText(ch).width,lineW=(c,t,ls)=>{let w=0;for(const ch of t)w+=adv(ch,s)+(dt?0:ls);return w-(t&&!dt?ls:0)};const fs=s=>`${l.weight||900} ${s}px ${FONTS[l.font]||FONTS.title}`;const lines=String(l.text||'').split('\n');let s=l.size;const pad=(l.strokes||[]).reduce((a,b)=>a+b.width,l.fat||0)*(dt?0:1)+(l.box&&!dt?8:0);const LH=dt?DT.d+DT.g:l.lineHeight||1.1;
+function drawPlain(c,l){const dt=isDots(l),DT=dt&&dotOf(l),adv=(ch,z)=>dt?(ch.trim()?DT.d+DT.g:.4)*z:c.measureText(ch).width,lineW=(c,t,ls)=>{let w=0;for(const ch of t)w+=adv(ch,s)+(dt?0:ls);return w-(t&&!dt?ls:0)};const fs=s=>`${l.weight||900} ${s}px ${FONTS[l.font]||FONTS.title}`;const lines=String(l.text||'').split('\n');let s=l.size;const pad=(l.strokes||[]).reduce((a,b)=>a+b.width,l.fat||0)*(dt?0:1)+(l.box&&!dt?8:0);const LH=dt?DT.d+DT.g:l.lineHeight||1.1;
   if(l.fit)for(let i=0;i<50;i++){c.font=fs(s);const ls=(l.letterSpacing||0)*s/l.size;if(Math.max(...lines.map(t=>lineW(c,t,ls)))+pad*2<=l.w&&lines.length*s*LH<=l.h+2)break;s*=0.96}
   c.font=fs(s);const ls=(l.letterSpacing||0)*s/l.size,lh=s*LH,top=l.y+(l.h-lines.length*lh)/2;c.save();const cx=l.x+l.w/2,cy=l.y+l.h/2;c.translate(cx,cy);{const m=matOf(l);c.transform(m.a,m.b,m.c,m.d,0,0)}c.translate(-cx,-cy);c.textBaseline='middle';c.lineJoin='round';
   if(l.box&&!dt){const bs=l.box.shadow;c.save();if(bs){c.shadowColor=bs.color;c.shadowOffsetX=bs.x;c.shadowOffsetY=bs.y;c.shadowBlur=bs.blur}if(l.box.shape==='bubble'){const q=new Path2D(CORE.bubblePath(l.box,l.w,l.h));c.translate(l.x,l.y);c.fillStyle=l.box.color;c.fill(q);c.shadowColor='transparent';if(l.box.border?.width){c.lineWidth=l.box.border.width;c.strokeStyle=l.box.border.color;c.lineJoin='round';c.stroke(q)}}else{c.beginPath();c.roundRect?c.roundRect(l.x,l.y,l.w,l.h,l.box.shape==='pill'?Math.min(l.w,l.h)/2:l.box.radius||0):c.rect(l.x,l.y,l.w,l.h);c.fillStyle=l.box.color;c.fill();if(l.box.border?.width){c.lineWidth=l.box.border.width;c.strokeStyle=l.box.border.color;c.stroke()}}c.restore()}
@@ -527,10 +659,31 @@ function drawText(c,l){const dt=isDots(l),DT=dt&&dotOf(l),adv=(ch,z)=>dt?(ch.tri
   for(let i=st.length-1;i>=0;i--){if(first&&sh){c.shadowColor=sh.color;c.shadowOffsetX=sh.x;c.shadowOffsetY=sh.y;c.shadowBlur=sh.blur}c.lineWidth=cum*2;c.strokeStyle=st[i].color;each((ch,x,y)=>c.strokeText(ch,x,y));c.shadowColor='transparent';first=false;cum-=st[i].width}
   if(l.fat){c.lineWidth=l.fat*2;c.strokeStyle=l.fill||'#fff';each((ch,x,y)=>c.strokeText(ch,x,y))}
   c.fillStyle=l.fill||'#fff';each((ch,x,y)=>c.fillText(ch,x,y));c.restore()}
+function drawText(c,l){const dt=isDots(l);if(!dt&&(CORE.bent(l)||l.hot?.text))return drawGlyphs(c,l);return drawPlain(c,l)}
+/* 重點字、彎曲、每字大小：一個字一個字擺，算法跟畫面同一套 */
+function drawGlyphs(c,l){const lines=String(l.text||'').split('\n'),F=CORE.bent(l)?CORE.glyphScale(l):lines.map(t=>CORE.letters(t).map(()=>1)),LH=l.lineHeight||1.1,arc=CORE.bent(l)&&l.bend.arc||0,fs=z=>`${l.weight||900} ${z}px ${FONTS[l.font]||FONTS.title}`,pad=(l.strokes||[]).reduce((a,b)=>a+b.width,l.fat||0)+(l.box?8:0);
+  let h=l.hot,t0=l.text||'';if(h&&/^\d+$/.test(h.text||'')&&!t0.includes(h.text)){const n=t0.match(/\d+/);if(n)h={...h,text:n[0]}}
+  const rows=lines.map((t,r)=>{let at=0;const on=new Set();if(h?.text)for(let i=t.indexOf(h.text);i>=0;i=t.indexOf(h.text,i+h.text.length))for(let k=0;k<h.text.length;k++)on.add(i+k);return CORE.letters(t).map((ch,i)=>{const q={ch,f:F[r][i]||1,hot:on.has(at)};q.z=q.f*(q.hot?h.scale||1:1);at+=ch.length;return q})});
+  const big=Math.max(1,...F.flat()),lay=s=>{const ls=(l.letterSpacing||0)*s/l.size;let H=0,W=0;rows.forEach(R=>{R.w=0;R.m=Math.max(1,...R.map(q=>q.z));R.forEach(q=>{c.font=fs(s*q.z);q.w=c.measureText(q.ch).width+ls;R.w+=q.w});R.top=H;H+=R.m*s*LH;W=Math.max(W,R.w)});return{W,H}};
+  let s=l.size,g=lay(s);if(l.fit)for(let i=0;i<60&&(g.W>l.w-pad*2+.5||g.H>l.h*big+2);i++){s*=.96;g=lay(s)}const{W,H}=g;
+  rows.forEach(R=>{let x=l.align==='center'?(W-R.w)/2:l.align==='right'?W-R.w:0;const base=R.top+R.m*s*(LH/2+GMID);R.forEach(q=>{q.x=x+q.w/2-W/2;x+=q.w;q.y=base-GMID*s*q.z/q.f-H/2})});
+  const all=rows.flat();if(all.some(q=>q.f!==1)){const Y=all.map(q=>q.y),m=(Math.min(...Y)+Math.max(...Y))/2;all.forEach(q=>q.y-=m)}
+  c.save();const cx=l.x+l.w/2,cy=l.y+l.h/2;c.translate(cx,cy);{const m=matOf(l);c.transform(m.a,m.b,m.c,m.d,0,0)}c.lineJoin='round';c.textBaseline='middle';c.textAlign='center';
+  if(l.box){c.save();c.translate(-cx,-cy);drawPlain(c,{...l,text:'',strokes:[],hot:null,bend:null,line:null,ticks:null,rotate:0,skew:null,stretch:null});c.restore()}
+  c.translate(l.align==='center'?0:l.align==='right'?l.w/2-pad-W/2:pad+W/2-l.w/2,0);
+  const put=(q,fn)=>{const p=CORE.arcAt(arc,W,q.x,q.y);c.save();c.translate(p.x,p.y);c.rotate(p.turn*Math.PI/180);c.font=fs(s*q.z);fn(q);c.restore()},K=s/l.size,text=!!t0.trim();
+  if(l.ticks&&text){const t=l.ticks,w=t.width*K,L=H*t.length/100,e=(t.edge?.width||0)*K;tickBars(l,W,K).forEach(([x,a])=>{const p=CORE.arcAt(arc,W,x-W/2,0);c.save();c.translate(p.x,p.y);c.rotate((a+p.turn)*Math.PI/180);if(e){c.fillStyle=t.edge.color;c.fillRect(-w/2-e,-L/2-e,w+2*e,L+2*e)}c.fillStyle=t.color;c.fillRect(-w/2,-L/2,w,L);c.restore()})}
+  if(l.line&&text){const u=lineGeo(l,s),q=l.line,top=H-s*(LH-1)/2+u.y,d=CORE.linePath(q,W/u.k),p=new Path2D(arc?CORE.arcPath(d,arc,W,H,top,u.k):d);c.save();c.translate(-W/2,top-H/2);c.scale(u.k,u.k);if(q.edge?.width){c.strokeStyle=q.edge.color;c.lineWidth=q.edge.width*2;c.stroke(p)}c.fillStyle=q.color;c.fill(p);c.restore()}
+  const st=(l.strokes||[]).filter(x=>x.width>0),sh=l.shadow;let cum=st.reduce((a,b)=>a+b.width,l.fat||0),first=true;
+  const cast=()=>{if(first&&sh){const m=c.getTransform();c.shadowColor=sh.color;c.shadowOffsetX=m.a*sh.x+m.c*sh.y;c.shadowOffsetY=m.b*sh.x+m.d*sh.y;c.shadowBlur=sh.blur*Math.hypot(m.a,m.b)}else c.shadowColor='transparent';first=false};
+  const ringed=(w,col)=>{cast();all.forEach(q=>put(q,()=>{c.lineWidth=w*2*(q.hot?h.edge||1:1);c.strokeStyle=col;c.strokeText(q.ch,0,0)}))};
+  for(let i=st.length-1;i>=0;i--){ringed(cum,st[i].color);cum-=st[i].width}
+  if(l.fat){cast();all.forEach(q=>put(q,()=>{c.lineWidth=l.fat*2;c.strokeStyle=q.hot?h.color:l.fill||'#fff';c.strokeText(q.ch,0,0)}))}
+  cast();all.forEach(q=>put(q,()=>{c.fillStyle=q.hot?h.color:l.fill||'#fff';c.fillText(q.ch,0,0)}));c.restore()}
 async function exportCanvas(sc){const W=cfg.canvas.w,H=cfg.canvas.h,cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;const c=cv.getContext('2d');c.scale(sc,sc);c.fillStyle='#000';c.fillRect(0,0,W,H);
-  for(const l of cfg.layers){if(l.visible===false)continue;c.save();c.globalAlpha=l.opacity??1;if(l.type==='image'){const im=await loadI(srcOf(l.src));const cx=l.x+l.w/2,cy=l.y+l.h/2;c.translate(cx,cy);{const m=matOf(l);c.transform(m.a,m.b,m.c,m.d,0,0)}c.translate(-cx,-cy);if(l.shadow){c.shadowColor=l.shadow.color;c.shadowOffsetX=l.shadow.x;c.shadowOffsetY=l.shadow.y;c.shadowBlur=l.shadow.blur}if(l.outline?.width){const t=document.createElement('canvas');t.width=l.w;t.height=l.h;const g=t.getContext('2d');g.drawImage(im,0,0,l.w,l.h);g.globalCompositeOperation='source-in';g.fillStyle=l.outline.color;g.fillRect(0,0,l.w,l.h);for(let a=0;a<16;a++)c.drawImage(t,l.x+l.outline.width*Math.cos(a*Math.PI/8),l.y+l.outline.width*Math.sin(a*Math.PI/8));c.shadowColor='transparent'}c.drawImage(im,l.x,l.y,l.w,l.h)}else drawText(c,l);c.restore()}
+  for(const l of cfg.layers){if(l.visible===false)continue;c.save();c.globalAlpha=l.opacity??1;if(l.type==='image'){const im=await loadI(edited(l)?await bake(l):srcOf(l.src));const cx=l.x+l.w/2,cy=l.y+l.h/2;c.translate(cx,cy);{const m=matOf(l);c.transform(m.a,m.b,m.c,m.d,0,0)}c.translate(-cx,-cy);if(l.shadow){c.shadowColor=l.shadow.color;c.shadowOffsetX=l.shadow.x;c.shadowOffsetY=l.shadow.y;c.shadowBlur=l.shadow.blur}if(l.outline?.width){const t=document.createElement('canvas');t.width=l.w;t.height=l.h;const g=t.getContext('2d');g.drawImage(im,0,0,l.w,l.h);g.globalCompositeOperation='source-in';g.fillStyle=l.outline.color;g.fillRect(0,0,l.w,l.h);for(let a=0;a<16;a++)c.drawImage(t,l.x+l.outline.width*Math.cos(a*Math.PI/8),l.y+l.outline.width*Math.sin(a*Math.PI/8));c.shadowColor='transparent'}c.drawImage(im,l.x,l.y,l.w,l.h)}else drawText(c,l);c.restore()}
   return await new Promise(r=>cv.toBlob(r,'image/png'))}
-async function makePNG(sc){await fontsReady();try{return {blob:await exportDOM(sc),how:'html'}}catch(e){console.warn('HTML 轉圖失敗，改用畫布',e);return {blob:await exportCanvas(sc),how:'canvas'}}}
+async function makePNG(sc){if(pane==='erase'){pane='base';inspector()}await fontsReady();await Promise.all(cfg.layers.filter(edited).map(bake));build();try{return {blob:await exportDOM(sc),how:'html'}}catch(e){console.warn('HTML 轉圖失敗，改用畫布',e);return {blob:await exportCanvas(sc),how:'canvas'}}}
 window.__oneExport=makePNG;
 $('png').onclick=async()=>{const b=$('png');b.disabled=true;msg('輸出中…');try{const sc=+$('outsz').value,{blob,how}=await makePNG(sc);await save((cfg.name||'縮圖')+`_${cfg.canvas.w*sc}x${cfg.canvas.h*sc}.png`,blob);if(how==='canvas')msg('這個瀏覽器不讓網頁直接把 HTML 轉成圖，改用備用方式輸出，自訂 CSS 沒有帶進去。')}finally{b.disabled=false}};
 
@@ -610,28 +763,28 @@ function applyEdge(t){push();for(const l of cfg.layers){const e=l.type==='text'&
 function btn(t,f,ti){const b=document.createElement('button');b.textContent=t;if(ti)b.title=ti;b.onclick=f;return b}
 function tbtn(t){const b=btn(t.name,()=>applyLayout(t),t.note);b.dataset.name=t.name;if(t.preview){const i=new Image();i.src=t.preview;i.alt='';i.loading='lazy';b.prepend(i)}return b}
 /* 字下弧線與陰影：按了就有，細節在右邊調 */
-const LINES=[['swoosh','俐落弧'],['brush','筆刷'],['double','雙弧'],['hook','回勾']],BOXES=[['round','圓角'],['pill','膠囊'],['bubble','對話框'],['dots','一字一圈']],DOTS=[['紅底白字','#E5342B','#FFFFFF','#FFFFFF'],['黃底深字','#FFC42E','#2C1001','#2C1001'],['青綠底白字','#1FA59A','#FFFFFF','#FFFFFF'],['奶油底深字','#FBECD2','#2C1001','#2C1001']],TAILS=[['左下',14,140],['下',50,140],['右下',86,140],['左上',14,-40],['上',50,-40],['右上',86,-40],['左',-14,50],['右',114,50]];
+const LINES=[['swoosh','俐落弧'],['brush','筆刷'],['double','雙弧'],['hook','回勾']],BOXES=[['round','圓角'],['pill','膠囊'],['bubble','對話框'],['dots','一字一圈']],DOTS=[['紅底白字','#E0453A','#FFF6E3','#FFF6E3'],['黃底深字','#F2B632','#2A1F17','#2A1F17'],['青綠底白字','#1FA59A','#FFF6E3','#FFF6E3'],['奶油底深字','#FFF6E3','#2A1F17','#2A1F17']],TAILS=[['左下',14,140],['下',50,140],['右下',86,140],['左上',14,-40],['上',50,-40],['右上',86,-40],['左',-14,50],['右',114,50]];
 /* 對話框：選一個字，按尖角要在哪；已經是對話框就只換尖角 */
-function setTail(name,x,y){const l=cfg.layers[cur];if(l?.type!=='text'){msg('先點一個字，再按尖角的位置');return}push();if(!name){if(l.box?.shape==='bubble'){delete l.box;if(!l.strokes?.length){l.fill='#FFFFFF';l.strokes=[{color:'#2C1001',width:8}]}}return changed('對話框拿掉了')}
+function setTail(name,x,y){const l=cfg.layers[cur];if(l?.type!=='text'){msg('先點一個字，再按尖角的位置');return}push();if(!name){if(l.box?.shape==='bubble'){delete l.box;if(!l.strokes?.length){l.fill='#FFF6E3';l.strokes=[{color:'#2A1F17',width:8}]}}return changed('對話框拿掉了')}
   /* 第一次加：深色字置中，框縮到剛好包住字 */
-  if(!l.box){const tx=thumb.querySelector(`[data-i="${cur}"] .tx`),fs=parseFloat(tx?.style.fontSize)||l.size,w=Math.round((tx?.offsetWidth||l.w)+fs*1.2),h=Math.round((tx?.offsetHeight||l.h)+fs*.5);l.x=Math.max(20,Math.round(l.x+(l.align==='center'?(l.w-w)/2:l.align==='right'?l.w-w:0)));l.y=Math.round(l.y+(l.h-h)/2);Object.assign(l,{w,h,size:Math.round(fs),align:'center',fill:'#2C1001',strokes:[]});delete l.shadow}
-  if(l.box?.shape!=='bubble')l.box={color:'#FFF8EA',border:{color:'#2C1001',width:5},...l.box,shape:'bubble',radius:18};l.box.tail={x,y};changed('尖角在'+name+'。也可以直接拖畫面上的綠點')}
+  if(!l.box){const tx=thumb.querySelector(`[data-i="${cur}"] .tx`),fs=parseFloat(tx?.style.fontSize)||l.size,w=Math.round((tx?.offsetWidth||l.w)+fs*1.2),h=Math.round((tx?.offsetHeight||l.h)+fs*.5);l.x=Math.max(20,Math.round(l.x+(l.align==='center'?(l.w-w)/2:l.align==='right'?l.w-w:0)));l.y=Math.round(l.y+(l.h-h)/2);Object.assign(l,{w,h,size:Math.round(fs),align:'center',fill:'#2A1F17',strokes:[]});delete l.shadow}
+  if(l.box?.shape!=='bubble')l.box={color:'#FFF6E3',border:{color:'#2A1F17',width:5},...l.box,shape:'bubble',radius:18};l.box.tail={x,y};changed('尖角在'+name+'。也可以直接拖畫面上的綠點')}
 /* 一字一圈：寬度照原本的框排，字太多會自動縮 */
-function setDots(q){const l=cfg.layers[cur];if(l?.type!=='text'){msg('先點一個字，再按圓圈的配色');return}push();if(!q){if(isDots(l)){delete l.box;if(!l.strokes?.length){l.fill='#FFFFFF';l.strokes=[{color:'#2C1001',width:8}]}}return changed('圓圈拿掉了')}
+function setDots(q){const l=cfg.layers[cur];if(l?.type!=='text'){msg('先點一個字，再按圓圈的配色');return}push();if(!q){if(isDots(l)){delete l.box;if(!l.strokes?.length){l.fill='#FFF6E3';l.strokes=[{color:'#2A1F17',width:8}]}}return changed('圓圈拿掉了')}
   if(!isDots(l)){const L=(l.text||'字').split('\n'),n=Math.max(1,...L.map(t=>[...t].reduce((a,c)=>a+(c.trim()?1:.27),0))),p=1.48,z=Math.max(16,Math.round(Math.min(l.size,l.w/(n*p)))),w=Math.ceil(n*p*z)+2,h=Math.ceil(L.length*p*z)+2;l.x=Math.round(l.x+(l.align==='center'?(l.w-w)/2:l.align==='right'?l.w-w:0));l.y=Math.round(l.y+(l.h-h)/2);Object.assign(l,{w,h,size:z,strokes:[],letterSpacing:0,fit:true});delete l.fat;delete l.shadow;l.box={shape:'dots',dot:140,gap:8}}
   l.fill=q[2];Object.assign(l.box,{color:q[1],border:{color:q[3],width:l.box.border?.width??Math.max(2,Math.round(l.size*.06))}});changed('「'+l.id+'」一個字一個圓，大小、間距在右邊調')}
-function setTicks(on){const l=cfg.layers[cur];if(l?.type!=='text'){msg('先點一個字，再加或拿掉旁邊的撇線');return}push();if(on)l.ticks=l.ticks||{color:l.fill||'#FBECD2',width:6,length:84,angle:36,gap:Math.round((l.strokes||[]).reduce((a,b)=>a+b.width,0)+18),edge:{color:'#2C1001',width:4}};else delete l.ticks;changed(on?'「'+l.id+'」兩旁有撇線了，長短、斜度、距離在右邊調':'撇線拿掉了')}
+function setTicks(on){const l=cfg.layers[cur];if(l?.type!=='text'){msg('先點一個字，再加或拿掉旁邊的撇線');return}push();if(on)l.ticks=l.ticks||{color:l.fill||'#FFF6E3',width:6,length:84,angle:36,gap:Math.round((l.strokes||[]).reduce((a,b)=>a+b.width,0)+18),edge:{color:'#2A1F17',width:4}};else delete l.ticks;changed(on?'「'+l.id+'」兩旁有撇線了，長短、斜度、距離在右邊調':'撇線拿掉了')}
 const newLine=style=>({style,color:'#1FA59A',width:style==='brush'?26:20,curve:14,dy:0});
-const SHADES=[['柔和',{color:'rgba(0,0,0,0.5)',x:0,y:8,blur:16}],['厚影',{color:'#2C1001',x:6,y:7,blur:0}],['發光',{color:'#FDB21C',x:0,y:0,blur:26}]];
+const SHADES=[['柔和',{color:'rgba(0,0,0,0.5)',x:0,y:8,blur:16}],['厚影',{color:'#2A1F17',x:6,y:7,blur:0}],['發光',{color:'#F2B632',x:0,y:0,blur:26}]];
 /* 一張圖一條弧線：沒選字就加在第二行，原本的筆刷圖和舊模板的筆刷會讓開 */
 function setUnder(style){const T=cfg.layers.filter(l=>l.type==='text'&&l.visible!==false&&(l.text||'').trim()),l=T.find(x=>x===cfg.layers[cur])||T.find(x=>x.line)||T.find(x=>x.id==='問句')||T[T.length-1];if(!l){msg('畫面上沒有字，先加一行字');return}
   push();const old=T.find(x=>x.line)?.line;cfg.layers.forEach(x=>{delete x.line;if(x.id==='筆刷'&&style)x.visible=false});cfg.css=(cfg.css||'').replace(/^\[data-name="[^"]+"\] \.tx::after\{[^}]*clip-path[^}]*\}\n?/gm,'');
   if(style)l.line=old?{...newLine(style),color:old.color,curve:old.curve,dy:old.dy||0}:newLine(style);cur=cfg.layers.indexOf(l);changed(style?'「'+l.id+'」下面換成「'+LINES.find(x=>x[0]===style)[1]+'」，顏色、粗細、彎度在右邊調':'弧線拿掉了')}
 function setShade(s,name){const l=cfg.layers[cur];if(!l){msg('先點一個字或圖');return}push();const o=l.box||l;if(s)o.shadow=clone(s);else delete o.shadow;changed(s?'已加上「'+name+'」陰影':'陰影拿掉了')}
-function setLine(){const l=cfg.layers[cur];if(l?.type!=='image'){msg('先點人物或其他去背圖。字的外框線在右邊「描邊」調。');return}push();if(l.outline)delete l.outline;else l.outline={color:'#FBECD2',width:5};changed(l.outline?'已沿著輪廓加一圈線':'輪廓線拿掉了')}
+function setLine(){const l=cfg.layers[cur];if(l?.type!=='image'){msg('先點人物或其他去背圖。字的外框線在右邊「描邊」調。');return}push();if(l.outline)delete l.outline;else l.outline={color:'#FFF6E3',width:5};changed(l.outline?'已沿著輪廓加一圈線':'輪廓線拿掉了')}
 LINES.forEach(([k,t])=>{const b=btn(t,()=>setUnder(k));b.insertAdjacentHTML('afterbegin',`<svg viewBox="-6 -20 172 44" aria-hidden="true"><path d="${CORE.linePath({style:k,width:k==='brush'?17:13,curve:9},156)}" fill="#1FA59A"/></svg>`);$('tLine').append(b)});$('tLine').append(btn('拿掉弧線',()=>setUnder()));
 $('tTicks').append(btn('加上 \\ /',()=>setTicks(1)),btn('拿掉 \\ /',()=>setTicks()));
-DOTS.forEach(q=>{const b=btn(q[0],()=>setDots(q));b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 112 30" aria-hidden="true">${[...'一字一圈'].map((c,i)=>`<circle cx="${14+i*28}" cy="15" r="12.5" fill="${q[1]}" stroke="${q[2]==='#FFFFFF'?'#2C1001':q[3]}" stroke-width="1.5"/><text x="${14+i*28}" y="20" text-anchor="middle" font-size="14" font-weight="900" fill="${q[2]}">${c}</text>`).join('')}</svg>`);$('tDots').append(b)});$('tDots').append(btn('拿掉圓圈',()=>setDots()));
+DOTS.forEach(q=>{const b=btn(q[0],()=>setDots(q));b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 112 30" aria-hidden="true">${[...'一字一圈'].map((c,i)=>`<circle cx="${14+i*28}" cy="15" r="12.5" fill="${q[1]}" stroke="${q[2]==='#FFF6E3'?'#2A1F17':q[3]}" stroke-width="1.5"/><text x="${14+i*28}" y="20" text-anchor="middle" font-size="14" font-weight="900" fill="${q[2]}">${c}</text>`).join('')}</svg>`);$('tDots').append(b)});$('tDots').append(btn('拿掉圓圈',()=>setDots()));
 TAILS.forEach(([t,x,y])=>$('tTail').append(btn(t,()=>setTail(t,x,y))));$('tTail').append(btn('拿掉對話框',()=>setTail()));
 SHADES.forEach(([t,s])=>$('tShade').append(btn(t,()=>setShade(s,t))));$('tShade').append(btn('拿掉陰影',()=>setShade()),btn('圖片輪廓線',setLine));
 function drawMine(){const m=$('tMine');m.textContent='';if(!mine.length){m.textContent='還沒有，調好喜歡的樣子就能存一個。';return}
@@ -655,11 +808,15 @@ const dropPic=(name,src,w,h,file)=>putLayer(name,{type:'image',src,...(file?{fil
 async function putSticker(id,name,scale){const src='./assets/thumbnail-stickers/'+id+'.png';try{const im=await loadI(src),h=scale?cfg.canvas.h*scale/100:im.naturalHeight*.867;push();changed('已放上「'+dropPic(name,src,h*im.naturalWidth/im.naturalHeight,h)+'」，拖到要的位置')}catch(e){msg('圖案讀取失敗')}}
 async function putPhoto(it){try{const f=new File([it.blob],it.name,{type:it.type||it.blob.type||'image/png'}),u=await imgData(f),im=await loadI(u),rt=im.naturalWidth/im.naturalHeight;
   const pick=cfg.layers[cur],ph=l=>l?.type==='image'&&!l.lock&&l.id!=='底圖'&&l.id!=='品牌框'&&!/thumbnail-stickers/.test(srcOf(l.src)),l=ph(pick)?pick:cfg.layers.find(q=>/person-here/.test(srcOf(q.src||'')));push();
-  if(l){const w=l.h*rt;l.x=Math.round(l.x+(l.w-w)/2);l.w=Math.round(w);l.src=u;l.file=it.name;cur=cfg.layers.indexOf(l);changed('「'+l.id+'」已換成 '+it.name)}
+  if(l){const w=l.h*rt;l.x=Math.round(l.x+(l.w-w)/2);l.w=Math.round(w);l.src=u;delete l.erase;l.file=it.name;cur=cfg.layers.indexOf(l);changed('「'+l.id+'」已換成 '+it.name)}
   else{const h=cfg.canvas.h*.8,id=dropPic('照片',u,h*rt,h,it.name),q=cfg.layers.find(x=>x.id===id);q.y=cfg.canvas.h-q.h;changed('已放上「'+id+'」，拖到要的位置')}picsMode()}catch(e){msg('這張照片打不開：'+(e?.message||''))}}
 function matBtn(src,name,fn){const b=btn('',fn,name),i=new Image();i.src=src;i.alt=name;i.loading='lazy';b.append(i);return b}
 LIB_EMOTION.forEach(q=>$('mEmo').append(matBtn('./assets/thumbnail-stickers/'+q[0]+'.png',q[1],()=>putSticker(...q))));
 LIB_BUILTIN.forEach(q=>$('mTag').append(matBtn('./assets/thumbnail-stickers/'+q[0]+'.png',q[1],()=>putSticker(...q))));
+/* 固定品牌框：加在最上層並鎖住；已經有就不重複加 */
+const FRAME='./assets/thumbnail-home-frame-v124.png',frameAt=()=>cfg.layers.findIndex(l=>l.id==='品牌框');
+$('mFrame').append(btn('加上品牌框',()=>{const i=frameAt();push();const q=i>=0?cfg.layers.splice(i,1)[0]:{id:'品牌框',type:'image',src:FRAME,x:0,y:0,w:cfg.canvas.w,h:cfg.canvas.h};q.lock=true;delete q.visible;cfg.layers.push(q);cur=-1;changed('品牌框加好了，蓋在最上面')}),
+  btn('拿掉品牌框',()=>{const i=frameAt();if(i<0){msg('現在沒有品牌框');return}push();cfg.layers.splice(i,1);cur=-1;changed('品牌框拿掉了')}));
 let matUrls=[];
 async function drawPhotos(){const g=$('mMine');try{const L=(await libAll()).sort((a,b)=>b.added-a.added);matUrls.forEach(u=>URL.revokeObjectURL(u));matUrls=[];g.textContent=L.length?'':'還沒有。在「縮圖品牌框」存過的去背照片會自動出現在這裡（同一台電腦、同一個瀏覽器）。';g.style.display=L.length?'':'block';L.forEach(it=>{const u=URL.createObjectURL(it.blob);matUrls.push(u);g.append(matBtn(u,it.name,()=>putPhoto(it)))})}catch(e){g.style.display='block';g.textContent='素材庫打不開：'+(e?.message||'')}}
 $('mAdd').onclick=()=>$('mFile').click();
@@ -689,7 +846,8 @@ $('ver').onchange=async()=>{const s=$('ver'),id=s.value;s.disabled=true;try{clea
 async function boot(){const su=await (await fetch('./thumbnail-css-setup-v1.json')).json();VERS=su.versions.map(v=>[v.id,v.name,v.file]);$('home').hidden=$('swap').hidden=!su.home;if(su.home){const j=document.createElement('script');j.src='./thumbnail-swap-v1.js?v=100';j.onload=()=>ONEThumbSwap('#swap a','one-thumb-css','one-thumb-frame');document.head.append(j)}$('ver').parentNode.hidden=VERS.length<2;
   VERS.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('ver').append(o)});
   let last=null;try{last=localStorage.getItem(KEY+'-last')}catch(e){}
-  await openVer(VERS.some(v=>v[0]===last)?last:VERS[0][0]);document.fonts.ready.then(redraw)}
+  /* 清單最前面有新放進來的縮圖，第一次開頁直接開它 */let seen=null;try{seen=localStorage.getItem(KEY+'-first');localStorage.setItem(KEY+'-first',VERS[0][0])}catch(e){}
+  await openVer(seen===VERS[0][0]&&VERS.some(v=>v[0]===last)?last:VERS[0][0]);document.fonts.ready.then(redraw)}
 boot().catch(e=>msg('開頁失敗：'+e.message));bootTpl();
 }
 </script>
