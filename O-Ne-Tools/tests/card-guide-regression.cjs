@@ -49,7 +49,8 @@ for (const group of guide.situations) {
     if (item.mode) assert(tool.guide.modes.some(mode => mode.mode === item.mode), item.label + ' mode');
   }
 }
-assert.deepEqual([...new Set(guide.situations.flatMap(group => group.items.map(item => item.tool)))].sort(), ready.map(tool => tool.id).sort(), 'every ready tool needs a situation');
+// The settlement page cannot make result cards since PR #107, so the homepage does not offer it as a situation.
+assert.deepEqual([...new Set(guide.situations.flatMap(group => group.items.map(item => item.tool)))].sort(), ready.map(tool => tool.id).filter(id => id !== 'settlement').sort(), 'every ready tool except settlement needs a situation');
 
 // Words people actually use must lead to the right card.
 const expected = {
