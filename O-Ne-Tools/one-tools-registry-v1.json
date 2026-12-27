@@ -161,10 +161,6 @@
         "group": "收尾與包裝",
         "items": [
           {
-            "label": "片尾總結",
-            "tool": "settlement"
-          },
-          {
             "label": "影片縮圖",
             "tool": "thumbnail-frame"
           }
