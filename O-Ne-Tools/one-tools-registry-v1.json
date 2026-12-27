@@ -51,7 +51,7 @@
       },
       {
         "case": "整支片總花費",
-        "rule": "片尾講用片尾結算；片中講用一般卡 COST",
+        "rule": "一般卡 COST",
         "status": "approved"
       },
       {
@@ -71,7 +71,7 @@
       },
       {
         "case": "結論",
-        "rule": "片尾用片尾結算；片中用焦點內容卡",
+        "rule": "焦點內容卡",
         "status": "approved"
       },
       {
