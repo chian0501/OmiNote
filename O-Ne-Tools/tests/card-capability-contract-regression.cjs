@@ -24,7 +24,8 @@ const nativeHtmlSha = {
   'focus-card.html': '67991457ceb1bed32a14dfe6a8339b1f78599c2e',
   // Re-locked after 12-19 施工第二步：接上檢查器（錯誤擋輸出、一鍵修正）、右下片長區留空提示、交付圖 1280×720 <2MB.
   // Re-locked after 12-22 Omi：頁首加「縮圖品牌框／手調台」切換鈕，其餘沒動.
-  'thumbnail-frame.html': 'ddf0f0d541081482f1a635a3b95a623a76886ae1',
+  // Re-locked after 12-27 Omi：切換鈕的「手調台」改連到 Claude 上的現行版，其餘沒動.
+  'thumbnail-frame.html': '2adac7db4c7e52a801c6b2f5e55822374c9cbfe7',
   // Re-locked after PR #105-#108 (endscreen merged in, endscreen-only since #107).
   'settlement-card.html': '356c301698d769e7b95e989ce154fad7cb05eee3'
 };

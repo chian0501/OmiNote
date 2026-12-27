@@ -1368,7 +1368,7 @@
           {
             "id": "thumbnail-css",
             "name": "縮圖手調台",
-            "href": "./thumbnail-css.html?v=100",
+            "href": "https://claude.ai/artifact/ApcrPt7S8HPpw4nhBnqTHS",
             "ai_guide": "./thumbnail-css-for-ai.md",
             "schema": "o-ne.thumbnail-css.v1",
             "patch_schema": "o-ne.thumbnail-css-patch.v1",

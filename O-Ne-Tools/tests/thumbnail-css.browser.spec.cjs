@@ -113,8 +113,7 @@ test('複製給 AI 的內容帶說明；手機寬不溢出；首頁進得來', a
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.goto('/O-Ne-Tools/index.html');
-  await page.locator('[data-tool-id="thumbnail-frame"] a', { hasText: '縮圖手調台' }).click();
-  await expect(page.locator('h1')).toHaveText('O-Ne 縮圖手調台');
+  await expect(page.locator('[data-tool-id="thumbnail-frame"] a', { hasText: '縮圖手調台' })).toHaveAttribute('href', 'https://claude.ai/artifact/ApcrPt7S8HPpw4nhBnqTHS');
 });
 
 test('模板帶著自己的圖；換過自己的圖就不蓋掉；我的模板連圖一起存', async ({ page }) => {
@@ -326,6 +325,8 @@ test('跟縮圖品牌框互相切換，兩邊沒存的都留著，去背素材�
   await expect(frame.locator('#libGrid .lib-item')).toHaveCount(2); // 放進主體的照片也會自動收進素材庫
   await frame.evaluate(() => { window.stillHere = true; });
   await css.evaluate(() => { window.stillHere = true; });
+  await expect(frame.locator('#thumbSwap a')).toHaveAttribute('href', 'https://claude.ai/artifact/ApcrPt7S8HPpw4nhBnqTHS');
+  await frame.locator('#thumbSwap a').evaluate(a => { a.href = './thumbnail-css.html'; });
   await frame.locator('#thumbSwap a').click();
   await css.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // 無頭瀏覽器不會真的隱藏分頁
   await expect(css.locator('#mMine button')).toHaveCount(2);
@@ -352,6 +353,7 @@ test('從縮圖品牌框先開，切到手調台再切回來，放好的圖還�
   await page.setInputFiles('#subjectInput', { name: '人.png', mimeType: 'image/png', buffer: png });
   await expect(page.locator('#libGrid .lib-item')).toHaveCount(1);
   await page.evaluate(() => { window.stillHere = true; });
+  await page.locator('#thumbSwap a').evaluate(a => { a.href = './thumbnail-css.html'; });
   const [css] = await Promise.all([context.waitForEvent('page'), page.locator('#thumbSwap a').click()]);
   await expect(css.locator('#mMine button')).toHaveCount(1);
   await expect.poll(() => css.evaluate(() => window.name)).toBe('one-thumb-css');

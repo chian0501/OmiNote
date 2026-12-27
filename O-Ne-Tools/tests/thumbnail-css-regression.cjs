@@ -150,7 +150,9 @@ o.close()`;
   const registry = JSON.parse(read('one-tools-registry-v1.json'));
   const companion = registry.tools.find(t => t.id === 'thumbnail-frame').guide.companions[0];
   assert.equal(companion.schema, C.SCHEMA);
-  for (const f of [companion.href, companion.ai_guide]) assert(fs.existsSync(path.join(root, f.split('?')[0])));
+  // 12-27 起首頁的手調台指到 Claude 上的現行版；公開檔保留不刪
+  assert.equal(companion.href, 'https://claude.ai/artifact/ApcrPt7S8HPpw4nhBnqTHS');
+  for (const f of ['thumbnail-css.html', companion.ai_guide]) assert(fs.existsSync(path.join(root, f)));
 { // 外部網址換寫法也要擋；一般 CSS 和內嵌圖不能誤擋
   const C = require('../thumbnail-css-core-v1.js'), base = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../thumbnail-css-start-v1.json'), 'utf8'));
   const bad = x => C.check({ ...base, ...x }).errors.length;
